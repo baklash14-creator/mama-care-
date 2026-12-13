@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7b2);scene.fog=new THREE.Fog(0x9bb7b2,38,170);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('scene').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdceeff,0x52604b,2));const sun=new THREE.DirectionalLight(0xffe4bb,3.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
@@ -50,17 +51,26 @@ function palm(x,z){
 function kiosk(x,z,color){box(3.2,2.1,2.4,mat(0x9c754e),x,1.05,z);box(3.7,.2,2.8,mat(color),x,2.2,z);box(2.5,.9,.12,mat(0x3e3025),x,1.4,z-1.25);}
 kiosk(-15,-12,0xb64d3e);kiosk(15,12,0xd1a23e);kiosk(-15,48,0x477e72);
 // Pedestrians strolling on the pavement.
-const pedestrians=[];
-for(let i=0;i<8;i++){
- const p=new THREE.Group(),skinTone=mat([0x573625,0x75452e,0x8b583b][i%3]),shirtTone=mat([0x315d4d,0x8a493d,0xc09a43,0x344b70][i%4]);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.62,4,7),shirtTone);torso.position.y=1.1;p.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),skinTone);head.position.y=1.8;p.add(head);
- const legs=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.48,3,6),mat(0x272b2c));legs.position.y=.45;p.add(legs);
- p.position.set((i%2?1:-1)*11,0,-50+i*14);scene.add(p);pedestrians.push({p,z:p.position.z,phase:i*.8});
-}
-
-// Player model
-const player=new THREE.Group();scene.add(player);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),mat(0x171817));hair.scale.y=.5;hair.position.set(0,2.54,0);player.add(hair);const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.7,3,7),pants),legR=legL.clone();legL.position.set(-.19,.58,0);legR.position.set(.19,.58,0);player.add(legL,legR);const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.62,3,7),skin),armR=armL.clone();armL.position.set(-.53,1.55,0);armR.position.set(.53,1.55,0);player.add(armL,armR);player.position.set(0,0,23);
+const pedestrians=[];\n// Player model
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,23);
+const avatarLoader=new GLTFLoader();
+let avatarModel=null;
+const AVATAR_URL='https://cdn.mint.gg/owned-artifacts/0b6b76619b7d387795458c8d842a054d549526ba7d8f7626550691be3c62f440';
+avatarLoader.load(AVATAR_URL,gltf=>{
+ avatarModel=gltf.scene;
+ const bounds=new THREE.Box3().setFromObject(avatarModel),height=bounds.max.y-bounds.min.y;
+ avatarModel.scale.setScalar(1.78/height);
+ const scaled=new THREE.Box3().setFromObject(avatarModel);
+ avatarModel.position.y=-scaled.min.y;
+ avatarModel.rotation.y=Math.PI;
+ avatarModel.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.55,o.material.roughness||.7);}}});
+ player.add(avatarModel);
+ // Use the same detailed, textured human mesh for street pedestrians.
+ for(let i=0;i<7;i++){
+  const npc=avatarModel.clone(true);npc.position.set((i%2?1:-1)*11,0,-50+i*14);npc.rotation.y=i%2?Math.PI:0;scene.add(npc);
+  pedestrians.push({p:npc,z:npc.position.z,phase:i*.8});
+ }
+},undefined,err=>{console.warn('Realistic avatar could not load',err);toast('Character model could not load. Check your connection.');});
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,20),new THREE.MeshBasicMaterial({color:0x17201a,transparent:true,opacity:.25}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
 const keys={};let move={x:0,y:0},running=false,paused=false,energy=100,coins=2500,steps=0,interacted=false;let yaw=0,pitch=.18,dragging=false,lastX=0,lastY=0;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true;if(e.key==='Escape')togglePause()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});
@@ -69,12 +79,30 @@ const cameraOffset=new THREE.Vector3(0,5.2,9.5);function toast(s){$('toast').tex
 function modal(title,desc,html='',action='CONTINUE',fn=()=>closeModal()){$('modalTitle').textContent=title;$('modalText').textContent=desc;$('modalContent').innerHTML=html;$('modalAction').textContent=action;$('modalAction').onclick=fn;$('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden')}
 $('closeModal').onclick=closeModal;$('pauseBtn').onclick=togglePause;function togglePause(){paused=!paused;if(paused)modal('Game paused','Take a break. Your progress in this session is safe.','', 'RESUME',()=>{paused=false;closeModal()});else closeModal()}
-$('mapBtn').onclick=()=>$('mapPanel').classList.toggle('hidden');$('closeMap').onclick=()=>$('mapPanel').classList.add('hidden');
+let cityMap=null,playerPin=null;
+function openCityMap(){
+ $('mapPanel').classList.remove('hidden');
+ if(!cityMap){
+  cityMap=L.map('realMap',{zoomControl:true}).setView([8.484,-13.234],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(cityMap);
+  const places=[
+   ['Cotton Tree',8.4845,-13.2345],['Lumley Beach',8.492,-13.289],['Aberdeen',8.490,-13.280],
+   ['Freetown National Stadium',8.490,-13.236],['Congo Cross',8.493,-13.244],
+   ['National Railway Museum',8.487,-13.221],['Fourah Bay College',8.490,-13.220],['Kissy Ferry Terminal',8.488,-13.180]
+  ];
+  places.forEach(([name,lat,lon])=>L.marker([lat,lon]).addTo(cityMap).bindPopup('<b>'+name+'</b><br>Freetown, Sierra Leone'));
+  playerPin=L.circleMarker([8.484,-13.234],{radius:7,color:'#162216',fillColor:'#c7f36b',fillOpacity:1}).addTo(cityMap).bindPopup('Your character');
+ }
+ setTimeout(()=>cityMap.invalidateSize(),100);
+ const lat=8.484-player.position.z*.0004,lon=-13.234+player.position.x*.0004;
+ if(playerPin)playerPin.setLatLng([lat,lon]);
+}
+$('mapBtn').onclick=openCityMap;$('closeMap').onclick=()=>$('mapPanel').classList.add('hidden');
 $('phoneBtn').onclick=()=>modal('Your phone','Stay connected around Salone. More phone features are coming soon.','<div class="phone-grid"><div>☎<small>CONTACTS</small></div><div>▣<small>MESSAGES</small></div><div>◷<small>JOBS</small></div><div>⌂<small>MAP</small></div></div>');
 $('missionBtn').onclick=()=>modal('First day in Freetown','Walk through the streets and discover the neighbourhood. Use the joystick or WASD to move.','<p>Objective progress: <b id="progressText">'+Math.min(100,Math.round(steps/7))+'%</b></p>','GOT IT');
 function interact(){if(player.position.distanceTo(new THREE.Vector3(0,0,23))<100){if(player.position.distanceTo(new THREE.Vector3(0,0,23))<7&&!interacted){interacted=true;coins+=250;$('cash').textContent=coins.toLocaleString();$('missionTitle').textContent='A warm welcome';$('missionText').textContent='You met a neighbour and earned LE 250.';toast('Neighbour: Welcome to Freetown! +LE 250');}else modal('Explore Freetown','Walk to the market stalls, look around, and discover places in your city.','<p>Nearby: local market • homes • roadside shops</p>')}}$('interactBtn').onclick=interact;
 $('runBtn').onpointerdown=()=>running=true;$('runBtn').onpointerup=()=>running=false;$('runBtn').onpointerleave=()=>running=false;$('touchRun').onpointerdown=()=>running=true;$('touchRun').onpointerup=()=>running=false;
 const stick=$('stick'),knob=$('knob');let stickOn=false;stick.addEventListener('pointerdown',e=>{stickOn=true;stick.setPointerCapture(e.pointerId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(stickOn)stickMove(e)});stick.addEventListener('pointerup',()=>{stickOn=false;move={x:0,y:0};knob.style.left='50%';knob.style.top='50%'});function stickMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),x=Math.cos(a)*len,y=Math.sin(a)*len;knob.style.left='calc(50% + '+x+'px)';knob.style.top='calc(50% + '+y+'px)';move={x:x/34,y:y/34}}
-function animate(){requestAnimationFrame(animate);if(!paused){const forward=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)-move.y;const side=(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0)+move.x;const len=Math.hypot(forward,side);if(len>.08){const speed=running&&energy>0?8.5:4.6;const angle=Math.atan2(side,forward)+yaw;player.position.x+=Math.sin(angle)*speed/60;player.position.z+=Math.cos(angle)*speed/60;player.rotation.y=angle+Math.PI;steps+=speed/60;if(running)energy=Math.max(0,energy-.035);else energy=Math.min(100,energy+.018);legL.rotation.x=Math.sin(performance.now()*.012)*.65;legR.rotation.x=-legL.rotation.x;armL.rotation.x=-legL.rotation.x*.7;armR.rotation.x=-armL.rotation.x}else{energy=Math.min(100,energy+.035);legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}player.position.x=THREE.MathUtils.clamp(player.position.x,-88,88);player.position.z=THREE.MathUtils.clamp(player.position.z,-88,88);$('energyText').textContent=Math.round(energy)+'%';$('energyBar').style.width=energy+'%';if(steps>8&&!interacted){$('missionText').textContent='Keep exploring — you are getting to know the city.';$('missionTitle').textContent='Discover Freetown';}const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const offset=cameraOffset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));}pedestrians.forEach(n=>{n.p.position.z=n.z+Math.sin(performance.now()*.00035+n.phase)*2;n.p.rotation.y=Math.cos(performance.now()*.00035+n.phase)>0?0:Math.PI;});renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);if(!paused){const forward=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)-move.y;const side=(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0)+move.x;const len=Math.hypot(forward,side);if(len>.08){const speed=running&&energy>0?8.5:4.6;const angle=Math.atan2(side,forward)+yaw;player.position.x+=Math.sin(angle)*speed/60;player.position.z+=Math.cos(angle)*speed/60;player.rotation.y=angle+Math.PI;steps+=speed/60;if(running)energy=Math.max(0,energy-.035);else energy=Math.min(100,energy+.018);if(!avatarModel){legL.rotation.x=Math.sin(performance.now()*.012)*.65;legR.rotation.x=-legL.rotation.x;armL.rotation.x=-legL.rotation.x*.7;armR.rotation.x=-armL.rotation.x}}else{energy=Math.min(100,energy+.035);if(!avatarModel){legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}}player.position.x=THREE.MathUtils.clamp(player.position.x,-88,88);player.position.z=THREE.MathUtils.clamp(player.position.z,-88,88);$('energyText').textContent=Math.round(energy)+'%';$('energyBar').style.width=energy+'%';if(steps>8&&!interacted){$('missionText').textContent='Keep exploring — you are getting to know the city.';$('missionTitle').textContent='Discover Freetown';}const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const offset=cameraOffset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));}pedestrians.forEach(n=>{n.p.position.z=n.z+Math.sin(performance.now()*.00035+n.phase)*2;n.p.rotation.y=Math.cos(performance.now()*.00035+n.phase)>0?0:Math.PI;});renderer.render(scene,camera)}
 camera.position.set(0,7,33);camera.lookAt(0,1,23);animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setTimeout(()=>{$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),750);toast('Welcome to Freetown. Explore your new city!')},1900);
