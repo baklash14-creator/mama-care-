@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101a1c"><title>SALONE LIFE — Open World</title><link rel="stylesheet" href="styles.css"></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101a1c"><title>SALONE LIFE — Open World</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
 <body>
 <div id="game"><div id="loading"><div class="load-mark">SL</div><h1>SALONE LIFE</h1><p>Building your city...</p><div class="load-track"><i></i></div></div>
 <div id="scene"></div>
@@ -10,5 +10,5 @@
 <div class="crosshair">＋</div>
 <div class="toast" id="toast"></div>
 <div class="modal hidden" id="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="modal-eyebrow">SALONE LIFE</div><h2 id="modalTitle">Your city, your story.</h2><p id="modalText">Explore Freetown and build your everyday life.</p><div id="modalContent"></div><button class="modal-primary" id="modalAction">CONTINUE</button></div></div>
-<div class="map-panel hidden" id="mapPanel"><div class="map-head"><b>CITY MAP</b><button id="closeMap">×</button></div><div class="map-art"><span class="map-road road-a"></span><span class="map-road road-b"></span><span class="map-pin pin-home">⌂<small>HOME</small></span><span class="map-pin pin-shop">▣<small>SHOP</small></span><span class="map-pin pin-work">◆<small>WORK</small></span><span class="map-you">YOU</span></div><p>Explore the city to discover more locations.</p></div>
+<div class="map-panel hidden" id="mapPanel"><div class="map-head"><b>CITY MAP</b><button id="closeMap">×</button></div><div id="realMap" class="real-map"></div><p>Real Freetown map data © OpenStreetMap contributors. Landmarks are shown as map pins.</p></div>
 </div><script type="module" src="app.js"></script></body></html>
