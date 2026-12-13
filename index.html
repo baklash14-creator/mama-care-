@@ -1,14 +1,24 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101a1c"><title>SALONE LIFE — Open World</title><link rel="stylesheet" href="styles.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Salone Life</title>
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
-<div id="game"><div id="loading"><div class="load-mark">SL</div><h1>SALONE LIFE</h1><p>Building your city...</p><div class="load-track"><i></i></div></div>
-<div id="scene"></div>
-<header class="hud-top"><div class="brand"><span class="brand-mark">SL</span><span><b>SALONE LIFE</b><small>FREETOWN • OPEN WORLD</small></span></div><div class="location"><span class="live-dot"></span><span id="location">FREETOWN · CITY CENTRE</span></div><div class="wallet"><span>LE</span><b id="cash">2,500</b></div><button class="icon-btn" id="mapBtn" aria-label="Map">▦</button><button class="icon-btn" id="pauseBtn" aria-label="Pause">Ⅱ</button></header>
-<div class="hud-left"><div class="profile-chip"><div class="avatar">👤</div><div><b id="playerName">NEW CITIZEN</b><small>LEVEL <span id="level">1</span> · CITY LIFE</small></div></div><div class="status-card"><div class="status-row"><span>ENERGY</span><b id="energyText">100%</b></div><div class="meter"><i id="energyBar"></i></div><div class="status-row"><span>HAPPINESS</span><b>86%</b></div><div class="meter pink"><i style="width:86%"></i></div></div><div class="mission-card"><small class="tag">YOUR FIRST DAY</small><b id="missionTitle">Explore the neighbourhood</b><p id="missionText">Walk around and discover your new city.</p><button id="missionBtn">VIEW OBJECTIVE ↗</button></div></div>
-<div class="hud-bottom"><div class="controls-hint" id="hint">WASD / ARROWS TO MOVE <span>•</span> MOUSE TO LOOK</div><div class="action-row"><button class="action" id="interactBtn"><span>↗</span><small>INTERACT</small></button><button class="action" id="runBtn"><span>➤</span><small>RUN</small></button><button class="action" id="phoneBtn"><span>▣</span><small>PHONE</small></button></div></div>
-<div id="mobileControls" aria-label="Touch movement"><div class="joystick" id="stick"><div class="stick-knob" id="knob"></div></div><button class="touch-run" id="touchRun">RUN</button></div>
-<div class="crosshair">＋</div>
-<div class="toast" id="toast"></div>
-<div class="modal hidden" id="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="modal-eyebrow">SALONE LIFE</div><h2 id="modalTitle">Your city, your story.</h2><p id="modalText">Explore Freetown and build your everyday life.</p><div id="modalContent"></div><button class="modal-primary" id="modalAction">CONTINUE</button></div></div>
-<div class="map-panel hidden" id="mapPanel"><div class="map-head"><b>CITY MAP</b><button id="closeMap">×</button></div><div id="realMap" class="real-map"></div><p>Real Freetown map data © OpenStreetMap contributors. Landmarks are shown as map pins.</p></div>
-</div><script type="module" src="app.js"></script></body></html>
+<canvas id="c"></canvas>
+<div id="hud">
+ <div id="me"><div id="title">SALONE <em>LIFE</em><i></i></div><div class="bar"><span>Health</span><b id="hp"></b></div><div class="bar"><span>Energy</span><b id="en"></b></div><div class="bar"><span>Stamina</span><b id="st"></b></div><small id="lv"></small></div>
+ <div id="right"><div id="money"></div><canvas id="map" width="220" height="220" aria-label="Map of the street"></canvas><div id="clock"></div></div>
+ <div id="mission"></div>
+ <div id="stick" aria-label="Move"><div id="knob"></div></div>
+ <div id="btns"><button id="run" type="button">Run</button><button id="ride" type="button">Taxi</button><button id="phone" type="button">Phone</button></div>
+ <button id="act" type="button" hidden></button>
+ <div id="toast" role="status"></div>
+</div>
+<div id="sheet" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
