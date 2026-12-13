@@ -14,7 +14,7 @@ const SFX=(()=>{
    ambGain=ctx.createGain();ambGain.gain.value=0;src.connect(ambFilter);ambFilter.connect(ambGain);ambGain.connect(master);src.start();
   }catch(e){ctx=null}}
  for(const n of ["pointerdown","keydown","touchstart"])addEventListener(n,start,{passive:true});
- const ok=()=>ctx&&!muted&&ctx.state==="running";
+ const ok=()=>ctx&&!muted&&S.sound!==false&&ctx.state==="running";
  function tone(f,at,dur,type,vol,to){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at;
   o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -36,5 +36,5 @@ const SFX=(()=>{
   cough(){if(!ok())return;burst(520,2,0,.12,.3);burst(480,2,.2,.14,.28);tone(140,0,.1,"sawtooth",.08,90)},
   horn(){if(!ok())return;tone(420,0,.3,"square",.06);tone(530,0,.3,"square",.05)},
   // road: 0 to 1 how close the traffic is, sea: 0 to 1 how close the beach is
-  ambience(road,sea){if(!ambGain)return;ambFilter.frequency.setTargetAtTime(260+sea*700,ctx.currentTime,.4);ambGain.gain.setTargetAtTime(muted?0:road*.3+sea*.1,ctx.currentTime,.3)}
+  ambience(road,sea){if(!ambGain)return;ambFilter.frequency.setTargetAtTime(260+sea*700,ctx.currentTime,.4);ambGain.gain.setTargetAtTime(muted||S.sound===false?0:road*.3+sea*.1,ctx.currentTime,.3)}
  }})();

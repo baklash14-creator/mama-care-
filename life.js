@@ -58,6 +58,8 @@ VIEWS.care=b=>{
 // ---- settings: sound and log out ----
 const baseSettings=VIEWS.settings;
 VIEWS.settings=b=>{
- act(b,SFX.muted()?"Sound: off (tap to turn on)":"Sound: on (tap to mute)",()=>SFX.toggle());
  act(b,"Log out ("+S.name+")",()=>{save();try{sessionStorage.removeItem("sl:user")}catch(e){}location.href="login.html"});
  baseSettings(b)};
+
+// the other sound code (extra.js) already plays music and coin/goal/mission sounds; keep one set
+if(typeof sfx==="object")sfx.coin=sfx.goal=sfx.done=()=>{};
