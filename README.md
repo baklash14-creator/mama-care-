@@ -1,25 +1,24 @@
-# Mama Care
+# SALONE LIFE 🇸🇱
+A browser-based 3D open-world life-simulation game inspired by everyday life in Sierra Leone.
 
-A mobile-first maternal and child health reminder prototype.
+## Play
+Open the Vercel deployment in a modern browser with WebGL enabled.
 
-## Features
-- Add and manage antenatal/postnatal clinic reminders.
-- Add child vaccination reminders using dates provided by a health worker.
-- Optional mother and baby profile details.
-- Dashboard with next visit and upcoming vaccine counts.
-- Responsive design for phones and desktops.
+## Controls
+- Desktop: WASD / arrow keys to move, hold Shift to run, drag the mouse to look around.
+- Mobile: use the on-screen joystick and RUN button.
+- Interact: use the INTERACT button.
+- Map and phone: use the HUD buttons.
 
-## Run locally
-Open `index.html` in a browser, or serve this folder with a static development server.
+## Features in this prototype
+- A procedurally generated 3D Freetown-inspired neighbourhood.
+- Third-person player character and follow camera.
+- Mobile touch controls and desktop keyboard controls.
+- Explore, run, energy meter, city map, phone panel and a starter objective.
+- Local session rewards and interactive HUD.
 
-## Important prototype limitations
-- Data is stored in the current browser using `localStorage`; it is not synced to a clinic or another device.
-- Reminders are displayed in the app. SMS, email, push notifications, accounts, and clinic/health-worker administration are not connected.
-- The app does not calculate medical schedules or recommend care. Use dates and guidance supplied by a qualified health worker or clinic.
-- This prototype is not an emergency service and does not replace professional medical advice.
+## Technology
+Vanilla HTML/CSS/JavaScript with Three.js loaded from jsDelivr. City buildings, streets, trees, market stalls and the player are generated in the browser.
 
-## Next production steps
-1. Add secure authentication and a backend database with strict access controls.
-2. Add consent-based SMS/email/push delivery and delivery logs.
-3. Have local maternal and child health professionals validate vaccine and antenatal schedule content.
-4. Add privacy notice, data retention controls, backups, and security review before collecting real patient data.
+## Prototype note
+This is an early playable web-game prototype. It does not yet include online multiplayer, accounts, saved cloud progress, vehicle driving, voice chat or a complete city map.
