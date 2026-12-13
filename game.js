@@ -232,7 +232,7 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  if(!paused){
   let mx=move.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=move.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   const mag=typeof trip==="object"&&trip?0:Math.min(1,Math.hypot(mx,my)),fast=(running||keys.ShiftLeft)&&stamina>1&&mag>.1;
-  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag;p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8)}else walk(hero,dt,0);
+  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag*(typeof wade==="number"?wade:1);p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8)}else walk(hero,dt,0);
   stamina=Math.max(0,Math.min(100,stamina+(fast?-18:12)*dt));
   S.hour+=dt/20;if(S.hour>=24){S.hour-=24;S.day++}
   S.en=Math.max(0,S.en-dt*.12);if(S.en<=0)S.hp=Math.max(20,S.hp-dt*.5);
@@ -254,6 +254,7 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  // evenings are darker
  const day=Math.max(.3,Math.min(1,Math.sin((S.hour-5)/15*Math.PI)*1.6));sun.intensity=1.15*day;sky.intensity=.22+.33*day;skyMat.color.setScalar(day);scene.fog.color.setRGB(.62*day,.76*day,.86*day+.02);dome.position.copy(p);sun.position.set(p.x+18,34,p.z+14);sun.target.position.copy(p);
  if((hudT+=dt)>.25){hudT=0;if(p.x<100){S.x=p.x;S.z=p.z}hud();drawMap();if(!S.gone)save()}
+ if(typeof weatherLight==="function")weatherLight(dt);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 yaw=Math.PI;hero.rotation.y=Math.PI;hud();drawMap();requestAnimationFrame(frame);
 if(!S.job&&S.step===0)panel("Welcome to Salone Life",["You have just arrived in Freetown with Le 500.","Move with the round stick. Drag the screen to look around. Follow the yellow arrow."],[]);

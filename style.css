@@ -42,3 +42,4 @@ button{font:inherit;font-weight:700;color:#fff;border:2px solid #ffffff55;backgr
 #tripbar{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}#tripbar button{border-radius:99px;padding:0 18px}
 #say[hidden],#tripbar[hidden]{display:none}.riding #stick,.riding #btns,.riding #mission{display:none}
 #you{position:fixed;transform:translate(-50%,-100%);background:#1eb53a;border-radius:8px;padding:1px 8px;font-weight:900;font-size:12px;pointer-events:none}#you[hidden]{display:none}
+.phone h3{margin:14px 0 2px;font-size:16px}
