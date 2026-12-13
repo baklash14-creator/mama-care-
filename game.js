@@ -59,9 +59,9 @@ for(let z=-56;z<=60;z+=20)building(-9,z+1,7,rnd(5,9),5,pick(["#e7e1d3","#b8d4ea"
 const names=["Phone Credit","Barber Shop","Provisions","Tailor","Bakery","Pharmacy","Photo Studio"];
 for(let z=-60,i=0;z<=62;z+=13,i++){const h=rnd(5,10);building(29,z,8,h,11,pick(["#f4e3b2","#cfe3f7","#f7c9b6","#d6efc7","#eee"]));plane(8,1.5,textTex([names[i%names.length]],pick(["#0d3b7a","#b3261e","#136f3a","#111"]),"#fff"),24.9,3,z,-Math.PI/2)}
 // hills with houses and a mast
-for(const [x,z,r,h] of [[-10,-115,45,30],[45,-105,35,22],[-60,-95,30,18]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(0x3f7d45));m.position.set(x,h/2-2,z);scene.add(m);
+for(const [x,z,r,h] of [[-75,-115,45,30],[85,-105,35,22],[-80,-200,40,24],[90,-300,45,26]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(0x3f7d45));m.position.set(x,h/2-2,z);scene.add(m);
  for(let i=0;i<22;i++){const a=rnd(-1.4,1.4),t=rnd(.15,.7),R=r*(1-t),px=x+Math.sin(a)*R,pz=z+Math.cos(a)*R,py=h*t-1;box(2.4,1.8,2,pick([0xffffff,0xf4e3b2,0xf7c9b6]),px,py,pz);box(2.8,.5,2.4,0xb5472f,px,py+1.1,pz)}}
-box(.4,14,.4,0xd23b2f,-10,34,-115);
+box(.4,14,.4,0xd23b2f,-75,34,-115);
 const leafMat=new THREE.MeshLambertMaterial({map:canvasTex(128,256,g=>{g.strokeStyle="#2f7d34";g.lineWidth=4;for(let y=8;y<250;y+=8){const w=Math.sin(y/256*Math.PI)*60;g.strokeStyle=y%16?"#2f7d34":"#4a9a3c";g.beginPath();g.moveTo(64,y);g.lineTo(64-w,y+22);g.moveTo(64,y);g.lineTo(64+w,y+22);g.stroke()}g.fillStyle="#7a8a3a";g.fillRect(62,0,4,256)}),side:THREE.DoubleSide,alphaTest:.4});
 const frond=new THREE.PlaneGeometry(1.5,4,1,8);{const a=frond.attributes.position;for(let i=0;i<a.count;i++){const t=(a.getY(i)+2)/4;a.setXYZ(i,a.getX(i),.9*Math.sin(t*2.4)-t*t*1.1,t*3.8)}frond.computeVertexNormals()}
 function palm(x,z){const h=rnd(5,7);mesh(new THREE.CylinderGeometry(.16,.3,h,9),0x8a6f4d,x,h/2,z);for(let i=1;i<9;i++)mesh(new THREE.TorusGeometry(.29-i*.014,.03,5,10),0x6e5538,x,h*i/9,z).rotation.x=Math.PI/2;
@@ -108,8 +108,8 @@ function car(body,top,x,dir,bus){const g=new THREE.Group(),L=bus?5.6:4.3,l=L/2;
  for(const sx of [-.9,.9])for(const sz of [-l+.8,l-.8]){mesh(tyre,0x141414,sx,.42,sz,g).rotation.z=Math.PI/2;mesh(hub,0xb8bcc2,sx,.42,sz,g).rotation.z=Math.PI/2}
  for(const sx of [-.6,.6]){box(.35,.18,.08,0xfff6c4,sx,.82,l+.1,g);box(.35,.18,.08,0xc62828,sx,.82,-l-.1,g)}
  if(!bus){box(.75,.24,.3,0xfdd835,0,1.92,-.2,g);for(const [z,r] of [[-.04,0],[-.36,Math.PI]])plane(.7,.2,textTex(["TAXI"],"#fdd835","#111",128,40),0,1.92,z,r,g)}
- g.position.set(x,0,rnd(-60,60));g.rotation.y=dir>0?0:Math.PI;scene.add(g);return {g,dir,v:rnd(5,8)}}
-const cars=[car(0x1e56c9,0xf5f5f5,10,1),car(0x1e56c9,0xf5f5f5,16,-1),car(0x1b8f4d,0xf5f5f5,10,1,true),car(0x1e56c9,0xf5f5f5,16,-1)];
+ g.position.set(x,0,rnd(-370,60));g.rotation.y=dir>0?0:Math.PI;scene.add(g);return {g,dir,v:rnd(5,8)}}
+const cars=[car(0x1e56c9,0xf5f5f5,10,1),car(0x1e56c9,0xf5f5f5,16,-1),car(0x1b8f4d,0xf5f5f5,10,1,true),car(0x1e56c9,0xf5f5f5,16,-1),...[10,16,10,16,10,16].map((x,i)=>car(pick([0x1e56c9,0xc62828,0x1b8f4d,0x555a60]),0xf5f5f5,x,i%2?-1:1,i%3===0))];
 
 // ---- sky ----
 const skyMat=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false,map:canvasTex(1024,512,g=>{const l=g.createLinearGradient(0,0,0,300);l.addColorStop(0,"#2f79c8");l.addColorStop(.7,"#8cc4ee");l.addColorStop(1,"#d8ecf6");g.fillStyle=l;g.fillRect(0,0,1024,512);
@@ -117,7 +117,7 @@ const skyMat=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWri
 const dome=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),skyMat);scene.add(dome);
 
 // ---- Lumley beach, football and the okada ----
-const MAXZ=98;
+const MAXZ=98,OUTDOORS={x0:-3.9,x1:24.5,z0:-385,z1:98},BOUNDS={...OUTDOORS};
 box(60,.24,30,surface("#e8cf9a",["#d9bb80","#f4e0b4","#c9ab74"],2500,10,5),8,0,87);
 const sea=box(220,.2,80,new THREE.MeshPhongMaterial({color:new THREE.Color("#1d7fb0").convertSRGBToLinear(),shininess:120,specular:0x88bbcc}),0,-.02,142);
 box(60,.26,1.2,0xf2fbff,8,0,101.6);
@@ -190,7 +190,7 @@ function meet(f){f.stop=6;const friend=S.friends.includes(f.name);
  const choices=[[friend?"Chat":"Greet and make friends",()=>{if(!friend){S.friends.push(f.name);S.xp+=10;toast(f.name+" is now your friend.");if(S.friends.length>=3)advance(6)}else toast(f.name+": “How di body?”")}]];
  if(S.goods>0)choices.push(["Sell an item for Le 80",()=>{if(Math.random()<.7){S.goods--;S.money+=80;S.xp+=5;toast(f.name+" bought one. +Le 80");advance(5)}else toast(f.name+": “Not today.”")}]);
  panel(f.name,pick(["“Kushe! Aw di go?”","“How di body?”","“The sun hot today oh!”","“You see the football yesterday?”"]),choices)}
-function taxi(){panel("Take a taxi","The fare is Le 20.",PLACES.map(p=>[p.name,()=>{if(S.money<20)return toast("You need Le 20 for the fare.");S.money-=20;hero.position.set(p.x+2,.1,p.z);pass(1);toast("You reached "+p.name+".")}]))}
+function taxi(){panel("Take a taxi","The fare is Le 20, plus Le 10 if you pass the toll gate.",PLACES.map(p=>[p.name,()=>{const fare=20+(typeof TOLL==="number"&&(hero.position.z-TOLL)*(p.z-TOLL)<0?10:0);if(S.money<fare)return toast("You need Le "+fare+" for the fare.");S.money-=fare;hero.position.set(p.x+2,.1,p.z);pass(1);toast("You reached "+p.name+".")}]))}
 function phone(){panel("My phone",["Day "+S.day+" · Level "+level(),"Money: Le "+S.money.toLocaleString("en-US"),"Job: "+(S.job?"Salone Bank":"none")+" · Home: "+(S.room?"Peace Guest House":"none"),"Goods to sell: "+S.goods,"Friends: "+(S.friends.join(", ")||"none yet"),"Okada trips: "+S.trips+" · Goals: "+S.goals],
  [...(riding()?[["Return the okada",()=>{S.bike=0;S.ride=null}]]:[]),["Start a new life",()=>panel("Start again?","This deletes your saved game.",[["Yes, start again",()=>{try{localStorage.removeItem(KEY)}catch(e){}S.gone=true;location.reload()}]])]])}
 const level=()=>1+(S.xp/150|0);
@@ -220,7 +220,7 @@ function hud(){$("#hp").style.setProperty("--v",S.hp+"%");$("#en").style.setProp
 const map=$("#map").getContext("2d");
 function drawMap(){const k=2.6,p=hero.position,X=x=>110+(x-p.x)*k,Y=z=>110+(z-p.z)*k;
  map.fillStyle="#31463a";map.fillRect(0,0,220,220);map.fillStyle="#666b73";map.fillRect(X(7),0,12*k,220);map.fillStyle="#a99c8a";map.fillRect(X(-4),0,11*k,220);
- const goal=STEPS[S.step][2];for(const q of PLACES){map.fillStyle=q.id===goal?"#ffd54a":"#fff";const x=Math.max(10,Math.min(210,X(q.x))),y=Math.max(14,Math.min(206,Y(q.z)));map.beginPath();map.arc(x,y,q.id===goal?11:7,0,7);map.fill();map.fillStyle="#111";map.font="bold 12px sans-serif";map.textAlign="center";map.fillText(q.name[0],x,y+4)}
+ const goal=STEPS[S.step][2];for(const q of PLACES){if(q.id!==goal&&Math.abs(Y(q.z)-110)>104)continue;map.fillStyle=q.id===goal?"#ffd54a":"#fff";const x=Math.max(10,Math.min(210,X(q.x))),y=Math.max(14,Math.min(206,Y(q.z)));map.beginPath();map.arc(x,y,q.id===goal?11:7,0,7);map.fill();map.fillStyle="#111";map.font="bold 12px sans-serif";map.textAlign="center";map.fillText(q.name[0],x,y+4)}
  if(S.bike===S.day&&S.ride){const m=stopAt(S.ride.on?S.ride.to:S.ride.from);map.fillStyle="#ff5252";map.beginPath();map.arc(Math.max(10,Math.min(210,X(m.x))),Math.max(10,Math.min(210,Y(m.z))),9,0,7);map.fill()}
  map.fillStyle="#35d26a";map.beginPath();map.arc(110,110,8,0,7);map.fill();map.strokeStyle="#fff";map.lineWidth=3;map.stroke()}
 // yellow arrow above the mission target
@@ -232,12 +232,13 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  if(!paused){
   let mx=move.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=move.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   const mag=Math.min(1,Math.hypot(mx,my)),fast=(running||keys.ShiftLeft)&&stamina>1&&mag>.1;
-  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag;p.x=Math.max(-3.9,Math.min(24.5,p.x+Math.sin(a)*v*dt));p.z=Math.max(-LEN,Math.min(MAXZ,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8)}else walk(hero,dt,0);
+  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag;p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8)}else walk(hero,dt,0);
   stamina=Math.max(0,Math.min(100,stamina+(fast?-18:12)*dt));
   S.hour+=dt/20;if(S.hour>=24){S.hour-=24;S.day++}
   S.en=Math.max(0,S.en-dt*.12);if(S.en<=0)S.hp=Math.max(20,S.hp-dt*.5);
   for(const f of folk){if(f.stop>0){f.stop-=dt;walk(f.g,dt,0);continue}f.g.position.z+=f.dir*f.v*dt;if(Math.abs(f.g.position.z)>LEN)f.dir=-Math.sign(f.g.position.z);f.g.rotation.y=f.dir>0?0:Math.PI;walk(f.g,dt,f.v*1.6)}
-  for(const c of cars){const cz=c.g.position.z,ahead=(p.z-cz)*c.dir;if(!(Math.abs(p.x-c.g.position.x)<1.8&&ahead>0&&ahead<6))c.g.position.z+=c.dir*c.v*dt;if(Math.abs(c.g.position.z)>70)c.g.position.z=-70*c.dir}
+  for(const c of cars){const cz=c.g.position.z,ahead=(p.z-cz)*c.dir;const blocked=[p,...(typeof animals==="object"?animals.map(a=>a.g.position):[])].some(o=>{const q=(o.z-cz)*c.dir;return Math.abs(o.x-c.g.position.x)<1.8&&q>0&&q<6})||(typeof TOLL==="number"&&!gateOpen()&&(TOLL-cz)*c.dir>2&&(TOLL-cz)*c.dir<4&&(c.wait=(c.wait||0)+dt)<2);
+   if(!blocked){c.g.position.z+=c.dir*c.v*dt}if(typeof TOLL==="number"&&Math.abs(TOLL-cz)>8)c.wait=0;if(c.g.position.z>70)c.g.position.z=-385;else if(c.g.position.z<-385)c.g.position.z=70}
  }
  if(!paused)football(dt,p,running);
  const job=okada(p);
@@ -245,12 +246,13 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  for(const q of PLACES){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<best){best=d;near={label:"Enter "+q.name,fn:ACTIONS[q.id]}}}
  for(const f of folk){const d=Math.hypot(p.x-f.g.position.x,p.z-f.g.position.z);if(d<Math.min(best,2)){best=d;near={label:(S.goods?"Talk or sell to ":"Greet ")+f.name,fn:()=>meet(f)}}}
  if(job&&S.ride&&!S.ride.on&&Math.hypot(p.x-job.x,p.z-job.z)<3)near={label:"Pick up passenger",fn:()=>{S.ride.on=true;toast("Take me to "+stopAt(S.ride.to).name+"!")}};
+ if(typeof extraNear==="function"){near=extraNear(p)||near;extraFrame(dt,p)}
  $("#act").hidden=!near||paused;if(near&&$("#act").textContent!==near.label)$("#act").textContent=near.label;
  const goal=PLACES.find(q=>q.id===STEPS[S.step][2]);const mark=job||goal||(S.step===9?{x:8,z:92}:null);arrow.visible=!!mark;if(mark){arrow.position.set(mark.x,4+Math.sin(now/250)*.3,mark.z);arrow.rotation.y=now/500}
  const dist=5.6;cam.position.set(p.x-Math.sin(yaw)*dist,3.5,p.z-Math.cos(yaw)*dist);cam.lookAt(p.x,1.55,p.z);
  // evenings are darker
  const day=Math.max(.3,Math.min(1,Math.sin((S.hour-5)/15*Math.PI)*1.6));sun.intensity=1.15*day;sky.intensity=.22+.33*day;skyMat.color.setScalar(day);scene.fog.color.setRGB(.62*day,.76*day,.86*day+.02);dome.position.copy(p);sun.position.set(p.x+18,34,p.z+14);sun.target.position.copy(p);
- if((hudT+=dt)>.25){hudT=0;S.x=p.x;S.z=p.z;hud();drawMap();if(!S.gone)save()}
+ if((hudT+=dt)>.25){hudT=0;if(p.x<100){S.x=p.x;S.z=p.z}hud();drawMap();if(!S.gone)save()}
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 yaw=Math.PI;hero.rotation.y=Math.PI;hud();drawMap();requestAnimationFrame(frame);
 if(!S.job&&S.step===0)panel("Welcome to Salone Life",["You have just arrived in Freetown with Le 500.","Move with the round stick. Drag the screen to look around. Follow the yellow arrow."],[]);
