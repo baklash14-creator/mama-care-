@@ -10,9 +10,28 @@ function startSound(){if(ac)return;const C=window.AudioContext||window.webkitAud
  // street hum
  const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=(v+(Math.random()*2-1)*.04)*.985;d[i]=v}
  const n=ac.createBufferSource(),ng=ac.createGain();n.buffer=buf;n.loop=true;ng.gain.value=.25;n.connect(ng);ng.connect(master);n.start();
- // a light, bouncy tune
- let step=0;const scale=[262,294,330,392,440,523],tune=[0,2,4,2,3,1,4,5,4,2,3,1,0,2,1,0];
- setInterval(()=>{if(!S.sound||document.hidden)return;tone(scale[tune[step%16]],.22,"triangle",.07);if(step%4===0)tone(131,.3,"sine",.12);if(step%2)tone(1800,.04,"square",.012);step++},300)}
+ startMusic()}
+// an original tune in the style of Salone palm-wine and gumbay music
+let musicGain=null;
+function note(f,t,dur,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur+.02)}
+function drum(t,f,vol,dur){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f*1.8,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur+.02)}
+function startMusic(){musicGain=ac.createGain();musicGain.connect(master);
+ const noise=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ const hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=6000;hp.connect(musicGain);
+ const hz=m=>440*Math.pow(2,(m-69)/12),chords=[[55,59,62],[60,64,67],[62,66,69],[55,59,62]];
+ // two four-bar phrases: the guitar calls, then answers (0 = rest)
+ const tune=[[74,0,71,74,0,76,74,0,71,0,67,0,69,71,0,0],[76,0,72,76,0,79,76,0,72,0,67,0,69,72,0,0],[78,0,74,78,0,81,78,0,76,0,74,0,72,69,0,0],[74,0,71,0,69,67,0,0,0,0,62,64,67,0,0,0],
+  [79,79,0,76,74,0,71,0,74,0,76,74,0,71,0,0],[79,0,76,72,0,76,79,0,81,79,0,76,0,72,0,0],[81,0,78,74,0,78,81,0,83,81,0,78,0,74,0,0],[79,0,0,74,0,71,0,69,67,0,0,0,0,0,0,0]];
+ let step=0,next=ac.currentTime+.1;const s16=60/112/4;
+ setInterval(()=>{if(!ac||ac.state!=="running")return;if(next<ac.currentTime)next=ac.currentTime+.05;
+  while(next<ac.currentTime+.2){const bar=(step/16|0)%8,i=step%16,c=chords[bar%4],t=next+(i%2?s16*.12:0);
+   if(S.sound&&S.music&&!document.hidden){const m=tune[bar][i];if(m){note(hz(m),t,.32,"triangle",.11);note(hz(m+12),t,.12,"sine",.03)}
+    if(i%4===2||i===7||i===15)c.forEach((n,k)=>note(hz(n+12),t+k*.012,.16,"triangle",.035));
+    if(i===0||i===6||i===10||i===12)note(hz((i===10?c[2]:c[0])-12),t,.3,"sine",.22);
+    if(i===0||i===8)drum(t,62,.35,.22);if(i===3||i===11||i===14)drum(t,150,.13,.12);
+    if(i===0||i===3||i===6||i===10||i===12)note(2100,t,.035,"square",.02);
+    const n=ac.createBufferSource(),g=ac.createGain();n.buffer=noise;g.gain.value=i%4===2?.09:.04;n.connect(g);g.connect(hp);n.start(t)}
+   next+=s16;step++}},40)}
 addEventListener("pointerdown",()=>{startSound();if(ac&&ac.state==="suspended")ac.resume()});
 document.addEventListener("visibilitychange",()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const sfx={coin:()=>{tone(988,.08,"square",.1);tone(1319,.18,"square",.1,.08)},goal:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,"sawtooth",.1,i*.1)),done:()=>[659,880].forEach((f,i)=>tone(f,.2,"triangle",.2,i*.12))};
@@ -83,7 +102,7 @@ VIEWS.van=b=>{line(b,"Drive your own poda-poda. Passengers pay double the okada 
  if(riding()&&S.van){line(b,"You are driving. Follow the arrow.");act(b,"Return the poda-poda",()=>{S.bike=0;S.ride=null;S.van=false})}
  else act(b,"Rent for today, Le 250",leave(()=>{if(riding())return toast("Return your okada first.");if(!pay(250))return;S.van=true;S.bike=S.day;newRide();toast("Poda-poda ready. Follow the arrow.")}))};
 VIEWS.me=b=>{line(b,(S.name||"You")+" · Level "+level());act(b,"Change my look",leave(creator))};
-const settings0=VIEWS.settings;VIEWS.settings=b=>{act(b,S.sound?"Sound: on":"Sound: off",()=>S.sound=!S.sound);act(b,S.lang==="en"?"Language: English (tap for Krio)":"Langwej: Krio (tɔch fɔ Inglish)",()=>{S.lang=S.lang==="en"?"kri":"en";setTimeout(translateAll)});settings0(b)};
+const settings0=VIEWS.settings;VIEWS.settings=b=>{act(b,S.sound?"Sound: on":"Sound: off",()=>S.sound=!S.sound);act(b,S.music!==false?"Music: on":"Music: off",()=>S.music=S.music===false);act(b,S.lang==="en"?"Language: English (tap for Krio)":"Langwej: Krio (tɔch fɔ Inglish)",()=>{S.lang=S.lang==="en"?"kri":"en";setTimeout(translateAll)});settings0(b)};
 
 // ---- Krio ----
 const KRIO={"Current mission":"Wetin fɔ du","Run":"Rɔn","Taxi":"Taksi","Phone":"Fon","Close":"Lɔk","Close phone":"Lɔk di fon","‹ Home":"‹ Os","Done":"A dɔn",

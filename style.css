@@ -38,3 +38,7 @@ button{font:inherit;font-weight:700;color:#fff;border:2px solid #ffffff55;backgr
 @media (max-height:500px){#panel.phone{width:min(520px,100%)}.apps{grid-template-columns:repeat(7,minmax(0,1fr))}}
 #panel .chips{display:flex;flex-wrap:wrap;gap:6px}#panel .chips button{display:inline-block;width:auto;margin:0;padding:0 12px;background:#ffffff1f}#panel .chips button.sel{background:#1eb53a}
 #panel input{width:100%;min-height:44px;border:0;border-radius:12px;padding:0 12px;font:inherit;color:#111;-webkit-user-select:text;user-select:text}
+#say{position:fixed;left:50%;top:30%;transform:translateX(-50%);background:#fff;color:#111;border-radius:16px;padding:9px 14px;font-weight:700;width:max-content;max-width:82vw;text-align:center;pointer-events:none}
+#tripbar{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}#tripbar button{border-radius:99px;padding:0 18px}
+#say[hidden],#tripbar[hidden]{display:none}.riding #stick,.riding #btns,.riding #mission{display:none}
+#you{position:fixed;transform:translate(-50%,-100%);background:#1eb53a;border-radius:8px;padding:1px 8px;font-weight:900;font-size:12px;pointer-events:none}#you[hidden]{display:none}

@@ -101,12 +101,12 @@ Object.assign(ACTIONS,{
  youyi:()=>panel("Youyi Building","Many government ministries have their offices here.",[["Work as an office clerk",work(25,4,250,"Files sorted.")]]),
  lodge:()=>panel("Presidential Lodge","The President's lodge at Hill Station. The guards do not let visitors in.",[["Take a photo from outside",()=>{S.xp+=5;toast("Nice photo!")}]]),
  fbc:()=>enter("fbc"),maternity:()=>enter("maternity"),
- ferry:()=>panel("Ferry to Lungi","The airport is across the water. The fare is Le 15.",[["Board the ferry",spend(15,()=>{pass(1);enter("lungi");toast("You reached Lungi by ferry.")})]]),
+ ferry:()=>panel("Ferry to Lungi","The airport is across the water. The fare is Le 15.",[["Board the ferry",spend(15,()=>{pass(1);ferry(true)})]]),
  abacha:()=>toast("Walk up to a trader to buy or sell."),waterloo:()=>toast("Walk up to a trader to buy or sell.")});
 const toll0=()=>panel("Toll gate","Pay Le 10 before you pass.",[["Pay Le 10",spend(10,()=>{paidUntil=performance.now()+20000;toast("Paid. The gate is open. Go through!")})]]);
 const trade=kind=>kind==="waterloo"?panel("Waterloo trader","“Cheap price! Buy plenty.”  You have "+S.goods+" item(s).",[["Buy 10 items, Le 300",spend(300,()=>{S.goods+=10;toast("10 items bought. Sell them in town.")})],["Buy smoked fish, Le 40",spend(40,()=>{S.en=Math.min(100,S.en+25);toast("Sweet! +25 energy.")})]])
  :panel("Abacha Street trader","“What you bring today?”  You have "+S.goods+" item(s).",[["Sell all your items, Le 60 each",()=>{if(!S.goods)return toast("You have nothing to sell.");const m=S.goods*60;S.money+=m;S.goods=0;S.xp+=15;toast("Sold! +Le "+m)}],["Buy a second-hand shirt, Le 80",spend(80,()=>{S.shirt=pick([0xc62828,0x1565c0,0xfdd835,0x6a1b9a]);dress();toast("New shirt!")})]]);
-const podapoda=here=>panel(here+" stop","The poda-poda fare is Le 5. Where to?",STOPS.filter(s=>s[0]!==here).map(([n,z])=>[n,spend(5,()=>{hero.position.set(4,.1,z+1);pass(1);toast("“"+n+"! "+n+"!” You have reached.")})]));
+const podapoda=here=>panel(here+" stop","The poda-poda fare is Le 5. Where to?",STOPS.filter(s=>s[0]!==here).map(([n,z])=>[n,spend(5,()=>drive("poda",4,z+1,n))]));
 const babyName=()=>{panel("Your baby is born!","Congratulations! Give your baby a name. Clinic vaccine visits matter: bring the baby back here.",[]);const P=$("#panel"),done=P.lastChild,i=document.createElement("input");i.maxLength=16;i.placeholder="Baby's name";i.setAttribute("aria-label","Baby's name");i.oninput=()=>{S.baby.name=i.value.trim()||"Baby";save()};P.insertBefore(i,done);done.textContent="Done"};
 function ward(){const f=S.family,who=S.woman?"You are":"Your partner is";
  if(S.baby){const due=S.baby.shots<3&&S.day>=S.baby.born+S.baby.shots*2;return panel("Maternity Hospital",S.baby.name+" · vaccine visits done: "+S.baby.shots+" of 3",due?[["Vaccinate the baby (free)",()=>{S.baby.shots++;S.xp+=30;pass(1);toast(S.baby.name+" got the vaccine. Well done!")}]]:[])}
@@ -116,7 +116,7 @@ function ward(){const f=S.family,who=S.woman?"You are":"Your partner is";
 const en0=extraNear;
 extraNear=p=>{
  if(inside){const r=rooms[inside];
-  if(inside==="lungi"){if(p.z<-r.d/2+3)return {label:"Ferry back to Freetown",fn:()=>{if(pay(15)){pass(1);leaveRoom()}}};
+  if(inside==="lungi"){if(p.z<-r.d/2+3)return {label:"Ferry back to Freetown",fn:()=>{if(pay(15)){pass(1);ferry(false)}}};
    return {label:"Airport",fn:()=>panel("Lungi Airport","Planes come and go all day.",[["Work as a porter",work(20,3,150,"Bags carried.")],["Fly away for a holiday, Le 2,000",spend(2000,()=>{S.day+=3;S.en=100;S.hp=100;S.xp+=150;toast("What a holiday! You are back after 3 days.")})]])}}
   if(p.z>=-r.d/2+2){if(inside==="maternity")return {label:"See the midwife",fn:ward};
    if(inside==="fbc"&&p.z>r.d/2-5)return {label:S.degree?"You have your degree":"Attend a lecture",fn:()=>S.degree?toast("Graduate! Bank shifts pay you Le 400 extra."):panel("Lecture hall","Lectures done: "+S.lectures+" of 5. Each costs Le 100, 3 hours and 25 energy.",[["Attend, Le 100",()=>{if(tired(25)||!pay(100))return;S.en-=25;pass(3);S.lectures++;S.xp+=30;if(S.lectures>=5){S.degree=true;sfx.done();toast("You graduated! Congratulations!")}else toast("Lecture done.")}]])}}
@@ -143,7 +143,7 @@ extraFrame=(dt,p)=>{frame0(dt,p);
  const open=gateOpen();if(!inside&&!open&&Math.abs(p.z-lastZ)<6&&(lastZ-(TOLL))*(p.z-(TOLL))<=0&&lastZ!==TOLL)p.z=TOLL+(lastZ>TOLL?.8:-.8);lastZ=p.z;
  const carNear=cars.some(c=>Math.abs(c.g.position.z-TOLL)<7);arms.forEach((a,i)=>a.position.y=open||(i===1&&carNear)?4.2:1.1);
  if(inside&&p.x<100){inside=null;Object.assign(BOUNDS,OUTDOORS)} // left a room by taxi
- for(const k in chunks)chunks[k].visible=!inside&&Math.abs(chunks[k].userData.z-p.z)<130;
+ for(const k in chunks)chunks[k].visible=!inside&&Math.abs(chunks[k].userData.z-p.z)<110;
  const age=S.baby?S.day-S.baby.born:0;bundle.visible=!!S.baby&&age<5;child.visible=!!S.baby&&age>=5&&!riding();
  if(child.visible){const tx=p.x-1.1,tz=p.z+.4,d=Math.hypot(tx-child.position.x,tz-child.position.z);if(d>12)child.position.set(tx,.05,tz);else if(d>.3){child.position.x+=(tx-child.position.x)*Math.min(1,dt*3);child.position.z+=(tz-child.position.z)*Math.min(1,dt*3);child.rotation.y=Math.atan2(tx-child.position.x,tz-child.position.z)}const x=child.position.x,z=child.position.z;walk(child,dt,d>.3?3:0);child.position.set(x,child.position.y*.5,z)}
  boat.position.y=.2+Math.sin(performance.now()/700)*.08;

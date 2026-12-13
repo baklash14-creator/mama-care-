@@ -1,12 +1,8 @@
 // Salone Life: a small third-person life game on a Freetown-style street.
 "use strict";
-// Who is playing: set by login.html (accounts are stored in this browser).
-const USER=(()=>{try{return JSON.parse(localStorage.getItem("sl:users")||"{}")[sessionStorage.getItem("sl:user")]||null}catch(e){return null}})();
-if(!USER){location.replace("login.html");throw new Error("Please log in first")}
-const KEY="salonelife:u:"+sessionStorage.getItem("sl:user");
+const KEY="salonelife";
 let S={money:500,hp:100,en:80,step:0,job:false,room:false,goods:0,friends:[],trips:0,goals:0,bike:0,ride:null,day:1,hour:8,x:2,z:38,xp:0};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
-if(S.name===undefined){S.name=USER.name;S.skin=USER.skin;S.made=true;if(S.shirt===undefined)S.shirt=USER.shirt}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 
@@ -90,12 +86,12 @@ function person(shirt,trousers,skin,number){const g=new THREE.Group(),leg=[],kne
  blob(.2,.24,.215,skin,0,1.98,0,g);for(const x of [-.075,.075]){blob(.035,.022,.015,0xffffff,x,2,.2,g);blob(.015,.015,.01,0x111111,x,2,.215,g)}
  blob(.035,.05,.05,skin,0,1.94,.21,g);blob(.065,.018,.02,0x5a2b25,0,1.865,.19,g);for(const x of [-.2,.2])blob(.03,.055,.04,skin,x,1.97,0,g);
  const hair=mesh(new THREE.SphereGeometry(.232,16,10,0,Math.PI*2,0,Math.PI/2.15),0x15100d,0,2.02,-.015,g);hair.rotation.x=-.3;
- if(number){const jersey=textTex([typeof number==="string"?number:"SALONE","10"],"#ffffff","#10331d",256,248);plane(.42,.42,jersey,0,1.38,-.2,Math.PI,g);blob(.3,.07,.2,0x1eb53a,0,1.14,0,g);blob(.29,.06,.195,0x0072c6,0,1.06,0,g)}
+ if(number){const jersey=textTex(["SALONE","10"],"#ffffff","#10331d",256,248);plane(.42,.42,jersey,0,1.38,-.2,Math.PI,g);blob(.3,.07,.2,0x1eb53a,0,1.14,0,g);blob(.29,.06,.195,0x0072c6,0,1.06,0,g)}
  g.userData={leg,knee,arm,elbow,t:rnd(0,9)};scene.add(g);return g}
 function walk(g,dt,speed){const u=g.userData;u.t+=dt*speed*2.4;const k=speed?Math.min(1,.45+speed/9):0,a=Math.sin(u.t)*.7*k;
  u.leg[0].rotation.x=a;u.leg[1].rotation.x=-a;u.knee[0].rotation.x=Math.max(0,Math.cos(u.t))*1.1*k;u.knee[1].rotation.x=Math.max(0,-Math.cos(u.t))*1.1*k;
  u.arm[0].rotation.x=-a*.75;u.arm[1].rotation.x=a*.75;u.elbow[0].rotation.x=u.elbow[1].rotation.x=-.12-.5*k;g.position.y=.1+Math.abs(Math.cos(u.t))*.04*k}
-const hero=person(S.shirt,0x24385e,0x6b4330,S.name.toUpperCase().slice(0,10));hero.position.set(S.x,.1,S.z);
+const hero=person(0xffffff,0x24385e,0x6b4330,true);hero.position.set(S.x,.1,S.z);
 const NAMES=["Aminata","Mohamed","Fatmata","Ibrahim","Isata","Sorie","Mariama","Abdul","Hawa","Alusine","Kadiatu","Foday"];
 const folk=NAMES.map((name,i)=>{const g=person(pick([0x222222,0xc62828,0x6a1b9a,0x00897b,0xef6c00,0x1565c0,0xfdd835]),pick([0x24385e,0x333333,0x5d4037]),pick([0x6b4330,0x7a4f37,0x55301f]));
  const x=i%4===3?rnd(20,24):rnd(-1,5);g.position.set(x,.1,rnd(-LEN,LEN));return {g,name,dir:Math.random()<.5?1:-1,v:rnd(.8,1.6),stop:0}});
@@ -135,7 +131,7 @@ const resetBall=()=>{fball.position.set(8,.44,86);ballV.x=ballV.z=0};
 function football(dt,p,fast){const b=fball.position,dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);
  if(d<.8&&d>.01){const k=fast?15:9;ballV.x=dx/d*k;ballV.z=dz/d*k}
  const oz=b.z;b.x+=ballV.x*dt;b.z+=ballV.z*dt;const f=Math.pow(.3,dt);ballV.x*=f;ballV.z*=f;fball.rotation.x+=ballV.z*dt*3;fball.rotation.z-=ballV.x*dt*3;
- if(oz<96&&b.z>=96&&Math.abs(b.x-8)<3.5){S.goals++;S.money+=20;S.xp+=10;S.en=Math.max(0,S.en-3);toast("GOAL! +Le 20");SFX.goal();advance(9);resetBall()}
+ if(oz<96&&b.z>=96&&Math.abs(b.x-8)<3.5){S.goals++;S.money+=20;S.xp+=10;S.en=Math.max(0,S.en-3);toast("GOAL! +Le 20");advance(9);resetBall()}
  else if(b.z>100||b.z<73||b.x<-10||b.x>28)resetBall()}
 
 const bike=new THREE.Group();
@@ -178,11 +174,11 @@ const STEPS=[
  ["Be an okada rider","Rent an okada at Big Market and finish 3 trips.","market"],
  ["Score a goal","Kick the ball into the net at Lumley Beach.",null],
  ["You made it in Salone","Keep working, riding, selling and playing.",null]];
-function advance(n){if(S.step!==n)return;S.step++;S.xp+=50;SFX.mission();toast("Mission done! "+STEPS[S.step][0]+" next.")}
+function advance(n){if(S.step!==n)return;S.step++;S.xp+=50;toast("Mission done! "+STEPS[S.step][0]+" next.")}
 const pass=h=>{S.hour+=h;while(S.hour>=24){S.hour-=24;S.day++}};
 const tired=need=>S.en<need&&(toast("You are too tired. Eat or sleep first."),true);
 const ACTIONS={
- bank:()=>S.job?panel("Salone Bank",["A shift takes 4 hours and uses 30 energy.",jobLine()],[["Work a shift",()=>workShift()]])
+ bank:()=>S.job?panel("Salone Bank","A shift takes 4 hours and uses 30 energy.",[["Work a shift",()=>{if(tired(30))return;S.en-=30;const w=typeof JOBS==="object"?JOBS[S.role].pay:300;S.money+=w;S.xp+=20;pass(4);toast("Shift done. You earned Le "+w+".");advance(1)}]])
   :panel("Bank manager","“Good morning. We need a hard worker at the front desk. Can you start today?”",[["Yes, I want the job",()=>{S.job=true;toast("You got the job!");advance(0)}]]),
  shop:()=>panel("Mama Sia Cook Shop","“Come eat, my pikin!”",[["Rice and cassava leaf, Le 100",()=>buy(100,45,15)],["Ginger drink, Le 30",()=>buy(30,15,0)]]),
  home:()=>S.room?panel("Your room","Sleeping takes you to the next morning.",[["Sleep",()=>{S.en=100;S.hp=100;S.day++;S.hour=7;toast("Good morning! Day "+S.day);advance(4)}]])
@@ -218,55 +214,46 @@ addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
 // ---- loop ----
 let stamina=100,last=performance.now(),hudT=0;
 function hud(){$("#hp").style.setProperty("--v",S.hp+"%");$("#en").style.setProperty("--v",S.en+"%");$("#st").style.setProperty("--v",stamina+"%");
- $("#money").textContent="Le "+S.money.toLocaleString("en-US");$("#lv").textContent=S.name+" · Level "+level()+(S.sick?" · "+(S.sick==="malaria"?"Malaria":"Cold"):"");
- $("#clock").textContent=(typeof zoneName==="function"?zoneName():"Freetown")+" · Day "+S.day+" · "+String(S.hour|0).padStart(2,"0")+":00";
+ $("#money").textContent="Le "+S.money.toLocaleString("en-US");$("#lv").textContent="Level "+level();
+ $("#clock").textContent="Freetown · Day "+S.day+" · "+String(S.hour|0).padStart(2,"0")+":00";
  $("#mission").innerHTML="<b>Current mission</b>"+STEPS[S.step][0]+"<br>"+STEPS[S.step][1]}
 const map=$("#map").getContext("2d");
-function drawMap(){const k=2.6,p=hero.position,ox=typeof zoneOx==="function"?zoneOx():0,X=x=>110+(x-p.x)*k,Y=z=>110+(z-p.z)*k;
- map.fillStyle="#31463a";map.fillRect(0,0,220,220);map.fillStyle="#666b73";map.fillRect(X(ox+7),0,12*k,220);map.fillStyle="#a99c8a";map.fillRect(X(ox-4),0,11*k,220);
- const goal=STEPS[S.step][2];for(const q of (typeof zonePlaces==="function"?zonePlaces():PLACES)){if(q.id!==goal&&Math.abs(Y(q.z)-110)>104)continue;map.fillStyle=q.id===goal?"#ffd54a":"#fff";const x=Math.max(10,Math.min(210,X(q.x))),y=Math.max(14,Math.min(206,Y(q.z)));map.beginPath();map.arc(x,y,q.id===goal?11:7,0,7);map.fill();map.fillStyle="#111";map.font="bold 12px sans-serif";map.textAlign="center";map.fillText(q.name[0],x,y+4)}
+function drawMap(){const k=2.6,p=hero.position,X=x=>110+(x-p.x)*k,Y=z=>110+(z-p.z)*k;
+ map.fillStyle="#31463a";map.fillRect(0,0,220,220);map.fillStyle="#666b73";map.fillRect(X(7),0,12*k,220);map.fillStyle="#a99c8a";map.fillRect(X(-4),0,11*k,220);
+ const goal=STEPS[S.step][2];for(const q of PLACES){if(q.id!==goal&&Math.abs(Y(q.z)-110)>104)continue;map.fillStyle=q.id===goal?"#ffd54a":"#fff";const x=Math.max(10,Math.min(210,X(q.x))),y=Math.max(14,Math.min(206,Y(q.z)));map.beginPath();map.arc(x,y,q.id===goal?11:7,0,7);map.fill();map.fillStyle="#111";map.font="bold 12px sans-serif";map.textAlign="center";map.fillText(q.name[0],x,y+4)}
  if(S.bike===S.day&&S.ride){const m=stopAt(S.ride.on?S.ride.to:S.ride.from);map.fillStyle="#ff5252";map.beginPath();map.arc(Math.max(10,Math.min(210,X(m.x))),Math.max(10,Math.min(210,Y(m.z))),9,0,7);map.fill()}
  map.fillStyle="#35d26a";map.beginPath();map.arc(110,110,8,0,7);map.fill();map.strokeStyle="#fff";map.lineWidth=3;map.stroke()}
-// sound: footsteps, cash, traffic and beach ambience, horns, coughing when sick
-let audPh=0,audMoney=S.money,audHorn=5,audCough=8;
-function sfxTick(dt,p,moving,fast){
- if(S.money>audMoney)SFX.cash();else if(S.money<audMoney)SFX.spend();audMoney=S.money;
- const ph=Math.floor(hero.userData.t/Math.PI);if(moving&&!riding()&&ph!==audPh)SFX.step(fast,p.z>74);audPh=ph;
- let nearest=99;for(const c of cars){const d=Math.hypot(p.x-c.g.position.x,p.z-c.g.position.z);if(d<nearest)nearest=d}
- SFX.ambience(Math.max(0,1-nearest/45),Math.max(0,Math.min(1,(p.z-70)/15)));
- if(!paused){if((audHorn-=dt)<0&&nearest<7){SFX.horn();audHorn=rnd(6,12)}if(S.sick&&(audCough-=dt)<0){SFX.cough();audCough=rnd(10,20)}}}
 // yellow arrow above the mission target
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,4),new THREE.MeshBasicMaterial({color:0xffd54a}));arrow.rotation.x=Math.PI;scene.add(arrow);
 // slower phones: drop shadows and sharpness so the game stays smooth
 let slow=0,frames=0,light=false;
 function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  if(!light&&raw<1){slow+=raw;if(++frames===90){if(slow/frames>.04){light=true;sun.castShadow=false;renderer.setPixelRatio(1);resize()}slow=frames=0}}const p=hero.position;
- let moving=false,fastNow=false;
  if(!paused){
   let mx=move.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=move.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
-  const mag=Math.min(1,Math.hypot(mx,my)),fast=(running||keys.ShiftLeft)&&stamina>1&&mag>.1;
-  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag;p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8);moving=true;fastNow=fast}else walk(hero,dt,0);
+  const mag=typeof trip==="object"&&trip?0:Math.min(1,Math.hypot(mx,my)),fast=(running||keys.ShiftLeft)&&stamina>1&&mag>.1;
+  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag;p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8)}else walk(hero,dt,0);
   stamina=Math.max(0,Math.min(100,stamina+(fast?-18:12)*dt));
   S.hour+=dt/20;if(S.hour>=24){S.hour-=24;S.day++}
-  S.en=Math.max(0,S.en-dt*(S.sick?.3:.12));if(S.en<=0)S.hp=Math.max(20,S.hp-dt*.5);
+  S.en=Math.max(0,S.en-dt*.12);if(S.en<=0)S.hp=Math.max(20,S.hp-dt*.5);
   for(const f of folk){if(f.stop>0){f.stop-=dt;walk(f.g,dt,0);continue}f.g.position.z+=f.dir*f.v*dt;if(Math.abs(f.g.position.z)>LEN)f.dir=-Math.sign(f.g.position.z);f.g.rotation.y=f.dir>0?0:Math.PI;walk(f.g,dt,f.v*1.6)}
   for(const c of cars){const cz=c.g.position.z,ahead=(p.z-cz)*c.dir;const blocked=[p,...(typeof animals==="object"?animals.map(a=>a.g.position):[])].some(o=>{const q=(o.z-cz)*c.dir;return Math.abs(o.x-c.g.position.x)<1.8&&q>0&&q<6})||(typeof TOLL==="number"&&!gateOpen()&&(TOLL-cz)*c.dir>2&&(TOLL-cz)*c.dir<4&&(c.wait=(c.wait||0)+dt)<2);
    if(!blocked){c.g.position.z+=c.dir*c.v*dt}if(typeof TOLL==="number"&&Math.abs(TOLL-cz)>8)c.wait=0;if(c.g.position.z>70)c.g.position.z=-385;else if(c.g.position.z<-385)c.g.position.z=70}
  }
  if(!paused)football(dt,p,running);
- sfxTick(dt,p,moving,fastNow);
  const job=okada(p);
  near=null;let best=3;
  for(const q of PLACES){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<best){best=d;near={label:"Enter "+q.name,fn:ACTIONS[q.id]}}}
  for(const f of folk){const d=Math.hypot(p.x-f.g.position.x,p.z-f.g.position.z);if(d<Math.min(best,2)){best=d;near={label:(S.goods?"Talk or sell to ":"Greet ")+f.name,fn:()=>meet(f)}}}
  if(job&&S.ride&&!S.ride.on&&Math.hypot(p.x-job.x,p.z-job.z)<3)near={label:"Pick up passenger",fn:()=>{S.ride.on=true;toast("Take me to "+stopAt(S.ride.to).name+"!")}};
  if(typeof extraNear==="function"){near=extraNear(p)||near;extraFrame(dt,p)}
+ if(typeof trip==="object"&&trip)near=null;
  $("#act").hidden=!near||paused;if(near&&$("#act").textContent!==near.label)$("#act").textContent=near.label;
  const goal=PLACES.find(q=>q.id===STEPS[S.step][2]);const mark=job||goal||(S.step===9?{x:8,z:92}:null);arrow.visible=!!mark;if(mark){arrow.position.set(mark.x,4+Math.sin(now/250)*.3,mark.z);arrow.rotation.y=now/500}
- const dist=5.6;cam.position.set(p.x-Math.sin(yaw)*dist,3.5,p.z-Math.cos(yaw)*dist);cam.lookAt(p.x,1.55,p.z);
+ if(!(typeof rideCam==="function"&&rideCam())){const dist=5.6;cam.position.set(p.x-Math.sin(yaw)*dist,3.5,p.z-Math.cos(yaw)*dist);cam.lookAt(p.x,1.55,p.z)}
  // evenings are darker
  const day=Math.max(.3,Math.min(1,Math.sin((S.hour-5)/15*Math.PI)*1.6));sun.intensity=1.15*day;sky.intensity=.22+.33*day;skyMat.color.setScalar(day);scene.fog.color.setRGB(.62*day,.76*day,.86*day+.02);dome.position.copy(p);sun.position.set(p.x+18,34,p.z+14);sun.target.position.copy(p);
  if((hudT+=dt)>.25){hudT=0;if(p.x<100){S.x=p.x;S.z=p.z}hud();drawMap();if(!S.gone)save()}
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 yaw=Math.PI;hero.rotation.y=Math.PI;hud();drawMap();requestAnimationFrame(frame);
-if(!S.job&&S.step===0)panel("Welcome, "+S.name+"!",["You have just arrived in Freetown with Le 500.","Move with the round stick. Drag the screen to look around. Follow the yellow arrow."],[]);
+if(!S.job&&S.step===0)panel("Welcome to Salone Life",["You have just arrived in Freetown with Le 500.","Move with the round stick. Drag the screen to look around. Follow the yellow arrow."],[]);
