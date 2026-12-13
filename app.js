@@ -2,15 +2,26 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $=id=>document.getElementById(id);const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7b2);scene.fog=new THREE.Fog(0x9bb7b2,38,170);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('scene').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdceeff,0x52604b,2));const sun=new THREE.DirectionalLight(0xffe4bb,3.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const asphalt=mat(0x343a38),sidewalk=mat(0xaaa99b),grass=mat(0x526b4e),white=mat(0xe7e1cf),glass= new THREE.MeshStandardMaterial({color:0x7d9e9b,roughness:.25,metalness:.15}),skin=mat(0x75432e),shirt=mat(0x283f35),pants=mat(0x26313b),lime=mat(0xc7f36b);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const asphalt=new THREE.MeshStandardMaterial({color:0x343a38,roughness:1}),sidewalk=mat(0xaaa99b),grass=mat(0x526b4e),white=mat(0xe7e1cf),glass= new THREE.MeshStandardMaterial({color:0x7d9e9b,roughness:.25,metalness:.15}),skin=mat(0x75432e),shirt=mat(0x283f35),pants=mat(0x26313b),lime=mat(0xc7f36b);
 function box(w,h,d,m,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
 function ground(w,h,m,x,z){return box(w,.18,h,m,x,-.12,z,false)}
 ground(220,220,grass,0,0);ground(16,190,asphalt,0,0);ground(190,16,asphalt,0,0);ground(2,190,white,-8.5,0);ground(2,190,white,8.5,0);ground(190,2,white,0,-8.5);ground(190,2,white,0,8.5);
 for(let i=-85;i<=85;i+=10){box(.12,.025,1.8,white,0,.005,i,false);box(1.8,.025,.12,white,i,.006,0,false)}
 // City blocks: shops, apartments and roadside details
 const buildingColors=[0xc7b49a,0xd5c6a8,0x9aafa1,0xb7a28d,0xd4d0bd,0x8eaaa6,0xc2a58b];
-function building(x,z,w,d,h,idx){const base=mat(buildingColors[idx%buildingColors.length]);box(w,h,d,base,x,h/2,z);box(w+.35,.35,d+.35,mat(0x594f42),x,h+.17,z);for(let y=2.2;y<h-1;y+=2.6){for(let xx=-w/2+1;xx<w/2-.3;xx+=2.5){const win=box(1.15,1.15,.09,glass,x+xx,y,z-d/2-.06,false);win.castShadow=false;box(1.3,.12,.13,mat(0xeee4d1),x+xx,y-.62,z-d/2-.13,false)}}for(let xx=-w/2+1;xx<w/2-1;xx+=2.5){box(1.1,1.8,.14,mat(0x4e4034),x+xx,1,z-d/2-.1,false)}box(w+.6,.25,d+.6,mat(0x6a5848),x,h+.4,z)}
-let seed=19;const rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+function building(x,z,w,d,h,idx){
+ const base=mat(buildingColors[idx%buildingColors.length],.98);box(w,h,d,base,x,h/2,z);
+ box(w+.45,.3,d+.45,mat(0x51483d),x,h+.15,z);
+ box(w*.5,.16,.9,mat(0x665345),x,h*.48,z-d/2-.42);
+ box(w*.53,.14,.12,mat([0xb94e3f,0xd6a33e,0x477d70][idx%3]),x,h*.48+.14,z-d/2-.9);
+ box(1.1,2,.16,mat(0x49382e),x,h*.18,z-d/2-.09);
+ for(let y=2.1;y<h-1;y+=2.65)for(let xx=-w/2+1.1;xx<w/2-.4;xx+=2.35){
+  box(1.12,1.22,.1,glass,x+xx,y,z-d/2-.075,false);
+  box(1.28,.12,.15,mat(0xe2d4bc),x+xx,y-.67,z-d/2-.12,false);
+ }
+ box(w+.65,.24,d+.65,mat(0x6a5848),x,h+.34,z);
+ if(h>11){for(let xx=-w/2+1;xx<w/2-1;xx+=3.1){box(2.25,.08,.55,mat(0x817a6b),x+xx,h*.66,z-d/2-.38);for(let k=0;k<4;k++)box(.055,.65,.06,mat(0x4b514b),x+xx-.95+k*.62,h*.66+.32,z-d/2-.61);}}
+}let seed=19;const rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
 for(let side of [-1,1])for(let z=-78;z<=78;z+=17){const x=side*(18+rand()*7);building(x,z,8+rand()*5,9+rand()*4,7+rand()*13,Math.floor(rand()*buildingColors.length));}
 // Hills in the far background
 for(let i=0;i<13;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(15+rand()*17,12,8),mat(i%2?0x718d78:0x819b82));hill.position.set(-95+rand()*190,-7,-105-rand()*30);hill.scale.y=.55;scene.add(hill)}
@@ -21,6 +32,33 @@ for(let z=-85;z<=85;z+=12){tree(-11,z);tree(11,z);}
 for(let z=-70;z<=70;z+=22){for(const x of [-10,10]){box(.14,4,.14,mat(0x303a38),x,2,z);box(1.2,.12,.12,mat(0x303a38),x+(x<0?.5:-.5),4,z);box(.65,.15,.35,mat(0xffe5a0),x+(x<0?.95:-.95),3.9,z)}}
 // Small market stalls
 for(let i=0;i<5;i++){const x=-17-i%2*2,z=-28+i*11;box(3,1.7,2.2,mat(0x986a45),x,.9,z);box(3.6,.22,2.8,mat([0xb94e3f,0xd5a13e,0x477e72][i%3]),x,2,z);}
+
+// More street-level detail: parked taxis, a poda-poda, kiosks and palm trees.
+function vehicle(x,z,color,bus=false){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(bus?3:2,bus?1.25:.75,bus?6:4),mat(color,.55));body.position.y=.85;body.castShadow=true;g.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(bus?2.7:1.7,bus?1:.75,bus?3:2),glass);cabin.position.y=bus?1.95:1.55;g.add(cabin);
+ for(const wx of [-1,1])for(const wz of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.2,12),mat(0x17191a));w.rotation.z=Math.PI/2;w.position.set(wx*(bus?1.5:1),.42,wz*(bus?2:1.3));g.add(w);}
+ g.position.set(x,0,z);g.rotation.y=Math.PI/2;scene.add(g);
+}
+vehicle(-5.5,-20,0xd1a02e,true);vehicle(5.5,34,0xe7e2d6);vehicle(-5.5,54,0x315b70);
+function palm(x,z){
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.32,5.5,8),mat(0x765438));t.position.set(x,2.75,z);scene.add(t);
+ for(let i=0;i<7;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.4,4.3,5),mat(0x326342));l.position.set(x+Math.cos(i*Math.PI/3.5)*1.25,5.3,z+Math.sin(i*Math.PI/3.5)*1.25);l.rotation.z=1.1;scene.add(l);}
+}
+[[-15,-42],[15,-16],[-14,28],[14,64],[-17,75]].forEach(p=>palm(p[0],p[1]));
+function kiosk(x,z,color){box(3.2,2.1,2.4,mat(0x9c754e),x,1.05,z);box(3.7,.2,2.8,mat(color),x,2.2,z);box(2.5,.9,.12,mat(0x3e3025),x,1.4,z-1.25);}
+kiosk(-15,-12,0xb64d3e);kiosk(15,12,0xd1a23e);kiosk(-15,48,0x477e72);
+// Pedestrians strolling on the pavement.
+const pedestrians=[];
+for(let i=0;i<8;i++){
+ const p=new THREE.Group(),skinTone=mat([0x573625,0x75452e,0x8b583b][i%3]),shirtTone=mat([0x315d4d,0x8a493d,0xc09a43,0x344b70][i%4]);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.62,4,7),shirtTone);torso.position.y=1.1;p.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),skinTone);head.position.y=1.8;p.add(head);
+ const legs=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.48,3,6),mat(0x272b2c));legs.position.y=.45;p.add(legs);
+ p.position.set((i%2?1:-1)*11,0,-50+i*14);scene.add(p);pedestrians.push({p,z:p.position.z,phase:i*.8});
+}
+
 // Player model
 const player=new THREE.Group();scene.add(player);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);head.position.y=2.35;head.castShadow=true;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),mat(0x171817));hair.scale.y=.5;hair.position.set(0,2.54,0);player.add(hair);const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.7,3,7),pants),legR=legL.clone();legL.position.set(-.19,.58,0);legR.position.set(.19,.58,0);player.add(legL,legR);const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.62,3,7),skin),armR=armL.clone();armL.position.set(-.53,1.55,0);armR.position.set(.53,1.55,0);player.add(armL,armR);player.position.set(0,0,23);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,20),new THREE.MeshBasicMaterial({color:0x17201a,transparent:true,opacity:.25}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
@@ -37,6 +75,6 @@ $('missionBtn').onclick=()=>modal('First day in Freetown','Walk through the stre
 function interact(){if(player.position.distanceTo(new THREE.Vector3(0,0,23))<100){if(player.position.distanceTo(new THREE.Vector3(0,0,23))<7&&!interacted){interacted=true;coins+=250;$('cash').textContent=coins.toLocaleString();$('missionTitle').textContent='A warm welcome';$('missionText').textContent='You met a neighbour and earned LE 250.';toast('Neighbour: Welcome to Freetown! +LE 250');}else modal('Explore Freetown','Walk to the market stalls, look around, and discover places in your city.','<p>Nearby: local market • homes • roadside shops</p>')}}$('interactBtn').onclick=interact;
 $('runBtn').onpointerdown=()=>running=true;$('runBtn').onpointerup=()=>running=false;$('runBtn').onpointerleave=()=>running=false;$('touchRun').onpointerdown=()=>running=true;$('touchRun').onpointerup=()=>running=false;
 const stick=$('stick'),knob=$('knob');let stickOn=false;stick.addEventListener('pointerdown',e=>{stickOn=true;stick.setPointerCapture(e.pointerId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(stickOn)stickMove(e)});stick.addEventListener('pointerup',()=>{stickOn=false;move={x:0,y:0};knob.style.left='50%';knob.style.top='50%'});function stickMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),x=Math.cos(a)*len,y=Math.sin(a)*len;knob.style.left='calc(50% + '+x+'px)';knob.style.top='calc(50% + '+y+'px)';move={x:x/34,y:y/34}}
-function animate(){requestAnimationFrame(animate);if(!paused){const forward=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)-move.y;const side=(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0)+move.x;const len=Math.hypot(forward,side);if(len>.08){const speed=running&&energy>0?8.5:4.6;const angle=Math.atan2(side,forward)+yaw;player.position.x+=Math.sin(angle)*speed/60;player.position.z+=Math.cos(angle)*speed/60;player.rotation.y=angle+Math.PI;steps+=speed/60;if(running)energy=Math.max(0,energy-.035);else energy=Math.min(100,energy+.018);legL.rotation.x=Math.sin(performance.now()*.012)*.65;legR.rotation.x=-legL.rotation.x;armL.rotation.x=-legL.rotation.x*.7;armR.rotation.x=-armL.rotation.x}else{energy=Math.min(100,energy+.035);legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}player.position.x=THREE.MathUtils.clamp(player.position.x,-88,88);player.position.z=THREE.MathUtils.clamp(player.position.z,-88,88);$('energyText').textContent=Math.round(energy)+'%';$('energyBar').style.width=energy+'%';if(steps>8&&!interacted){$('missionText').textContent='Keep exploring — you are getting to know the city.';$('missionTitle').textContent='Discover Freetown';}const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const offset=cameraOffset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);if(!paused){const forward=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)-move.y;const side=(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0)+move.x;const len=Math.hypot(forward,side);if(len>.08){const speed=running&&energy>0?8.5:4.6;const angle=Math.atan2(side,forward)+yaw;player.position.x+=Math.sin(angle)*speed/60;player.position.z+=Math.cos(angle)*speed/60;player.rotation.y=angle+Math.PI;steps+=speed/60;if(running)energy=Math.max(0,energy-.035);else energy=Math.min(100,energy+.018);legL.rotation.x=Math.sin(performance.now()*.012)*.65;legR.rotation.x=-legL.rotation.x;armL.rotation.x=-legL.rotation.x*.7;armR.rotation.x=-armL.rotation.x}else{energy=Math.min(100,energy+.035);legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}player.position.x=THREE.MathUtils.clamp(player.position.x,-88,88);player.position.z=THREE.MathUtils.clamp(player.position.z,-88,88);$('energyText').textContent=Math.round(energy)+'%';$('energyBar').style.width=energy+'%';if(steps>8&&!interacted){$('missionText').textContent='Keep exploring — you are getting to know the city.';$('missionTitle').textContent='Discover Freetown';}const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const offset=cameraOffset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.35,0)));}pedestrians.forEach(n=>{n.p.position.z=n.z+Math.sin(performance.now()*.00035+n.phase)*2;n.p.rotation.y=Math.cos(performance.now()*.00035+n.phase)>0?0:Math.PI;});renderer.render(scene,camera)}
 camera.position.set(0,7,33);camera.lookAt(0,1,23);animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setTimeout(()=>{$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),750);toast('Welcome to Freetown. Explore your new city!')},1900);
