@@ -24,6 +24,56 @@ function building(x,z,w,d,h,idx){
  if(h>11){for(let xx=-w/2+1;xx<w/2-1;xx+=3.1){box(2.25,.08,.55,mat(0x817a6b),x+xx,h*.66,z-d/2-.38);for(let k=0;k<4;k++)box(.055,.65,.06,mat(0x4b514b),x+xx-.95+k*.62,h*.66+.32,z-d/2-.61);}}
 }let seed=19;const rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
 for(let side of [-1,1])for(let z=-78;z<=78;z+=17){const x=side*(18+rand()*7);building(x,z,8+rand()*5,9+rand()*4,7+rand()*13,Math.floor(rand()*buildingColors.length));}
+// Freetown main-street upgrade: paved sidewalks, kerbs, shopfronts and road furniture.
+const paving=mat(0xb7b2a2),kerb=mat(0xd8d0bb),shopWall=[0xe6d5b7,0xd7c6a8,0xd9dfd9,0xcab99d].map(c=>mat(c));
+ground(9,190,paving,-13,0);ground(9,190,paving,13,0);
+for(const side of [-1,1]){
+ box(.35,.28,190,kerb,side*8.25,.04,0,false);
+ box(.22,.22,190,mat(0x817d70),side*18,.02,0,false);
+ for(let z=-88;z<90;z+=3.2){
+  box(8.4,.035,.055,mat(0x8c897e),side*13,.015,z,false);
+ }
+}
+// Continuous centre markings and pedestrian crossings at intersections.
+for(let z=-88;z<88;z+=8)box(.16,.025,3.6,white,0,.015,z,false);
+for(const z of [-42,42])for(let x=-7;x<=7;x+=1.8)box(1.05,.035,3.8,white,x,.02,z,false);
+function shopFront(side,z,label,color){
+ const x=side*14.4,front=side*11.35;
+ box(6.1,5.8,8.2,shopWall[(Math.abs(z/17)|0)%shopWall.length],x,2.9,z);
+ box(6.25,.28,8.35,mat(0x665447),x,5.95,z);
+ // Road-facing shop fascia, glass display and doorway.
+ box(.18,1.05,6.2,mat(color,.7),front,4.65,z);
+ box(.12,2.25,2.65,glass,front,2.45,z-1.65);
+ box(.12,2.25,2.65,glass,front,2.45,z+1.65);
+ box(.16,2.5,.95,mat(0x49382d),front,1.3,z);
+ box(.24,.12,8.5,mat(0x51463b),front,3.65,z);
+ const sign= new THREE.Mesh(new THREE.BoxGeometry(.22,.95,5.8),mat(color,.55));
+ sign.position.set(front-side*.16,5.15,z);scene.add(sign);
+ // Bright awning over the pavement.
+ box(1.65,.18,7.4,mat(color),side*10.55,3.45,z);
+ for(let zz=-2.7;zz<=2.7;zz+=.9)box(1.65,.12,.08,mat(0xf0dfbd),side*10.55,3.55,z+zz);
+ const board=new THREE.Mesh(new THREE.BoxGeometry(.08,.62,4.8),mat(0x172a2b));
+ board.position.set(front-side*.3,5.2,z);scene.add(board);
+ // High-contrast shop name strip.
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#142426';ctx.fillRect(0,0,512,128);
+ ctx.fillStyle='#f4f3e9';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.fillText(label,256,83);
+ const tex=new THREE.CanvasTexture(canvas);const textMesh=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.56),new THREE.MeshBasicMaterial({map:tex}));
+ textMesh.rotation.y=side===1?-Math.PI/2:Math.PI/2;textMesh.position.set(front-side*.36,5.2,z);scene.add(textMesh);
+}
+shopFront(-1,-52,'ORANGE',0xe97824);shopFront(1,-34,'AFRICELL',0x2369b5);
+shopFront(-1,-8,'LOCAL MARKET',0xb94f3c);shopFront(1,16,'SALONE STORES',0x347b69);
+shopFront(-1,42,'PHONE & DATA',0xd49b31);shopFront(1,64,'CITY MART',0x3b7181);
+// Roadside benches, bins and signposts add human-scale street detail.
+for(const z of [-62,-20,22,58]){
+ box(1.5,.16,.42,mat(0x684b34),-9.8,1,z);
+ for(const x of [-10.4,-9.2])box(.1,.8,.1,mat(0x3c403b),x,.55,z);
+ box(.55,1.1,.55,mat(0x3c6653),9.6,.55,z+5);
+}
+for(const [z,label] of [[-58,'COTTON TREE'],[-12,'LUMLEY  /  ABERDEEN'],[36,'HASTINGS']]){
+ box(.16,4,.16,mat(0x414b46),-9.3,2,z);
+ box(.25,1.15,4.4,mat(0x176b52),-9.15,3.2,z);
+}
 // Hills in the far background
 for(let i=0;i<13;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(15+rand()*17,12,8),mat(i%2?0x718d78:0x819b82));hill.position.set(-95+rand()*190,-7,-105-rand()*30);hill.scale.y=.55;scene.add(hill)}
 // Trees
