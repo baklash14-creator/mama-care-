@@ -15,3 +15,10 @@ A small third-person 3D life game set in Sierra Leone: from Lumley Beach east th
 
 Places are arranged in a simple line; the layout is not a true map.
 Uses three.js r149 (MIT), included as `three.min.js`.
+
+## Towns, beaches, cars and SL Pay
+
+- **SL Pay** billboards and bus-shelter posters are along the road, in every town and on every beach. The SL Pay app on the phone shows the poster, a link to slpay.vercel.app and a daily cashback.
+- **Cars:** fast two-seaters, electric cars, SUVs, keke and poda-poda with slogans share the road. Parked cars, street lamps and zebra crossings add detail. The cars are original designs, with no brand logos.
+- **Towns:** Hastings, Calaba Town, Bo and Kenema. **Beaches:** Aberdeen, River No. 2, Tokeh and Bureh, plus more at Lumley (bar, fishermen, canoes, lifeguard tower, waves).
+- **Getting there:** Eastern Motor Park (Freetown), the Taxi Stand on each beach, or the Travel app. Fares are one way and long trips cost energy.

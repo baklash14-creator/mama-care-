@@ -219,12 +219,12 @@ addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
 let stamina=100,last=performance.now(),hudT=0;
 function hud(){$("#hp").style.setProperty("--v",S.hp+"%");$("#en").style.setProperty("--v",S.en+"%");$("#st").style.setProperty("--v",stamina+"%");
  $("#money").textContent="Le "+S.money.toLocaleString("en-US");$("#lv").textContent=S.name+" · Level "+level()+(S.sick?" · "+(S.sick==="malaria"?"Malaria":"Cold"):"");
- $("#clock").textContent="Freetown · Day "+S.day+" · "+String(S.hour|0).padStart(2,"0")+":00";
+ $("#clock").textContent=(typeof zoneName==="function"?zoneName():"Freetown")+" · Day "+S.day+" · "+String(S.hour|0).padStart(2,"0")+":00";
  $("#mission").innerHTML="<b>Current mission</b>"+STEPS[S.step][0]+"<br>"+STEPS[S.step][1]}
 const map=$("#map").getContext("2d");
-function drawMap(){const k=2.6,p=hero.position,X=x=>110+(x-p.x)*k,Y=z=>110+(z-p.z)*k;
- map.fillStyle="#31463a";map.fillRect(0,0,220,220);map.fillStyle="#666b73";map.fillRect(X(7),0,12*k,220);map.fillStyle="#a99c8a";map.fillRect(X(-4),0,11*k,220);
- const goal=STEPS[S.step][2];for(const q of PLACES){if(q.id!==goal&&Math.abs(Y(q.z)-110)>104)continue;map.fillStyle=q.id===goal?"#ffd54a":"#fff";const x=Math.max(10,Math.min(210,X(q.x))),y=Math.max(14,Math.min(206,Y(q.z)));map.beginPath();map.arc(x,y,q.id===goal?11:7,0,7);map.fill();map.fillStyle="#111";map.font="bold 12px sans-serif";map.textAlign="center";map.fillText(q.name[0],x,y+4)}
+function drawMap(){const k=2.6,p=hero.position,ox=typeof zoneOx==="function"?zoneOx():0,X=x=>110+(x-p.x)*k,Y=z=>110+(z-p.z)*k;
+ map.fillStyle="#31463a";map.fillRect(0,0,220,220);map.fillStyle="#666b73";map.fillRect(X(ox+7),0,12*k,220);map.fillStyle="#a99c8a";map.fillRect(X(ox-4),0,11*k,220);
+ const goal=STEPS[S.step][2];for(const q of (typeof zonePlaces==="function"?zonePlaces():PLACES)){if(q.id!==goal&&Math.abs(Y(q.z)-110)>104)continue;map.fillStyle=q.id===goal?"#ffd54a":"#fff";const x=Math.max(10,Math.min(210,X(q.x))),y=Math.max(14,Math.min(206,Y(q.z)));map.beginPath();map.arc(x,y,q.id===goal?11:7,0,7);map.fill();map.fillStyle="#111";map.font="bold 12px sans-serif";map.textAlign="center";map.fillText(q.name[0],x,y+4)}
  if(S.bike===S.day&&S.ride){const m=stopAt(S.ride.on?S.ride.to:S.ride.from);map.fillStyle="#ff5252";map.beginPath();map.arc(Math.max(10,Math.min(210,X(m.x))),Math.max(10,Math.min(210,Y(m.z))),9,0,7);map.fill()}
  map.fillStyle="#35d26a";map.beginPath();map.arc(110,110,8,0,7);map.fill();map.strokeStyle="#fff";map.lineWidth=3;map.stroke()}
 // sound: footsteps, cash, traffic and beach ambience, horns, coughing when sick
