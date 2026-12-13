@@ -1,7 +1,7 @@
 // Salone Life: a small third-person life game on a Freetown-style street.
 "use strict";
 const KEY="salonelife";
-let S={money:500,hp:100,en:80,step:0,job:false,room:false,goods:0,friends:[],day:1,hour:8,x:2,z:38,xp:0};
+let S={money:500,hp:100,en:80,step:0,job:false,room:false,goods:0,friends:[],trips:0,goals:0,bike:0,ride:null,day:1,hour:8,x:2,z:38,xp:0};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
@@ -116,10 +116,49 @@ const skyMat=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWri
  for(let c=0;c<26;c++){const x=rnd(0,1024),y=rnd(120,250);for(let i=0;i<22;i++){const r=rnd(8,26),cx=x+rnd(-50,50),cy=y+rnd(-9,9),p=g.createRadialGradient(cx,cy,0,cx,cy,r);p.addColorStop(0,"#ffffffb0");p.addColorStop(1,"#ffffff00");g.fillStyle=p;g.fillRect(cx-r,cy-r,2*r,2*r)}}})});
 const dome=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),skyMat);scene.add(dome);
 
+// ---- Lumley beach, football and the okada ----
+const MAXZ=98;
+box(60,.24,30,surface("#e8cf9a",["#d9bb80","#f4e0b4","#c9ab74"],2500,10,5),8,0,87);
+const sea=box(220,.2,80,new THREE.MeshPhongMaterial({color:new THREE.Color("#1d7fb0").convertSRGBToLinear(),shininess:120,specular:0x88bbcc}),0,-.02,142);
+box(60,.26,1.2,0xf2fbff,8,0,101.6);
+plane(9,1.6,textTex(["LUMLEY BEACH"],"#0d6b8a","#fff"),18,3.4,74,Math.PI);box(.2,3,.2,0x8a6a45,14,1.5,74.1);box(.2,3,.2,0x8a6a45,22,1.5,74.1);
+for(const [x,z] of [[-6,76],[-8,90],[20,82],[24,94],[-2,97]])palm(x,z);
+for(const [x,z] of [[-3,82],[19,90],[22,77]])umbrella(x,z);
+for(const x of [4.4,11.6])box(.18,2.4,.18,0xffffff,x,1.2,96);box(7.4,.18,.18,0xffffff,8,2.4,96);
+for(let x=4.4;x<=11.6;x+=.6)box(.03,2.3,.03,0xdddddd,x,1.2,96.9);
+const fball=mesh(new THREE.SphereGeometry(.32,16,12),0xffffff,8,.44,86),ballV={x:0,z:0};
+const resetBall=()=>{fball.position.set(8,.44,86);ballV.x=ballV.z=0};
+function football(dt,p,fast){const b=fball.position,dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);
+ if(d<.8&&d>.01){const k=fast?15:9;ballV.x=dx/d*k;ballV.z=dz/d*k}
+ const oz=b.z;b.x+=ballV.x*dt;b.z+=ballV.z*dt;const f=Math.pow(.3,dt);ballV.x*=f;ballV.z*=f;fball.rotation.x+=ballV.z*dt*3;fball.rotation.z-=ballV.x*dt*3;
+ if(oz<96&&b.z>=96&&Math.abs(b.x-8)<3.5){S.goals++;S.money+=20;S.xp+=10;S.en=Math.max(0,S.en-3);toast("GOAL! +Le 20");advance(9);resetBall()}
+ else if(b.z>100||b.z<73||b.x<-10||b.x>28)resetBall()}
+
+const bike=new THREE.Group();
+for(const z of [-.75,.75])mesh(new THREE.TorusGeometry(.36,.1,10,20),0x141414,0,.45,z,bike).rotation.y=Math.PI/2;
+box(.32,.34,1.3,0xc62828,0,.78,0,bike);box(.34,.12,.8,0x151515,0,1,-.25,bike);box(.12,.7,.12,0xb8bcc2,0,.85,.7,bike);box(.8,.08,.08,0x222222,0,1.2,.66,bike);box(.2,.18,.12,0xfff6c4,0,1.02,.84,bike);
+bike.visible=false;scene.add(bike);
+const rider=person(0xef6c00,0x333333,0x55301f);rider.visible=false;
+const riding=()=>S.bike===S.day;
+const stopAt=id=>{const q=PLACES.find(q=>q.id===id);return {x:q.x+1.4,z:q.z+2.6,name:q.name}};
+function newRide(){const from=pick(PLACES).id;let to;do to=pick(PLACES).id;while(to===from);S.ride={from,to,on:false}}
+function rentBike(){if(S.money<100)return toast("You need Le 100.");S.money-=100;S.bike=S.day;newRide();toast("Okada rented. Follow the arrow to your passenger.")}
+function okada(p){
+ bike.visible=riding();if(!riding()){rider.visible=false;return null}
+ if(!S.ride)newRide();
+ bike.position.set(p.x,p.y,p.z);bike.rotation.y=hero.rotation.y;
+ const u=hero.userData;u.leg[0].rotation.x=u.leg[1].rotation.x=-1.25;u.knee[0].rotation.x=u.knee[1].rotation.x=1.3;u.arm[0].rotation.x=u.arm[1].rotation.x=-.9;u.elbow[0].rotation.x=u.elbow[1].rotation.x=-.3;hero.position.y=.22;
+ const a=stopAt(S.ride.from),b=stopAt(S.ride.to);rider.visible=true;
+ if(!S.ride.on){rider.position.set(a.x,.1,a.z);return a}
+ const h=hero.rotation.y;rider.position.set(p.x-Math.sin(h)*.55,.35,p.z-Math.cos(h)*.55);rider.rotation.y=h;
+ const v=rider.userData;v.leg[0].rotation.x=v.leg[1].rotation.x=-1.25;v.knee[0].rotation.x=v.knee[1].rotation.x=1.3;
+ if(Math.hypot(p.x-b.x,p.z-b.z)<3.5){const fare=30+Math.round(Math.abs(a.z-b.z));S.money+=fare;S.trips++;S.xp+=15;S.en=Math.max(0,S.en-4);toast("Passenger dropped. +Le "+fare);if(S.trips>=3)advance(8);newRide()}
+ return b}
+
 // ---- panels and messages ----
 let paused=false,toastT;
 function toast(m){$("#toast").textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").textContent="",2600)}
-function panel(title,text,choices){paused=true;const p=$("#panel");p.innerHTML="";const h=document.createElement("h2");h.textContent=title;p.append(h);
+function panel(title,text,choices){paused=true;const p=$("#panel");p.classList.remove("phone");p.innerHTML="";const h=document.createElement("h2");h.textContent=title;p.append(h);
  for(const line of [].concat(text)){const e=document.createElement("p");e.textContent=line;p.append(e)}
  for(const [label,fn] of [...choices,["Close",null]]){const b=document.createElement("button");b.type="button";b.textContent=label;if(!fn)b.className="alt";b.onclick=()=>{$("#sheet").hidden=true;paused=false;if(fn)fn();save();hud()};p.append(b)}
  $("#sheet").hidden=false}
@@ -132,17 +171,19 @@ const STEPS=[
  ["Start a hustle","Buy goods at Big Market, then sell them to people.","market"],
  ["Make 3 friends","Greet people on the street.",null],
  ["Throw a party","Go to Lumley Beach Spot with Le 1,000.","party"],
- ["You made it in Salone","Keep working, selling and making friends.",null]];
+ ["Be an okada rider","Rent an okada at Big Market and finish 3 trips.","market"],
+ ["Score a goal","Kick the ball into the net at Lumley Beach.",null],
+ ["You made it in Salone","Keep working, riding, selling and playing.",null]];
 function advance(n){if(S.step!==n)return;S.step++;S.xp+=50;toast("Mission done! "+STEPS[S.step][0]+" next.")}
 const pass=h=>{S.hour+=h;while(S.hour>=24){S.hour-=24;S.day++}};
 const tired=need=>S.en<need&&(toast("You are too tired. Eat or sleep first."),true);
 const ACTIONS={
- bank:()=>S.job?panel("Salone Bank","A shift takes 4 hours, uses 30 energy and pays Le 300.",[["Work a shift",()=>{if(tired(30))return;S.en-=30;S.money+=300;S.xp+=20;pass(4);toast("Shift done. You earned Le 300.");advance(1)}]])
+ bank:()=>S.job?panel("Salone Bank","A shift takes 4 hours and uses 30 energy.",[["Work a shift",()=>{if(tired(30))return;S.en-=30;const w=typeof JOBS==="object"?JOBS[S.role].pay:300;S.money+=w;S.xp+=20;pass(4);toast("Shift done. You earned Le "+w+".");advance(1)}]])
   :panel("Bank manager","“Good morning. We need a hard worker at the front desk. Can you start today?”",[["Yes, I want the job",()=>{S.job=true;toast("You got the job!");advance(0)}]]),
  shop:()=>panel("Mama Sia Cook Shop","“Come eat, my pikin!”",[["Rice and cassava leaf, Le 100",()=>buy(100,45,15)],["Ginger drink, Le 30",()=>buy(30,15,0)]]),
  home:()=>S.room?panel("Your room","Sleeping takes you to the next morning.",[["Sleep",()=>{S.en=100;S.hp=100;S.day++;S.hour=7;toast("Good morning! Day "+S.day);advance(4)}]])
   :panel("Peace Guest House","A room of your own costs Le 600.",[["Rent the room, Le 600",()=>{if(S.money<600)return toast("You need Le 600.");S.money-=600;S.room=true;toast("The room is yours.");advance(3)}]]),
- market:()=>panel("Big Market",["Buy goods to sell to people on the street.","You have "+S.goods+" item(s)."],[["Buy 5 items, Le 200",()=>{if(S.money<200)return toast("You need Le 200.");S.money-=200;S.goods+=5;toast("Now greet people and sell.")}]]),
+ market:()=>panel("Big Market",["Buy goods to sell to people on the street.","You have "+S.goods+" item(s)."],[["Rent an okada for today, Le 100",()=>riding()?toast("You already have an okada today."):rentBike()],["Buy 5 items, Le 200",()=>{if(S.money<200)return toast("You need Le 200.");S.money-=200;S.goods+=5;toast("Now greet people and sell.")}]]),
  party:()=>panel("Lumley Beach Spot","A party costs Le 1,000. Friends make it lively.",[["Throw a party, Le 1,000",()=>{if(S.money<1000)return toast("You need Le 1,000.");if(S.friends.length<3)return toast("Make 3 friends first.");S.money-=1000;S.en=Math.max(0,S.en-20);S.xp+=100;pass(5);toast("What a party! "+S.friends.length+" friends came.");advance(7)}]])};
 function buy(cost,energy,health){if(S.money<cost)return toast("You do not have enough money.");S.money-=cost;S.en=Math.min(100,S.en+energy);S.hp=Math.min(100,S.hp+health);toast("Sweet! +"+energy+" energy.");advance(2)}
 function meet(f){f.stop=6;const friend=S.friends.includes(f.name);
@@ -150,8 +191,8 @@ function meet(f){f.stop=6;const friend=S.friends.includes(f.name);
  if(S.goods>0)choices.push(["Sell an item for Le 80",()=>{if(Math.random()<.7){S.goods--;S.money+=80;S.xp+=5;toast(f.name+" bought one. +Le 80");advance(5)}else toast(f.name+": “Not today.”")}]);
  panel(f.name,pick(["“Kushe! Aw di go?”","“How di body?”","“The sun hot today oh!”","“You see the football yesterday?”"]),choices)}
 function taxi(){panel("Take a taxi","The fare is Le 20.",PLACES.map(p=>[p.name,()=>{if(S.money<20)return toast("You need Le 20 for the fare.");S.money-=20;hero.position.set(p.x+2,.1,p.z);pass(1);toast("You reached "+p.name+".")}]))}
-function phone(){panel("My phone",["Day "+S.day+" · Level "+level(),"Money: Le "+S.money.toLocaleString("en-US"),"Job: "+(S.job?"Salone Bank":"none")+" · Home: "+(S.room?"Peace Guest House":"none"),"Goods to sell: "+S.goods,"Friends: "+(S.friends.join(", ")||"none yet")],
- [["Start a new life",()=>panel("Start again?","This deletes your saved game.",[["Yes, start again",()=>{try{localStorage.removeItem(KEY)}catch(e){}S.gone=true;location.reload()}]])]])}
+function phone(){panel("My phone",["Day "+S.day+" · Level "+level(),"Money: Le "+S.money.toLocaleString("en-US"),"Job: "+(S.job?"Salone Bank":"none")+" · Home: "+(S.room?"Peace Guest House":"none"),"Goods to sell: "+S.goods,"Friends: "+(S.friends.join(", ")||"none yet"),"Okada trips: "+S.trips+" · Goals: "+S.goals],
+ [...(riding()?[["Return the okada",()=>{S.bike=0;S.ride=null}]]:[]),["Start a new life",()=>panel("Start again?","This deletes your saved game.",[["Yes, start again",()=>{try{localStorage.removeItem(KEY)}catch(e){}S.gone=true;location.reload()}]])]])}
 const level=()=>1+(S.xp/150|0);
 
 // ---- controls ----
@@ -180,6 +221,7 @@ const map=$("#map").getContext("2d");
 function drawMap(){const k=2.6,p=hero.position,X=x=>110+(x-p.x)*k,Y=z=>110+(z-p.z)*k;
  map.fillStyle="#31463a";map.fillRect(0,0,220,220);map.fillStyle="#666b73";map.fillRect(X(7),0,12*k,220);map.fillStyle="#a99c8a";map.fillRect(X(-4),0,11*k,220);
  const goal=STEPS[S.step][2];for(const q of PLACES){map.fillStyle=q.id===goal?"#ffd54a":"#fff";const x=Math.max(10,Math.min(210,X(q.x))),y=Math.max(14,Math.min(206,Y(q.z)));map.beginPath();map.arc(x,y,q.id===goal?11:7,0,7);map.fill();map.fillStyle="#111";map.font="bold 12px sans-serif";map.textAlign="center";map.fillText(q.name[0],x,y+4)}
+ if(S.bike===S.day&&S.ride){const m=stopAt(S.ride.on?S.ride.to:S.ride.from);map.fillStyle="#ff5252";map.beginPath();map.arc(Math.max(10,Math.min(210,X(m.x))),Math.max(10,Math.min(210,Y(m.z))),9,0,7);map.fill()}
  map.fillStyle="#35d26a";map.beginPath();map.arc(110,110,8,0,7);map.fill();map.strokeStyle="#fff";map.lineWidth=3;map.stroke()}
 // yellow arrow above the mission target
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,4),new THREE.MeshBasicMaterial({color:0xffd54a}));arrow.rotation.x=Math.PI;scene.add(arrow);
@@ -190,18 +232,21 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  if(!paused){
   let mx=move.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=move.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   const mag=Math.min(1,Math.hypot(mx,my)),fast=(running||keys.ShiftLeft)&&stamina>1&&mag>.1;
-  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(fast?8.5:4.2)*mag;p.x=Math.max(-3.9,Math.min(24.5,p.x+Math.sin(a)*v*dt));p.z=Math.max(-LEN,Math.min(LEN,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8)}else walk(hero,dt,0);
+  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag;p.x=Math.max(-3.9,Math.min(24.5,p.x+Math.sin(a)*v*dt));p.z=Math.max(-LEN,Math.min(MAXZ,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8)}else walk(hero,dt,0);
   stamina=Math.max(0,Math.min(100,stamina+(fast?-18:12)*dt));
   S.hour+=dt/20;if(S.hour>=24){S.hour-=24;S.day++}
   S.en=Math.max(0,S.en-dt*.12);if(S.en<=0)S.hp=Math.max(20,S.hp-dt*.5);
   for(const f of folk){if(f.stop>0){f.stop-=dt;walk(f.g,dt,0);continue}f.g.position.z+=f.dir*f.v*dt;if(Math.abs(f.g.position.z)>LEN)f.dir=-Math.sign(f.g.position.z);f.g.rotation.y=f.dir>0?0:Math.PI;walk(f.g,dt,f.v*1.6)}
   for(const c of cars){const cz=c.g.position.z,ahead=(p.z-cz)*c.dir;if(!(Math.abs(p.x-c.g.position.x)<1.8&&ahead>0&&ahead<6))c.g.position.z+=c.dir*c.v*dt;if(Math.abs(c.g.position.z)>70)c.g.position.z=-70*c.dir}
  }
+ if(!paused)football(dt,p,running);
+ const job=okada(p);
  near=null;let best=3;
  for(const q of PLACES){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<best){best=d;near={label:"Enter "+q.name,fn:ACTIONS[q.id]}}}
  for(const f of folk){const d=Math.hypot(p.x-f.g.position.x,p.z-f.g.position.z);if(d<Math.min(best,2)){best=d;near={label:(S.goods?"Talk or sell to ":"Greet ")+f.name,fn:()=>meet(f)}}}
+ if(job&&S.ride&&!S.ride.on&&Math.hypot(p.x-job.x,p.z-job.z)<3)near={label:"Pick up passenger",fn:()=>{S.ride.on=true;toast("Take me to "+stopAt(S.ride.to).name+"!")}};
  $("#act").hidden=!near||paused;if(near&&$("#act").textContent!==near.label)$("#act").textContent=near.label;
- const goal=PLACES.find(q=>q.id===STEPS[S.step][2]);arrow.visible=!!goal;if(goal){arrow.position.set(goal.x,4+Math.sin(now/250)*.3,goal.z);arrow.rotation.y=now/500}
+ const goal=PLACES.find(q=>q.id===STEPS[S.step][2]);const mark=job||goal||(S.step===9?{x:8,z:92}:null);arrow.visible=!!mark;if(mark){arrow.position.set(mark.x,4+Math.sin(now/250)*.3,mark.z);arrow.rotation.y=now/500}
  const dist=5.6;cam.position.set(p.x-Math.sin(yaw)*dist,3.5,p.z-Math.cos(yaw)*dist);cam.lookAt(p.x,1.55,p.z);
  // evenings are darker
  const day=Math.max(.3,Math.min(1,Math.sin((S.hour-5)/15*Math.PI)*1.6));sun.intensity=1.15*day;sky.intensity=.22+.33*day;skyMat.color.setScalar(day);scene.fog.color.setRGB(.62*day,.76*day,.86*day+.02);dome.position.copy(p);sun.position.set(p.x+18,34,p.z+14);sun.target.position.copy(p);
