@@ -1,5 +1,5 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import {GLTFLoader} from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7b2);scene.fog=new THREE.Fog(0x9bb7b2,38,170);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);const isMobile=matchMedia('(max-width: 700px)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile ? 0.85 : 1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('scene').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdceeff,0x52604b,2));const sun=new THREE.DirectionalLight(0xffe4bb,3.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?256:512,isMobile?256:512);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
