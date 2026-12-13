@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7b2);scene.fog=new THREE.Fog(0x9bb7b2,38,170);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('scene').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdceeff,0x52604b,2));const sun=new THREE.DirectionalLight(0xffe4bb,3.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);const isMobile=matchMedia('(max-width: 700px)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.4));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('scene').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x52604b,2));const sun=new THREE.DirectionalLight(0xffe4bb,3.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?256:512,isMobile?256:512);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const asphalt=new THREE.MeshStandardMaterial({color:0x343a38,roughness:1}),sidewalk=mat(0xaaa99b),grass=mat(0x526b4e),white=mat(0xe7e1cf),glass= new THREE.MeshStandardMaterial({color:0x7d9e9b,roughness:.25,metalness:.15}),skin=mat(0x75432e),shirt=mat(0x283f35),pants=mat(0x26313b),lime=mat(0xc7f36b);
 function box(w,h,d,m,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
 function ground(w,h,m,x,z){return box(w,.18,h,m,x,-.12,z,false)}
@@ -51,7 +51,8 @@ function palm(x,z){
 function kiosk(x,z,color){box(3.2,2.1,2.4,mat(0x9c754e),x,1.05,z);box(3.7,.2,2.8,mat(color),x,2.2,z);box(2.5,.9,.12,mat(0x3e3025),x,1.4,z-1.25);}
 kiosk(-15,-12,0xb64d3e);kiosk(15,12,0xd1a23e);kiosk(-15,48,0x477e72);
 // Pedestrians strolling on the pavement.
-const pedestrians=[];\n// Player model
+const pedestrians=[];
+// Player model
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,23);
 const avatarLoader=new GLTFLoader();
 let avatarModel=null;
