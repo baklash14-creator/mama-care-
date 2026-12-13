@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7b2);scene.fog=new THREE.Fog(0x9bb7b2,38,170);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);const isMobile=matchMedia('(max-width: 700px)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.4));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('scene').appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);const isMobile=matchMedia('(max-width: 700px)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?.85:1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('scene').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdceeff,0x52604b,2));const sun=new THREE.DirectionalLight(0xffe4bb,3.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?256:512,isMobile?256:512);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const asphalt=new THREE.MeshStandardMaterial({color:0x343a38,roughness:1}),sidewalk=mat(0xaaa99b),grass=mat(0x526b4e),white=mat(0xe7e1cf),glass= new THREE.MeshStandardMaterial({color:0x7d9e9b,roughness:.25,metalness:.15}),skin=mat(0x75432e),shirt=mat(0x283f35),pants=mat(0x26313b),lime=mat(0xc7f36b);
 function box(w,h,d,m,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
@@ -80,23 +80,34 @@ const cameraOffset=new THREE.Vector3(0,5.2,9.5);function toast(s){$('toast').tex
 function modal(title,desc,html='',action='CONTINUE',fn=()=>closeModal()){$('modalTitle').textContent=title;$('modalText').textContent=desc;$('modalContent').innerHTML=html;$('modalAction').textContent=action;$('modalAction').onclick=fn;$('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden')}
 $('closeModal').onclick=closeModal;$('pauseBtn').onclick=togglePause;function togglePause(){paused=!paused;if(paused)modal('Game paused','Take a break. Your progress in this session is safe.','', 'RESUME',()=>{paused=false;closeModal()});else closeModal()}
-let cityMap=null,playerPin=null;
+let cityMap=null,playerPin=null,leafletPromise=null;
+function loadLeaflet(){
+ if(window.L)return Promise.resolve();
+ if(leafletPromise)return leafletPromise;
+ leafletPromise=new Promise((resolve,reject)=>{
+  if(!document.querySelector('link[data-leaflet]')){const link=document.createElement('link');link.rel='stylesheet';link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';link.dataset.leaflet='1';document.head.appendChild(link);}
+  const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.onload=resolve;script.onerror=()=>{leafletPromise=null;reject(new Error('Map library failed to load'));};document.head.appendChild(script);
+ });
+ return leafletPromise;
+}
 function openCityMap(){
  $('mapPanel').classList.remove('hidden');
- if(!cityMap){
-  cityMap=L.map('realMap',{zoomControl:true}).setView([8.484,-13.234],14);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(cityMap);
-  const places=[
-   ['Cotton Tree',8.4845,-13.2345],['Lumley Beach',8.492,-13.289],['Aberdeen',8.490,-13.280],
-   ['Freetown National Stadium',8.490,-13.236],['Congo Cross',8.493,-13.244],
-   ['National Railway Museum',8.487,-13.221],['Fourah Bay College',8.490,-13.220],['Kissy Ferry Terminal',8.488,-13.180],['Waterloo',8.338,-13.071],['Hastings',8.379,-13.136],['Bo',7.964,-11.740],['Makeni',8.883,-12.050],['Kenema',7.876,-11.190],['Koidu',8.643,-10.970]
-  ];
-  places.forEach(([name,lat,lon])=>L.marker([lat,lon]).addTo(cityMap).bindPopup('<b>'+name+'</b><br>Freetown, Sierra Leone'));
-  playerPin=L.circleMarker([8.484,-13.234],{radius:7,color:'#162216',fillColor:'#c7f36b',fillOpacity:1}).addTo(cityMap).bindPopup('Your character');
- }
- setTimeout(()=>cityMap.invalidateSize(),100);
- const lat=8.484-player.position.z*.0004,lon=-13.234+player.position.x*.0004;
- if(playerPin)playerPin.setLatLng([lat,lon]);
+ loadLeaflet().then(()=>{
+  if(!cityMap){
+   cityMap=L.map('realMap',{zoomControl:true}).setView([8.484,-13.234],14);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(cityMap);
+   const places=[
+    ['Cotton Tree',8.4845,-13.2345],['Lumley Beach',8.492,-13.289],['Aberdeen',8.490,-13.280],
+    ['Freetown National Stadium',8.490,-13.236],['Congo Cross',8.493,-13.244],
+    ['National Railway Museum',8.487,-13.221],['Fourah Bay College',8.490,-13.220],['Kissy Ferry Terminal',8.488,-13.180],['Waterloo',8.338,-13.071],['Hastings',8.379,-13.136],['Bo',7.964,-11.740],['Makeni',8.883,-12.050],['Kenema',7.876,-11.190],['Koidu',8.643,-10.970]
+   ];
+   places.forEach(([name,lat,lon])=>L.marker([lat,lon]).addTo(cityMap).bindPopup('<b>'+name+'</b><br>Sierra Leone'));
+   playerPin=L.circleMarker([8.484,-13.234],{radius:7,color:'#162216',fillColor:'#c7f36b',fillOpacity:1}).addTo(cityMap).bindPopup('Your character');
+  }
+  setTimeout(()=>cityMap.invalidateSize(),100);
+  const lat=8.484-player.position.z*.0004,lon=-13.234+player.position.x*.0004;
+  if(playerPin)playerPin.setLatLng([lat,lon]);
+ }).catch(()=>toast('Map could not load. Check your connection.'));
 }
 $('mapBtn').onclick=openCityMap;$('closeMap').onclick=()=>$('mapPanel').classList.add('hidden');
 $('phoneBtn').onclick=()=>modal('Your phone','Stay connected around Salone. More phone features are coming soon.','<div class="phone-grid"><div>☎<small>CONTACTS</small></div><div>▣<small>MESSAGES</small></div><div>◷<small>JOBS</small></div><div>⌂<small>MAP</small></div></div>');
