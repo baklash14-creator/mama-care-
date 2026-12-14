@@ -55,8 +55,8 @@ for(const d of ZDEF){const ox=d.ox,B=d.kind==="beach"?{x0:ox-3.9,x1:ox+24.5,z0:-
 // ---- building a zone ----
 function zoneFolk(Z,names){names.forEach((name,i)=>{const g=person(pick(NPC_SHIRTS),pick([0x24385e,0x333333,0x5d4037]),pick([0x6b4330,0x7a4f37,0x55301f]));
  g.position.set(i%3===2?Z.ox+rnd(20,24):Z.ox+rnd(-1,5),.1,rnd(-Z.len,Z.len));folk.push({g,name,dir:Math.random()<.5?1:-1,v:rnd(.8,1.6),stop:0,zone:Z.id})})}
-function zoneTraffic(Z){const plan=Z.kind==="beach"?[["poda",10,1,5.5],["super",11.9,1,12],["ev",14.1,-1,9],["keke",16,-1,5]]:[["poda",10,1,5.5],["taxi",10,1,6],["super",11.9,1,12],["hyper",11.9,1,12],["ev",14.1,-1,9],["suv",14.1,-1,9],["keke",16,-1,5],["taxi",16,-1,6]];
- plan.forEach(([k,x,dir,v],i)=>{const g=MK[k]();g.position.set(Z.ox+x,0,-Z.len+2*Z.len*(i+.5)/plan.length);g.rotation.y=dir>0?0:Math.PI;scene.add(g);Z.cars.push({g,dir,v})})}
+function zoneTraffic(Z){const plan=Z.kind==="beach"?[["poda",10,1,5.5],["super",11.9,1,12],["ev",14.1,-1,9],["keke",16,-1,5],["okada",8,1,8]]:[["poda",10,1,5.5],["taxi",10,1,6],["super",11.9,1,12],["hyper",11.9,1,12],["ev",14.1,-1,9],["suv",14.1,-1,9],["keke",16,-1,5],["taxi",16,-1,6],["okada",8,1,8],["okada",18,-1,8]];
+ plan.forEach(([k,x,dir,v],i)=>{const g=MK[k]();g.position.set(Z.ox+x,0,-Z.len+2*Z.len*(i+.5)/plan.length);g.rotation.y=dir>0?0:Math.PI;scene.add(g);Z.cars.push({g,dir,v,kind:k})})}
 function buildTown(Z){const ox=Z.ox,d=Z.def;
  box(120,1,170,surface(d.ground[0],d.ground[1],2600,14,20),ox,-.56,0);roadSet(ox,150);hills(ox,1);arch(ox,"WELCOME TO "+d.name.toUpperCase());
  Z.places.forEach((p,i)=>{shopHouse(ox,p);zebra(ox,p.z);if(i<4)house(ox-9,(p.z+Z.places[i+1].z)/2+1,7,rnd(5,9),5,pick(colours))});

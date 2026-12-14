@@ -2,6 +2,9 @@
 "use strict";
 
 // ---- vehicles (original designs, no brand logos) ----
+function sitter(parent,x,y,z,shirt,rot){const g=person(shirt,0x333333,pick([0x6b4330,0x7a4f37,0x55301f])),u=g.userData;g.scale.setScalar(.8);g.position.set(x,y,z);g.rotation.y=rot||0;
+ u.leg[0].rotation.x=u.leg[1].rotation.x=-1.25;u.knee[0].rotation.x=u.knee[1].rotation.x=1.3;u.arm[0].rotation.x=u.arm[1].rotation.x=-.9;u.elbow[0].rotation.x=u.elbow[1].rotation.x=-.3;parent.add(g);return g}
+const conductors=[];
 const wG={},wheelG=r=>wG[r]||(wG[r]=new THREE.CylinderGeometry(r,r,.3,20)),hubG=r=>wG["h"+r]||(wG["h"+r]=new THREE.CylinderGeometry(r*.55,r*.55,.32,12));
 const LIGHT_W=new THREE.MeshBasicMaterial({color:0xffffff}),LIGHT_R=new THREE.MeshBasicMaterial({color:0xff2a2a});
 const SPECS={
@@ -21,12 +24,20 @@ function kekeCar(col){const g=new THREE.Group();
  box(1.3,.6,2.2,col,0,.75,-.15,g);box(1.1,.5,.9,0x2b2b2b,0,1.15,-.45,g);
  for(const sx of [-.62,.62])for(const sz of [-1,.75])box(.07,1.0,.07,0x333333,sx,1.4,sz,g);
  box(1.45,.1,2.1,0xfdd835,0,1.95,-.1,g);box(1.3,.8,.05,glass,0,1.5,.85,g);box(.3,.15,.08,0xfff6c4,0,.85,1.0,g);
- for(const [x,z] of [[-.7,-.9],[.7,-.9],[0,1.0]])mesh(wheelG(.3),0x141414,x,.3,z,g).rotation.z=Math.PI/2;return g}
+ for(const [x,z] of [[-.7,-.9],[.7,-.9],[0,1.0]])mesh(wheelG(.3),0x141414,x,.3,z,g).rotation.z=Math.PI/2;
+ sitter(g,0,.15,.05,pick([0x1565c0,0xc62828,0x2e7d32,0xfdd835]));return g}
+function okadaBike(col){const g=new THREE.Group();
+ for(const z of [-.75,.75])mesh(new THREE.TorusGeometry(.36,.1,10,20),0x141414,0,.45,z,g).rotation.y=Math.PI/2;
+ box(.32,.34,1.3,col,0,.78,0,g);box(.34,.12,.8,0x151515,0,1,-.25,g);box(.12,.7,.12,0xb8bcc2,0,.85,.7,g);box(.8,.08,.08,0x222222,0,1.2,.66,g);box(.2,.18,.12,0xfff6c4,0,1.02,.84,g);
+ sitter(g,0,.28,-.2,pick([0xef6c00,0x1565c0,0xc62828,0x00897b]));return g}
 const SLOGANS=["GOD DEY","TRUST GOD","SALONE PRIDE","NO CONDITION","FINE FINE","BO - FREETOWN","KENEMA EXPRESS","NA GOD"];
 function podaBus(col,slogan){const g=new THREE.Group();
  box(2.0,1.0,5.2,col,0,.95,0,g);box(1.94,.9,4.7,col,0,1.9,-.15,g);box(1.98,.5,4.2,glass,0,1.95,-.1,g);box(1.7,.7,.06,glass,0,1.9,2.23,g);box(1.6,.4,2,0x6b4a2b,0,2.6,-.5,g);
  const sl=textTex([slogan],"#fdd835","#111",512,86);plane(3.6,.6,sl,1.01,.85,-.2,Math.PI/2,g);plane(3.6,.6,sl,-1.01,.85,-.2,-Math.PI/2,g);
  for(const sx of [-.6,.6]){box(.35,.16,.08,0xfff6c4,sx,.8,2.62,g);box(.35,.16,.08,0xc62828,sx,.8,-2.62,g)}
+ // the conductor hangs off the side door, waves and calls out the stops
+ box(.3,.1,.8,0x555555,1.12,.35,-.8,g);const cd=sitter(g,1.18,.4,-.8,pick([0xc62828,0x1565c0,0x6a1b9a,0xef6c00]),Math.PI/2);cd.userData.leg[0].rotation.x=cd.userData.leg[1].rotation.x=0;cd.userData.knee[0].rotation.x=cd.userData.knee[1].rotation.x=0;
+ box(.22,.1,.1,0x2e7d32,0,-.4,0,cd.userData.elbow[0]);conductors.push(cd);
  for(const sx of [-1,1])for(const sz of [-1.7,1.7]){mesh(wheelG(.45),0x141414,sx,.45,sz,g).rotation.z=Math.PI/2;mesh(hubG(.45),0xb8bcc2,sx,.45,sz,g).rotation.z=Math.PI/2}return g}
 const MK={
  super:()=>buildCar("super",pick([0xffd400,0xff6a00,0x7cfc00,0xd7263d,0x1e90ff])),
@@ -35,10 +46,11 @@ const MK={
  suv:()=>buildCar("suv",pick([0x1b1f24,0xf5f5f5,0xb8bcc2])),
  keke:()=>kekeCar(pick([0x0072c6,0xf2b705,0xc62828])),
  poda:()=>podaBus(pick([0xfdd835,0x1b8f4d,0xc62828,0x0072c6]),pick(SLOGANS)),
+ okada:()=>okadaBike(pick([0xc62828,0x1565c0,0x2e7d32,0x555a60])),
  taxi:()=>car(pick([0x1e56c9,0xf2b705]),0xf5f5f5,0,1).g};
 // the long road gets fast cars, electric cars, SUVs, keke and poda-poda
-for(const [k,x,dir,v] of [["super",11.9,1,12.5],["super",11.9,1,12.5],["hyper",11.9,1,12.5],["ev",14.1,-1,9],["ev",14.1,-1,9],["suv",14.1,-1,9],["suv",14.1,-1,9],["keke",16,-1,5],["keke",10,1,5],["keke",16,-1,5],["poda",10,1,5.5],["poda",16,-1,5.5],["poda",10,1,5.5],["poda",16,-1,5.5]]){
- const g=MK[k]();g.position.set(x,0,rnd(-370,50));g.rotation.y=dir>0?0:Math.PI;scene.add(g);cars.push({g,dir,v})}
+for(const [k,x,dir,v] of [["super",11.9,1,12.5],["super",11.9,1,12.5],["hyper",11.9,1,12.5],["ev",14.1,-1,9],["ev",14.1,-1,9],["suv",14.1,-1,9],["suv",14.1,-1,9],["keke",16,-1,5],["keke",10,1,5],["keke",16,-1,5],["poda",10,1,5.5],["poda",16,-1,5.5],["poda",10,1,5.5],["poda",16,-1,5.5],["okada",8,1,8],["okada",8,1,8],["okada",18,-1,8],["okada",18,-1,8]]){
+ const g=MK[k]();g.position.set(x,0,rnd(-370,50));g.rotation.y=dir>0?0:Math.PI;scene.add(g);cars.push({g,dir,v,kind:k})}
 function parkCar(g,x,z,face){g.position.set(x,0,z);g.rotation.y=face>0?0:Math.PI;scene.add(g)}
 
 // ---- street details ----

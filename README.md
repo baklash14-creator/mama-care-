@@ -22,3 +22,9 @@ Uses three.js r149 (MIT), included as `three.min.js`.
 - **Cars:** fast two-seaters, electric cars, SUVs, keke and poda-poda with slogans share the road. Parked cars, street lamps and zebra crossings add detail. The cars are original designs, with no brand logos.
 - **Towns:** Hastings, Calaba Town, Bo and Kenema. **Beaches:** Aberdeen, River No. 2, Tokeh and Bureh, plus more at Lumley (bar, fishermen, canoes, lifeguard tower, waves).
 - **Getting there:** Eastern Motor Park (Freetown), the Taxi Stand on each beach, or the Travel app. Fares are one way and long trips cost energy.
+
+## Rides and radio
+
+- Stand near the road and a poda-poda, keke or okada slows down. Walk up, tap the button, pick a stop and pay. The poda-poda has a conductor who calls out the stops.
+- A Salone highlife tune plays on the car radio while you ride or drive. It is made in the browser and ducks the other music.
+- Every character gets a one-time Le 2,000 gift.

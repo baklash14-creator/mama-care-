@@ -63,3 +63,6 @@ VIEWS.settings=b=>{
 
 // the other sound code (extra.js) already plays music and coin/goal/mission sounds; keep one set
 if(typeof sfx==="object")sfx.coin=sfx.goal=sfx.done=()=>{};
+
+// a one-time Le 2,000 gift for this character
+if(!S.gift2000){S.gift2000=true;S.money+=2000;setTimeout(()=>toast("🎁 Le 2,000 added to your wallet"),2500)}
