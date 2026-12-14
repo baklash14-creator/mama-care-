@@ -76,7 +76,7 @@ function stop(){M.on=false;S.bike=M.prevBike===S.day?undefined:M.prevBike;if(S.b
  toast("You got out of the Tesla. The motorcade stands by.")}
 function motorFrame(dt,p){
  if(!S.president){if(M.ready&&!M.on)M.tesla.visible=false;return}
- build();if(inside&&M.on)stop();
+ build();if(!M.placed&&!inside&&!M.on){M.placed=true;M.tesla.position.set(p.x+(p.x>12?-3.5:3.5),0,p.z-2);M.tesla.rotation.y=0;setTimeout(()=>toast("🚔 Your presidential Tesla is parked next to you. Walk to it and tap Get in."),1500)}if(inside&&M.on)stop();
  if(!M.on){M.tesla.visible=!inside;return}
  hero.visible=false;if(typeof van!=="undefined")van.visible=false;if(typeof bike!=="undefined")bike.visible=false;if(typeof rider!=="undefined")rider.visible=false;
  const L=M.trail[M.trail.length-1],dd=Math.hypot(p.x-L.x,p.z-L.z);
