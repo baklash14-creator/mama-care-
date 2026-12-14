@@ -38,3 +38,4 @@ Uses three.js r149 (MIT), included as `three.min.js`.
 - Thieves watch you when you carry money. If one snatches cash, run after him and catch him to get it back (+ Le 20).
 - When you are President, your Tesla waits at State House. Get in and a motorcade of 3 police bikes and 10 cars follows. All other traffic waits until it passes.
 - Kush Corner (awareness scene near the toll gate): take addicted men to rehab (Le 100) and report the dealer to police. No drugs can be bought or used.
+- Cabinet: as President, appoint 8 ministers at State House (pick from 3 candidates, sack them). Skilled ones bring money or approval each day; rumoured-corrupt ones may cause scandals.

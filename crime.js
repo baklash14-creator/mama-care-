@@ -74,6 +74,29 @@ function catchThief(t){S.money+=t.loot;S.xp+=25;S.kindness++;toast("👮 You cau
  at(-236,()=>{for(const [k,x,z] of [["truck",-2.6,-228],["jeep",-2.6,-236],["apc",-2.6,-243]]){const g=B[k]();g.position.set(x,0,z);g.rotation.y=Math.PI/2*0+0;scene.add(g)}
   box(3,1.4,3,0x6b6b3a,-6,.7,-236);plane(2.6,.7,textTex(["ARMY POST","Republic of Sierra Leone"],"#4b5320","#fff",512,140),-4.45,1.4,-236,Math.PI/2*-1,scene)});
 })();
+
+// Cabinet: the President appoints ministers. Skilled, honest ministers help every day; dishonest ones can cause scandals.
+(()=>{const MIN=[["fin","Finance","Collects tax: Le {n} a day"],["edu","Education","Raises approval with schools"],["health","Health","Raises approval with clinics"],["def","Defence","Keeps the country safe: fewer thieves"],["for","Foreign Affairs","Brings aid: Le {n} a day"],["info","Information","Spreads good news"],["works","Works and Transport","Better roads: raises approval"],["agri","Agriculture","Cheaper food: raises approval"]];
+ const FIRST=["Dr. Aminata","Alhaji Sorie","Hon. Fatmata","Prof. Ibrahim","Mr. Foday","Mrs. Isata","Barr. Mohamed","Dr. Kadiatu","Eng. Alusine","Hon. Mariama","Mr. Abdul","Mrs. Hawa"],LAST=["Sesay","Kamara","Bangura","Conteh","Koroma","Turay","Jalloh","Mansaray","Sankoh","Bah","Kanu","Samura"];
+ S.cabinet=S.cabinet||{};if(S.cabDay===undefined)S.cabDay=S.day;
+ const stars=n=>"★".repeat(n)+"☆".repeat(3-n),cand=()=>({name:pick(FIRST)+" "+pick(LAST),skill:1+Math.floor(Math.random()*3),honest:Math.random()>.3});
+ window.cabinetAppoint=()=>{const rows=MIN.map(([k,n,d])=>{const m=S.cabinet[k];return[n+": "+(m?m.name+" "+stars(m.skill)+(m.honest?"":" ⚠️"):"empty (tap to appoint)"),()=>pickFor(k)]});
+  panel("Cabinet ministers",["Appoint a minister for each ministry. ⚠️ means a minister who may steal and cause a scandal."],rows)};
+ function pickFor(k){const [,n,d]=MIN.find(m=>m[0]===k),cur=S.cabinet[k],list=[cand(),cand(),cand()];
+  const rows=list.map(c=>[c.name+" "+stars(c.skill)+" · "+(c.honest?"honest":"rumoured corrupt"),()=>{S.cabinet[k]=c;S.xp+=15;S.approval=Math.min(92,S.approval+1);SFX&&SFX.mission&&SFX.mission();toast(c.name+" is now Minister of "+n+".");window.cabinetAppoint()}]);
+  if(cur)rows.push(["Sack "+cur.name,()=>{delete S.cabinet[k];toast("You sacked "+cur.name+".");window.cabinetAppoint()}]);
+  rows.push(["Back",()=>window.cabinetAppoint()]);
+  panel("Minister of "+n,[d.replace("{n}","50-150"),"Choose one of three candidates."],rows)}
+ function dayTick(){if(!S.president||S.day<=S.cabDay){if(!S.president)S.cabDay=S.day;return}
+  const days=Math.min(5,S.day-S.cabDay);S.cabDay=S.day;let note=[];
+  for(let i=0;i<days;i++)for(const [k,n] of MIN){const m=S.cabinet[k];if(!m)continue;
+   if(k==="fin"){const g=m.skill*50;S.money+=g;note.push("tax Le "+g)}
+   else if(k==="for"){const g=m.skill*50;S.money+=g;note.push("aid Le "+g)}
+   else S.approval=Math.min(92,S.approval+m.skill*.7);
+   if(!m.honest&&Math.random()<.15){S.approval=Math.max(10,S.approval-8);delete S.cabinet[k];toast("📰 Scandal! Minister "+m.name+" ("+n+") stole money. Approval falls. You must appoint a new one.")}}
+  if(note.length&&!document.querySelector("#toast").textContent)toast("Ministers brought in: "+note.slice(0,2).join(", "))}
+ const f1=extraFrame;extraFrame=(dt,p)=>{f1(dt,p);dayTick()};
+})();
 // the President's Tesla motorcade
 const M={on:false,tesla:null,cars:[],bikes:[],trail:[],s:0,prevBike:null,horn:0,flash:0,lights:[],ready:false,frozen:0};
 function lightbar(parent,x,y,z){const a=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0xff2020})),b=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0x2040ff}));

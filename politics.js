@@ -74,7 +74,7 @@ ACTIONS.school=()=>due()?panel("Polling station","It is election day. Every vote
 const LAWS=[["toll","Make the toll gate free"],["drains","Clean the drains (no more floods)"],["clinic","Free hospital treatment"],["lamps","Feed school children"]];
 function cabinet(){panel("President's office",["Approval: "+Math.round(S.approval)+"%. Keep it above 55% to win again."],[
  ...LAWS.filter(([k])=>!S.laws[k]).map(([k,n])=>[n,()=>{if(S.laws.day===S.day)return toast("One decision a day, Your Excellency.");S.laws[k]=true;S.laws.day=S.day;S.approval=Math.min(92,S.approval+8);toast("It is now law. The people are happy.")}]),
- ["Address the nation",()=>{if(doneToday("speech"))return toast("You spoke today.");S.campaign.done.speech=true;S.approval=Math.min(92,S.approval+3);say("President "+(S.name||""),"My people, we go build Salone together.")}],["Visit the State House",()=>toast("The guards salute you.")]])}
+ ["Appoint cabinet ministers",()=>window.cabinetAppoint&&cabinetAppoint()],["Address the nation",()=>{if(doneToday("speech"))return toast("You spoke today.");S.campaign.done.speech=true;S.approval=Math.min(92,S.approval+3);say("President "+(S.name||""),"My people, we go build Salone together.")}],["Visit the State House",()=>toast("The guards salute you.")]])}
 const enterState=ACTIONS.statehouse;ACTIONS.statehouse=()=>S.president?cabinet():enterState();
 const guards=[0,1].map(()=>{const q=person(0x111111,0x111111,pick(skins));box(.3,.06,.05,0x111111,0,2,.23,q);q.visible=false;return q});
 
