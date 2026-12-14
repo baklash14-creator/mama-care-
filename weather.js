@@ -35,11 +35,11 @@ for(const z of [44,4,-44,-120,-190,-240,-310])seller("umbrella",-1.8,z);
 const CARDS=[["Le 10 airtime",10,"credit",10],["Le 25 airtime",25,"credit",25],["500 MB data",20,"data",500],["2 GB data",60,"data",2000]];
 const balance=()=>"Airtime "+le(S.credit)+" · Data "+S.data+" MB";
 const topUp=()=>panel("Top-up seller",["“Top up! All network!”",balance()],CARDS.map(([n,cost,k,v])=>[n+(k==="data"?", "+le(cost):""),()=>{if(!pay(cost))return;S[k]+=v;sfx.coin();toast("Top-up done. "+balance())}]));
-const en2=extraNear;
+const enW=extraNear;
 extraNear=p=>{if(!trip&&!inside)for(const s of sellers){if(!s.g.visible||Math.hypot(p.x-s.g.position.x,p.z-s.g.position.z)>1.8)continue;
   if(s.kind==="credit")return {label:"Buy phone top-up",fn:topUp};
   return {label:S.umbrella?"You have an umbrella":"Buy umbrella, Le 60",fn:()=>{if(S.umbrella)return toast("Your umbrella is good.");if(pay(60)){S.umbrella=true;toast("Umbrella bought. You stay dry!")}}}}
- return en2(p)};
+ return enW(p)};
 
 // ---- messages and calls with your friends ----
 const TEXTS=[["How di body?",["I de fine, tenki. En you?","Body fine! God is good."]],["Wusai you de?",["I de na Big Market.","I de na house.","I de Lumley, come!"]],["Make we meet",["Okay, wait me. I de come.","Tomorrow evening, na Cotton Tree."]],["You don it?",["I don it rice an cassava leaf!","Not yet. You go buy?"]]];
@@ -66,11 +66,11 @@ function rainSound(){if(rainGain||!ac)return;const buf=ac.createBuffer(1,ac.samp
 const thunder=()=>{for(let i=0;i<6;i++)tone(rnd(40,75),rnd(.5,1.2),"sawtooth",.12,i*.12)};
 
 // ---- every frame ----
-const frame2=extraFrame;
-extraFrame=(dt,p)=>{frame2(dt,p);
+const frameW=extraFrame;
+extraFrame=(dt,p)=>{frameW(dt,p);
  if(S.weather==="auto"){if(!paused&&(season-=dt)<0){raining=!raining;season=raining?rnd(60,90):rnd(80,140);if(raining)toast("Dark clouds… rain de come!")}}else raining=S.weather==="rain";
  wet=Math.max(0,Math.min(1,wet+(raining?dt/4:-dt/8)));flood=Math.max(0,Math.min(1,flood+(wet>.8?dt/15:-dt/30)));
- const outside=!inside;clouds.visible=wet>0;clouds.position.copy(p);cloudMat.opacity=wet*.95;
+ const outside=!inside||!!ZONES[inside];clouds.visible=wet>0;clouds.position.copy(p);cloudMat.opacity=wet*.95;
  puddle.opacity=wet*.75;puddles.visible=outside&&wet>.05;muddy.opacity=Math.min(.82,flood*1.4);
  for(const f of floods){f.m.visible=outside&&flood>.05&&Math.abs(f.z-p.z)<130;f.m.position.y=.05+flood*.2+Math.sin(performance.now()/500+f.z)*.012}
  const deep=outside&&!trip&&flood>.45&&!riding()&&p.x<30&&floods.some(f=>Math.abs(p.z-f.z)<f.len/2);wade=deep?.5:1;
@@ -81,7 +81,7 @@ extraFrame=(dt,p)=>{frame2(dt,p);
  rainSound();if(rainGain)rainGain.gain.value=S.sound?wet*(inside?.04:.16):0;
  if(raining&&wet>.7&&(nextThunder-=dt)<0){nextThunder=rnd(9,20);flash=.35;thunder()}};
 function weatherLight(dt){
- rain.visible=wet>.02&&!inside;
+ rain.visible=wet>.02&&(!inside||!!ZONES[inside]);
  if(rain.visible){rain.material.opacity=.55*wet;const q=cam.position;let i=0;for(const d of drops){d.y-=dt*17;if(d.y<0){d.y+=13;d.x=rnd(-14,14);d.z=rnd(-14,14)}const x=q.x+d.x,z=q.z+d.z;dropPos[i++]=x;dropPos[i++]=d.y;dropPos[i++]=z;dropPos[i++]=x+.06;dropPos[i++]=d.y+.55;dropPos[i++]=z}rainGeo.attributes.position.needsUpdate=true}
  flash=Math.max(0,flash-dt);scene.fog.far=190-90*wet;scene.fog.near=70-45*wet;if(!wet)return;
  sun.intensity*=1-.75*wet;sky.intensity*=1-.22*wet;sky.intensity+=flash*3;scene.fog.color.lerp(new THREE.Color(.16,.19,.22),wet*.85);skyMat.color.multiplyScalar(1-.5*wet)}

@@ -72,7 +72,7 @@ function tripFrame(dt){const t=trip,now=performance.now();
 // ---- your own poda-poda job: you sit at the wheel ----
 const mine=openRide("poda");boardText(mine,"Poda-poda");mine.g.visible=false;const fareRider=passenger(mine.g,-.65,.8);
 const frame1=extraFrame;
-extraFrame=(dt,p)=>{frame1(dt,p);crossing.visible=p.x>700;
+extraFrame=(dt,p)=>{frame1(dt,p);crossing.visible=!!trip&&trip.kind==="boat";
  const own=!trip&&!inside&&riding()&&S.van;mine.g.visible=own;
  if(own){van.visible=false;hero.visible=true;sit(hero);hero.position.y=.2;const h=hero.rotation.y,sx=.6,sz=mine.l-.75;mine.g.position.set(p.x-sx*Math.cos(h)-sz*Math.sin(h),0,p.z+sx*Math.sin(h)-sz*Math.cos(h));mine.g.rotation.y=h;fareRider.visible=!!(S.ride&&S.ride.on)}
  if(trip)tripFrame(dt)};

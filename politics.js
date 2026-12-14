@@ -58,7 +58,7 @@ function rally(){if(inside)leaveRoom();if(!crowd.length)for(let i=0;i<14;i++){co
  say(S.name||"You",S.party.promise+"! Vote "+S.party.name+"!");setTimeout(()=>rallyTime>0&&say("Crowd","We de with you! We de with you!"),4500);setTimeout(()=>rallyTime>0&&say(S.name||"You","Salone go better. Tenki!"),9000)}
 
 // ---- the vote ----
-function count(){if(!S.party||!due())return;const mine=Math.round(Math.max(5,Math.min(88,(S.president?S.approval:S.support)+rnd(-5,5)))),a=Math.round((100-mine)*rnd(.45,.65)),b=100-mine-a;
+function countVotes(){if(!S.party||!due())return;const mine=Math.round(Math.max(5,Math.min(88,(S.president?S.approval:S.support)+rnd(-5,5)))),a=Math.round((100-mine)*rnd(.45,.65)),b=100-mine-a;
  panel("Election day",["You cast your vote. Now they are counting…"],[]);const P=$("#panel"),close=P.lastChild;close.hidden=true;
  const areas=["Western Area","North West","North","East","South"],add=t=>P.insertBefore(el("p",t),close);
  areas.forEach((n,i)=>setTimeout(()=>{add(n+": counted ✔");tone(500+i*80,.15,"triangle",.2)},700*(i+1)));
@@ -68,7 +68,7 @@ function count(){if(!S.party||!due())return;const mine=Math.round(Math.max(5,Mat
   else{S.president=false;S.laws={};S.support=Math.round(mine*.8);S.term=S.day+3;add("You did not win this time. Campaign again. Next election in 3 days.")}
   drawPosters();close.hidden=false;save();hud()},700*7)}
 const enterSchool=ACTIONS.school;
-ACTIONS.school=()=>due()?panel("Polling station","It is election day. Every vote counts.",[["Cast your vote",count],["Go into the school",enterSchool]]):enterSchool();
+ACTIONS.school=()=>due()?panel("Polling station","It is election day. Every vote counts.",[["Cast your vote",countVotes],["Go into the school",enterSchool]]):enterSchool();
 
 // ---- being President ----
 const LAWS=[["toll","Make the toll gate free"],["drains","Clean the drains (no more floods)"],["clinic","Free hospital treatment"],["lamps","Feed school children"]];
