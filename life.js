@@ -66,3 +66,12 @@ if(typeof sfx==="object")sfx.coin=sfx.goal=sfx.done=()=>{};
 
 // a one-time Le 2,000 gift for this character
 if(!S.gift2000){S.gift2000=true;S.money+=2000;setTimeout(()=>toast("🎁 Le 2,000 added to your wallet"),2500)}
+
+// Le 5,000 gift for every character (once), and election day starting 2 minutes after play begins (once per real day)
+if(!S.gift5000){S.gift5000=true;S.money+=5000;setTimeout(()=>toast("🎁 Le 5,000 added to your wallet"),5500)}
+{const today=new Date().toDateString();
+ if(S.elecDate!==today){setTimeout(()=>toast("🗳️ Election day starts in 2 minutes!"),8000);
+  setTimeout(()=>{S.elecDate=today;
+   if(S.party){S.term=Math.min(S.term,S.day);toast("🗳️ ELECTION DAY! Go to Salone School to vote. Tap Phone → Party for a shortcut.")}
+   else toast("🗳️ ELECTION DAY! Register a party at the State House (Le 1,000) to run for President.");
+   try{save()}catch(e){}},120000)}}
