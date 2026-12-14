@@ -7,6 +7,18 @@ for(const [name,x,z] of HOME)at(z,()=>{
  g.rotation.y=x<10?Math.PI/2:-Math.PI/2;sit(g);g.scale.setScalar(.92);scene.add(g);
  const mat=box(1.3,.08,.9,0xb08d57,x+(x<10?.9:-.9),.05,z+.2);mat.rotation.y=.2;box(.5,.04,.4,0x8d6e63,x+(x<10?-.6:.6),.04,z-.6);
  poor.push({g,name,x,z,helped:0,gone:false})});
+// "Kush corner": an awareness scene. Nobody can buy or use drugs here. You help people recover and report the dealer.
+const KUSH=[["Boy Mohamed",23.3,-246],["Idrissa",23.6,-250.5],["Lahai",22.9,-254]],dealer={g:null,x:23.8,z:-258,gone:false};
+at(-250,()=>{
+ box(2.4,1.3,.08,0x2b2b2b,23.8,1.5,-244);const t=plane(2.2,1.1,textTex(["KUSH CORNER","Danger. Help is free."],"#2b2b2b","#ffd54f",512,256),23.8,1.5,-243.94,0,scene);
+ for(const [name,x,z] of KUSH){const g=person(0x555555,0x333333,pick([0x6b4330,0x55301f]));g.position.set(x,.1,z);g.rotation.y=-Math.PI/2;sit(g);g.scale.set(.9,.85,.9);g.rotation.z=.25;scene.add(g);
+  poor.push({g,name,x,z,helped:0,gone:false,kush:true})}
+ const d=person(0x1c1c1c,0x1c1c1c,0x55301f);box(.36,.14,.34,0x111111,0,2.02,0,d);d.position.set(dealer.x,.1,dealer.z);d.rotation.y=Math.PI;scene.add(d);dealer.g=d});
+function reportDealer(){if(dealer.gone)return;dealer.gone=true;dealer.g.visible=false;S.money+=50;S.xp+=40;S.kindness+=2;SFX&&SFX.mission&&SFX.mission();
+ toast("👮 You reported the dealer. Police took him away. Reward Le 50, +40 XP.")}
+function rehab(q){if(S.money<100){toast("Rehab costs Le 100. Kush destroys young lives, so get help early.");return}
+ S.money-=100;q.gone=true;q.g.visible=false;S.sheltered++;S.kindness+=5;S.xp+=60;SFX&&SFX.mission&&SFX.mission();
+ toast("🏥 "+q.name+" went to rehab to recover. +60 XP. Say no to drugs!")}
 S.kindness=S.kindness||0;S.sheltered=S.sheltered||0;
 function helpPoor(q){
  if(q.helped===0){if(S.money<10){toast("You need Le 10 to help "+q.name+".");return}
@@ -89,6 +101,8 @@ const f0=extraFrame;extraFrame=(dt,p)=>{f0(dt,p);thiefFrame(dt,p);motorFrame(dt,
 const n1=extraNear;extraNear=p=>{const base=n1(p);if(M.on||paused||inside)return base;
  for(const t of thieves)if(t.mode==="flee"&&Math.hypot(p.x-t.g.position.x,p.z-t.g.position.z)<2.2)return{label:"Catch the thief! Get Le "+t.loot+" back",fn:()=>catchThief(t)};
  if(base&&base.label.startsWith("Enter"))return base;
+ if(!dealer.gone&&dealer.g&&Math.hypot(p.x-dealer.x,p.z-dealer.z)<2.6)return{label:"Report the dealer to police",fn:reportDealer};
+ for(const q of poor)if(q.kush&&!q.gone&&Math.hypot(p.x-q.x,p.z-q.z)<2.4)return{label:"Take "+q.name+" to rehab · Le 100",fn:()=>rehab(q)};
  for(const q of poor)if(!q.gone&&Math.hypot(p.x-q.x,p.z-q.z)<2.4)return{label:q.helped?"Take "+q.name+" to the shelter · Le 50":"Give Le 10 to "+q.name+" (homeless)",fn:()=>helpPoor(q)};
  return base};
 })();
