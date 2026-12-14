@@ -7,6 +7,7 @@ A small third-person 3D life game set in Sierra Leone: from Lumley Beach east th
 - In-game phone, original Salone-style music, English or Krio.
 - Rain season with floods and umbrella sellers; phone top-up, calls and messages to your in-game friends.
 - Road accidents and ambulance, a cemetery, and elections: start a made-up party, campaign, get votes and become president.
+- Install it from the browser, or get the Android app: https://github.com/baklash14-creator/mama-care-/releases/download/salone-life-android/Salone-Life.apk
 - Watch yourself ride the poda-poda, taxi and ferry while the conductor calls the stops.
 - Phone: move with the round stick, drag to look around. Computer: WASD or arrow keys, Shift to run, E to interact.
 - Open `login.html` (the game sends you there): make a character with a name, skin tone, shirt colour and 4 digit PIN. Characters and saves live in this browser only.
