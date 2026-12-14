@@ -1,5 +1,5 @@
 // Fresh files when online, saved copies when there is no internet.
-const CACHE="salone-life-v4",FILES=["./","index.html","style.css","three.min.js","game.js","phone.js","extra.js","world.js","city.js","ride.js","weather.js","politics.js","real.js","crime.js","sound.js","slpay.js","fleet.js","towns.js","life.js","login.html","login.js","manifest.json","icons/icon-192.png","icons/icon-512.png"];
+const CACHE="salone-life-v5",FILES=["./","index.html","style.css","three.min.js","game.js","phone.js","extra.js","world.js","city.js","ride.js","weather.js","politics.js","real.js","crime.js","realism.js","sound.js","slpay.js","fleet.js","towns.js","life.js","login.html","login.js","manifest.json","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;
