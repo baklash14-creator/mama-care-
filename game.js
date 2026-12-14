@@ -30,8 +30,9 @@ function textTex(lines,bg,fg,w=512,h=128){const c=document.createElement("canvas
 const plane=(w,h,m,x,y,z,ry,parent=scene)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.y=ry;parent.add(p);return p};
 
 // ---- street: road along z, pavements each side ----
+function redEarth(g){for(let i=0;i<14;i++){const x=rnd(30,226),y=rnd(30,226),r=rnd(14,34),p=g.createRadialGradient(x,y,0,x,y,r);p.addColorStop(0,"#a5572fdd");p.addColorStop(1,"#a5572f00");g.fillStyle=p;g.fillRect(x-r,y-r,2*r,2*r)}}
 const LEN=60;
-box(120,1,170,surface("#6f8f48",["#5d7c3a","#88a35a","#8a7350"],2600,14,20),0,-.56,0);
+box(120,1,170,surface("#6f8f48",["#5d7c3a","#88a35a","#8a7350"],2600,14,20,redEarth),0,-.56,0);
 box(12,.1,150,surface("#45474b",["#35373a","#5a5d62","#6b6b68"],3000,2,24),13,0,0);
 const paving=(rx,ry)=>surface("#b9ab97",["#a2937d","#cbbfac","#8f8270"],1800,rx,ry,g=>{g.strokeStyle="#8d806e";g.lineWidth=3;for(let i=0;i<=256;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,256);g.moveTo(0,i);g.lineTo(256,i);g.stroke()}});
 box(11,.2,150,paving(3,40),1.5,0,0);box(6,.2,150,paving(2,40),22,0,0);
@@ -45,7 +46,9 @@ function facade(c){return new THREE.MeshLambertMaterial({map:canvasTex(256,256,g
  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=18+i*82,y=20+j*80;g.fillStyle="#f4f1ea";g.fillRect(x,y,56,52);const gl=g.createLinearGradient(x,y,x+50,y+46);gl.addColorStop(0,"#9fc4dc");gl.addColorStop(.5,"#2d4a63");gl.addColorStop(1,"#18293a");g.fillStyle=gl;g.fillRect(x+5,y+5,46,42);
   g.fillStyle="#f4f1ea";g.fillRect(x+27,y+5,3,42);g.fillStyle="#00000040";g.fillRect(x-3,y+52,62,6)}})})}
 const zinc=()=>new THREE.MeshLambertMaterial({map:canvasTex(256,256,g=>{for(let x=0;x<256;x+=16){g.fillStyle=pick(["#8f4a30","#9c5636","#7d8389","#a3603c"]);g.fillRect(x,0,16,256);g.fillStyle="#0004";g.fillRect(x,0,4,256);g.fillStyle="#fff3";g.fillRect(x+7,0,3,256)}for(let i=0;i<60;i++){g.fillStyle="#5c2a1455";g.fillRect(rnd(0,256),rnd(0,256),rnd(4,18),rnd(4,30))}},2,2)});
-function building(x,z,w,h,d,color){box(w,h,d,facade(color),x,h/2,z);box(w+.7,.3,d+.7,zinc(),x,h+.15,z);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
+const roofGeo=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1,true).rotateY(Math.PI/4).toNonIndexed();roofGeo.computeVertexNormals();
+function roof(x,z,w,h,d,m){const rh=1+Math.min(w,d)*.14,r=mesh(roofGeo,m,x,h+.3+rh/2,z);r.scale.set(w+.9,rh,d+.9)}
+function building(x,z,w,h,d,color){const m=zinc();box(w,h,d,facade(color),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,m);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
 const PLACES=[
  {id:"bank",name:"Salone Bank",z:-30,c:"#dfe6ee",sign:"#0d3b7a"},
  {id:"market",name:"Big Market",z:-10,c:"#f2c46d",sign:"#b3261e"},
@@ -70,22 +73,26 @@ for(let z=-55;z<60;z+=17){palm(6,z+4);palm(24,z)}
 function umbrella(x,z){box(.1,2.2,.1,0x555555,x,1.1,z);const m=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,8),mat(pick([0xe53935,0xfdd835,0x1e88e5,0x43a047])));m.position.set(x,2.4,z);scene.add(m);box(1.8,.8,1,0x8a5a33,x,.5,z);
  for(let i=0;i<8;i++)box(.2,.2,.2,pick([0xe53935,0xfdd835,0x43a047,0xff7043]),x+rnd(-.7,.7),1,z+rnd(-.35,.35))}
 for(const z of [-40,-20,0,20,40])umbrella(-2.8+(z%40?0:.3),z+5);
+for(const z of [-20,20,-94,-176,-232,-342])for(let x=7.9;x<18.6;x+=1.3)box(.65,.02,3,0xe8e4d8,x,.075,z);
 // road sign
 box(.25,5.5,.25,0x888888,6.8,2.7,16);plane(3.6,2.6,textTex(["Cotton Tree ↑","Lumley Beach ↑","Aberdeen ↑","Hastings ↑"],"#116b3a","#fff",384,288),6.8,5.4,16.2,0);
 
 // ---- people ----
 const capsule=(r,len)=>new THREE.CapsuleGeometry(r,len,4,10);
-const thigh=capsule(.13,.26),shin=capsule(.1,.3),upper=capsule(.095,.2),lower=capsule(.075,.24),chest=capsule(.27,.3),ball=new THREE.SphereGeometry(1,16,12);
+const thigh=capsule(.13,.26),shin=capsule(.1,.3),upper=capsule(.095,.2),lower=capsule(.075,.24),chest=new THREE.LatheGeometry([[0,-.42],[.19,-.39],[.185,-.2],[.21,0],[.27,.18],[.295,.3],[.22,.39],[.09,.43],[0,.44]].map(([x,y])=>new THREE.Vector2(x,y)),16),ball=new THREE.SphereGeometry(1,16,12);
 const blob=(sx,sy,sz,c,x,y,z,g)=>{const m=mesh(ball,c,x,y,z,g);m.scale.set(sx,sy,sz);return m};
-function person(shirt,trousers,skin,number){const g=new THREE.Group(),leg=[],knee=[],arm=[],elbow=[];
+function person(shirt,trousers,skin,number){const g=new THREE.Group(),leg=[],knee=[],arm=[],elbow=[],shoe=number?0xeeeeee:pick([0x222222,0x5d4037,0x222222,0xeeeeee]);
  const joint=(x,y,parent)=>{const p=new THREE.Group();p.position.set(x,y,0);parent.add(p);return p};
- for(const x of [-.15,.15]){const hip=joint(x,.98,g);mesh(thigh,trousers,0,-.23,0,hip);const k=joint(0,-.46,hip);mesh(shin,trousers,0,-.22,0,k);blob(.11,.075,.19,0xeeeeee,0,-.46,.06,k);leg.push(hip);knee.push(k)}
+ for(const x of [-.15,.15]){const hip=joint(x,.98,g);mesh(thigh,trousers,0,-.23,0,hip);const k=joint(0,-.46,hip);mesh(shin,trousers,0,-.22,0,k);blob(.095,.065,.17,shoe,0,-.46,.055,k);leg.push(hip);knee.push(k)}
  mesh(chest,shirt,0,1.34,0,g).scale.set(1.08,1,.66);blob(.27,.14,.19,trousers,0,1.02,0,g);
- for(const x of [-.37,.37]){const sh=joint(x,1.57,g);sh.rotation.z=x*.18;blob(.12,.12,.12,shirt,0,0,0,sh);mesh(upper,shirt,0,-.17,0,sh);const e=joint(0,-.34,sh);mesh(lower,skin,0,-.17,0,e);blob(.07,.09,.05,skin,0,-.37,0,e);arm.push(sh);elbow.push(e)}
+ for(const x of [-.34,.34]){const sh=joint(x,1.57,g);sh.rotation.z=x*.16;blob(.105,.105,.105,shirt,0,0,0,sh);mesh(upper,shirt,0,-.17,0,sh);const e=joint(0,-.34,sh);mesh(lower,skin,0,-.17,0,e);blob(.07,.09,.05,skin,0,-.37,0,e);arm.push(sh);elbow.push(e)}
  mesh(new THREE.CylinderGeometry(.08,.09,.16,10),skin,0,1.74,0,g);
  blob(.2,.24,.215,skin,0,1.98,0,g);for(const x of [-.075,.075]){blob(.035,.022,.015,0xffffff,x,2,.2,g);blob(.015,.015,.01,0x111111,x,2,.215,g)}
  blob(.035,.05,.05,skin,0,1.94,.21,g);blob(.065,.018,.02,0x5a2b25,0,1.865,.19,g);for(const x of [-.2,.2])blob(.03,.055,.04,skin,x,1.97,0,g);
  const hair=mesh(new THREE.SphereGeometry(.232,16,10,0,Math.PI*2,0,Math.PI/2.15),0x15100d,0,2.02,-.015,g);hair.rotation.x=-.3;
+ for(const x of [-.075,.075])blob(.045,.009,.012,0x15100d,x,2.045,.205,g);
+ // a smaller head looks grown-up, not like a doll
+ for(const c of g.children)if(c.position.y>1.8){c.position.y=1.98+(c.position.y-1.98)*.86;c.position.x*=.86;c.position.z*=.86;c.scale.multiplyScalar(.86)}
  if(number){const jersey=textTex(["SALONE","10"],"#ffffff","#10331d",256,248);plane(.42,.42,jersey,0,1.38,-.2,Math.PI,g);blob(.3,.07,.2,0x1eb53a,0,1.14,0,g);blob(.29,.06,.195,0x0072c6,0,1.06,0,g)}
  g.userData={leg,knee,arm,elbow,t:rnd(0,9)};scene.add(g);return g}
 function walk(g,dt,speed){const u=g.userData;u.t+=dt*speed*2.4;const k=speed?Math.min(1,.45+speed/9):0,a=Math.sin(u.t)*.7*k;

@@ -62,7 +62,7 @@ const VIEWS={
   act(b,"Start a new life",()=>screen("Start again?",c=>{line(c,"This deletes your saved game.");act(c,"Yes, start again",()=>{S.gone=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()})}))}};
 function app(id){open_=id;const [, ,name]=APPS.find(a=>a[0]===id);screen(name,VIEWS[id])}
 
-function dress(){hero.traverse(m=>{if(m.geometry===chest||m.geometry===upper||(m.geometry===ball&&m.scale.x===.12&&m.scale.y===.12))m.material=mat(S.shirt)})}
+function dress(){hero.traverse(m=>{if(m.geometry===chest||m.geometry===upper||(m.geometry===ball&&m.scale.x===.105&&m.scale.y===.105))m.material=mat(S.shirt)})}
 function graphics(){sun.castShadow=!S.lite;renderer.setPixelRatio(S.lite?1:Math.min(devicePixelRatio,1.6));resize()}
 // money history, and what happens when a new day starts
 let lastMoney=S.money;
