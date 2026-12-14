@@ -115,7 +115,7 @@ function catchThief(t){S.money+=t.loot;S.xp+=25;S.kindness++;toast("👮 You cau
   box(2.4,3,.3,0x4e342e,OX,1.5,13.8,G);return G}
  const B={x0:OX-11,x1:OX+11,z0:-13.2,z1:13.2};
  window.cabinetRoom=()=>{if(M.on)return;build();if(!inside)back={x:hero.position.x,z:hero.position.z};inside="cabinet";Object.assign(BOUNDS,B);hero.position.set(OX,.1,5);hero.rotation.y=Math.PI;yaw=Math.PI;toast("Your cabinet. Appoint ministers from the President's office.")};
- const n2=extraNear;extraNear=p=>{if(inside==="cabinet"){const d=Math.hypot(p.x-OX,p.z-12.5);return d<3?{label:"Leave the cabinet room",fn:()=>{leaveRoom();hero.position.set(22.4,.1,-94)}}:null}return n2(p)};
+ const n2=extraNear;extraNear=p=>{if(inside==="cabinet"){const d=Math.hypot(p.x-OX,p.z-12.5);if(d<3)return{label:"Leave the cabinet room",fn:()=>{leaveRoom();hero.position.set(22.4,.1,-94)}};if(Math.hypot(p.x-OX,p.z+7)<5)return{label:"Appoint ministers",fn:()=>window.cabinetAppoint()};return null}return n2(p)};
 })();
 // the President's Tesla motorcade
 const M={on:false,tesla:null,cars:[],bikes:[],trail:[],s:0,prevBike:null,horn:0,flash:0,lights:[],ready:false,frozen:0};

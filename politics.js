@@ -84,7 +84,7 @@ VIEWS.politics=b=>{if(!S.party){line(b,"Start your own party, campaign, and let 
  line(b,(S.president?"President "+(S.name||"")+" · ":"")+S.party.name);line(b,"Promise: "+S.party.promise);
  line(b,S.president?"Approval: "+Math.round(S.approval)+"% · Next election: day "+S.term:"Support: "+Math.round(S.support)+"% (win with 55%) · Election: day "+S.term);
  if(due()){line(b,"It is election day! Go to Salone School to vote.");return act(b,"Go to the polling station",leave(()=>{hero.position.set(22.4,.1,-19);ACTIONS.school()}))}
- if(S.president){line(b,"Make decisions at State House.");act(b,"Go to State House",leave(()=>{hero.position.set(22.4,.1,-94);cabinet()}))}
+ if(S.president){line(b,"Make decisions at State House.");act(b,"Appoint cabinet ministers",leave(()=>window.cabinetAppoint()));act(b,"Go to State House",leave(()=>{hero.position.set(22.4,.1,-94);cabinet()}))}
  act(b,"Print posters, Le 300",()=>campaign("posters",300,6,()=>{S.posters++;drawPosters();toast("Your posters are up on the road.")}));
  act(b,"Speak on radio, Le 500",()=>campaign("radio",500,8,()=>toast("All Salone heard you.")));
  act(b,"Hold a rally, Le 800",()=>campaign("rally",800,12,()=>{closePhone();rally()}));
