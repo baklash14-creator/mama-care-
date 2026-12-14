@@ -97,6 +97,26 @@ function catchThief(t){S.money+=t.loot;S.xp+=25;S.kindness++;toast("👮 You cau
   if(note.length&&!document.querySelector("#toast").textContent)toast("Ministers brought in: "+note.slice(0,2).join(", "))}
  const f1=extraFrame;extraFrame=(dt,p)=>{f1(dt,p);dayTick()};
 })();
+
+// The Cabinet room: a meeting room where you can see your ministers around the table
+(()=>{const OX=4600,NAMES=[["fin","Finance"],["edu","Education"],["health","Health"],["def","Defence"],["for","Foreign Affairs"],["info","Information"],["works","Works"],["agri","Agriculture"]];
+ const COL=[0x1565c0,0x6a1b9a,0x00897b,0x4b5320,0x37474f,0xef6c00,0x8d6e63,0x2e7d32];let G=null;
+ function build(){if(G)scene.remove(G);G=new THREE.Group();scene.add(G);
+  box(24,.2,28,0x6b3f26,OX,-.1,0,G);for(const [w,d,x,z] of [[24,.4,0,-14],[24,.4,0,14],[.4,28,-12,0],[.4,28,12,0]])box(w,3.6,d,0xf0e6d2,OX+x,1.8,z,G);
+  box(3.2,.25,13,0x3e2723,OX,1,0,G);box(.3,1,.3,0x3e2723,OX,.5,-5,G);box(.3,1,.3,0x3e2723,OX,.5,5,G);
+  plane(4,1.2,textTex(["CABINET ROOM","State House · Sierra Leone"],"#0b3d2e","#ffd54f",640,200),OX,2.6,-13.75,0,G);
+  box(.9,.9,.06,0x1eb53a,OX-3,2.5,-13.7,G);box(.9,.3,.06,0xffffff,OX-3,2.5,-13.69,G);box(.9,.3,.06,0x0072c6,OX-3,2.2,-13.69,G);
+  const pres=person(0x111111,0x111111,0x6b4330);pres.position.set(OX,.4,-9.4);pres.rotation.y=0;sit(pres);G.add(pres);box(1,.5,1,0x5d4037,OX,.25,-9.4,G);
+  plane(2.6,.7,textTex(["PRESIDENT",(S.name||"You").toUpperCase()],"#1b5e20","#fff",512,140),OX,2.5,-9.4,0,G);
+  NAMES.forEach(([k,n],i)=>{const side=i%2?1:-1,z=-4.5+Math.floor(i/2)*3,x=OX+side*2.5,m=S.cabinet&&S.cabinet[k],ry=side<0?Math.PI/2:-Math.PI/2;
+   box(.9,.5,.9,0x5d4037,OX+side*2.9,.25,z,G);
+   if(m){const q=person(COL[i],0x222222,pick([0x6b4330,0x55301f,0x7a4f37]));q.position.set(OX+side*2.9,.4,z);q.rotation.y=ry;sit(q);G.add(q)}
+   plane(2.4,.9,textTex([n,m?m.name:"VACANT"],m?"#" + COL[i].toString(16).padStart(6,"0"):"#555","#fff",512,180),OX+side*2.9,2.5,z,ry,G)});
+  box(2.4,3,.3,0x4e342e,OX,1.5,13.8,G);return G}
+ const B={x0:OX-11,x1:OX+11,z0:-13.2,z1:13.2};
+ window.cabinetRoom=()=>{if(M.on)return;build();if(!inside)back={x:hero.position.x,z:hero.position.z};inside="cabinet";Object.assign(BOUNDS,B);hero.position.set(OX,.1,5);hero.rotation.y=Math.PI;yaw=Math.PI;toast("Your cabinet. Appoint ministers from the President's office.")};
+ const n2=extraNear;extraNear=p=>{if(inside==="cabinet"){const d=Math.hypot(p.x-OX,p.z-12.5);return d<3?{label:"Leave the cabinet room",fn:()=>{leaveRoom();hero.position.set(22.4,.1,-94)}}:null}return n2(p)};
+})();
 // the President's Tesla motorcade
 const M={on:false,tesla:null,cars:[],bikes:[],trail:[],s:0,prevBike:null,horn:0,flash:0,lights:[],ready:false,frozen:0};
 function lightbar(parent,x,y,z){const a=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0xff2020})),b=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0x2040ff}));
