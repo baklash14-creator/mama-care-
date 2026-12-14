@@ -32,3 +32,8 @@ Uses three.js r149 (MIT), included as `three.min.js`.
 - Stand near the road and a poda-poda, keke or okada slows down. Walk up, tap the button, pick a stop and pay. The poda-poda has a conductor who calls out the stops.
 - A Salone highlife tune plays on the car radio while you ride or drive. It is made in the browser and ducks the other music.
 - Every character gets a one-time Le 2,000 gift.
+
+## Street life and the motorcade
+- Homeless men sit along the Freetown road. Give Le 10, then Le 50 to take them to a shelter.
+- Thieves watch you when you carry money. If one snatches cash, run after him and catch him to get it back (+ Le 20).
+- When you are President, your Tesla waits at State House. Get in and a motorcade of 3 police bikes and 10 cars follows. All other traffic waits until it passes.

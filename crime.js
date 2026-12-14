@@ -1,0 +1,94 @@
+// Street life: homeless men you can help, thieves who snatch money, and the President's Tesla motorcade.
+(()=>{
+const HOME=[["Pa Alie",-2.6,-30],["Sorie",23.4,-75],["Bubu",-2.7,-130],["Tamba",23.5,-170],["Santigie",-2.6,-215],["Pa Moses",23.4,-262],["Foday",-2.7,-305],["Alhaji Kamara",23.5,-345]];
+const poor=[];
+for(const [name,x,z] of HOME)at(z,()=>{
+ const g=person(pick([0x6d6d6d,0x7b5e3b,0x4a4a4a]),0x3a3a3a,pick([0x6b4330,0x55301f,0x7a4f37]));g.position.set(x,.1,z);
+ g.rotation.y=x<10?Math.PI/2:-Math.PI/2;sit(g);g.scale.setScalar(.92);scene.add(g);
+ const mat=box(1.3,.08,.9,0xb08d57,x+(x<10?.9:-.9),.05,z+.2);mat.rotation.y=.2;box(.5,.04,.4,0x8d6e63,x+(x<10?-.6:.6),.04,z-.6);
+ poor.push({g,name,x,z,helped:0,gone:false})});
+S.kindness=S.kindness||0;S.sheltered=S.sheltered||0;
+function helpPoor(q){
+ if(q.helped===0){if(S.money<10){toast("You need Le 10 to help "+q.name+".");return}
+  S.money-=10;q.helped=1;S.kindness++;S.xp+=5;SFX&&SFX.spend&&SFX.spend();toast(q.name+": \"God bless you, my pikin! Tenki!\"  (-Le 10)")}
+ else{if(S.money<50){toast("A bed at the shelter costs Le 50.");return}
+  S.money-=50;S.sheltered++;S.kindness+=3;S.xp+=30;q.gone=true;q.g.visible=false;SFX&&SFX.mission&&SFX.mission();
+  toast("🏠 "+q.name+" now has a bed at the shelter. Salone needs people like you! +30 XP")}}
+
+// thieves
+const thieves=[];
+const NT=3;
+function spawnThief(t,fresh){
+ const x=pick([-2,23]),z=Math.max(-370,Math.min(80,hero.position.z+(fresh?pick([-1,1])*rnd(40,90):rnd(-300,60))));
+ t.g.position.set(x,.1,z);t.g.visible=true;t.mode="patrol";t.dir=pick([-1,1]);t.loot=0;t.t=0}
+for(let i=0;i<NT;i++){const g=person(0x111111,0x1c1c1c,pick([0x6b4330,0x55301f]));box(.36,.14,.34,0x111111,0,2.02,0,g);scene.add(g);
+ const t={g,mode:"patrol",dir:1,loot:0,t:0};thieves.push(t);spawnThief(t)}
+let cool=40,warned=0;
+function thiefFrame(dt,p){
+ cool-=dt;warned-=dt;
+ const busy=paused||inside||riding()||(typeof trip==="object"&&trip)||S.president;
+ for(const t of thieves){const g=t.g,q=g.position;
+  const d=Math.hypot(p.x-q.x,p.z-q.z);
+  if(t.mode==="patrol"){
+   if(!busy&&d<16&&S.money>=30&&cool<=0){t.mode="hunt";if(warned<=0){warned=20;toast("⚠️ A thief is watching you! Keep your money safe.")}}
+   q.z+=t.dir*2*dt;if(q.z>85||q.z<-375)t.dir=-t.dir;g.rotation.y=t.dir>0?0:Math.PI;walk(g,dt,3)}
+  else if(t.mode==="hunt"){
+   if(busy||d>26){t.mode="patrol";continue}
+   const a=Math.atan2(p.x-q.x,p.z-q.z);q.x+=Math.sin(a)*5.2*dt;q.z+=Math.cos(a)*5.2*dt;g.rotation.y=a;walk(g,dt,6);
+   if(d<1.3){const loot=Math.min(S.money,Math.max(20,Math.round(S.money*.15)));S.money-=loot;t.loot=loot;t.mode="flee";t.t=14;cool=50;
+    toast("🕵️ A thief snatched Le "+loot+"! Run after him and catch him!");SFX&&SFX.cough&&SFX.cough()}}
+  else if(t.mode==="flee"){
+   t.t-=dt;if(t.t<=0||busy){t.mode="gone";t.g.visible=false;t.t=70;toast("The thief got away with Le "+t.loot+".");continue}
+   const a=Math.atan2(q.x-p.x,q.z-p.z);q.x=Math.max(-3,Math.min(24,q.x+Math.sin(a)*7*dt));q.z=Math.max(-380,Math.min(90,q.z+Math.cos(a)*7*dt));g.rotation.y=a;walk(g,dt,8)}
+  else if(t.mode==="gone"){t.t-=dt;if(t.t<=0)spawnThief(t,true)}}}
+function catchThief(t){S.money+=t.loot;S.xp+=25;S.kindness++;toast("👮 You caught the thief! Le "+t.loot+" back, and the police paid you Le 20.");S.money+=20;
+ t.mode="gone";t.g.visible=false;t.t=90;SFX&&SFX.goal&&SFX.goal()}
+
+// the President's Tesla motorcade
+const M={on:false,tesla:null,cars:[],bikes:[],trail:[],s:0,prevBike:null,horn:0,flash:0,lights:[],ready:false,frozen:0};
+function lightbar(parent,x,y,z){const a=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0xff2020})),b=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0x2040ff}));
+ a.position.set(x-.17,y,z);b.position.set(x+.17,y,z);parent.add(a,b);M.lights.push([a,b])}
+function build(){if(M.ready)return;M.ready=true;
+ M.tesla=buildCar("ev",0xf5f5f5,0x15181c);M.tesla.position.set(19.2,0,-98);scene.add(M.tesla);
+ box(.9,.3,.05,0x12e6a0,0,1.0,-2.45,M.tesla);
+ for(let i=0;i<3;i++){const b=okadaBike(0x1c3d7a);lightbar(b,0,1.25,0);b.visible=false;scene.add(b);M.bikes.push(b)}
+ for(let i=0;i<10;i++){const police=i>=8,c=police?buildCar("suv",0x1c3d7a,0xf5f5f5):buildCar(i%2?"suv":"ev",0x101214);if(police)lightbar(c,0,1.95,.3);c.visible=false;scene.add(c);M.cars.push(c)}}
+function pointAt(s){const T=M.trail;let i=T.length-1;while(i>0&&T[i].s>s)i--;const a=T[i],b=T[Math.min(i+1,T.length-1)],k=b.s>a.s?(s-a.s)/(b.s-a.s):0;
+ return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,r:Math.atan2(b.x-a.x,b.z-a.z)}}
+function start(){build();M.on=true;M.prevBike=S.bike;S.bike=S.day;const p=hero.position,sg=p.z>20?-1:1;
+ M.trail=[];for(let j=70;j>=0;j--)M.trail.push({x:p.x,z:p.z+sg*j,s:70-j});M.s=70;
+ M.tesla.visible=true;for(const v of [...M.bikes,...M.cars])v.visible=true;
+ toast("🚔 Presidential motorcade! Every car will wait for you.");SFX&&SFX.horn&&SFX.horn()}
+function stop(){M.on=false;S.bike=M.prevBike===S.day?undefined:M.prevBike;if(S.bike===S.day)S.bike=undefined;
+ for(const v of [...M.bikes,...M.cars])v.visible=false;M.tesla.position.set(hero.position.x+(hero.position.x>12?-3:3),0,hero.position.z);hero.visible=true;
+ toast("You got out of the Tesla. The motorcade stands by.")}
+function motorFrame(dt,p){
+ if(!S.president){if(M.ready&&!M.on)M.tesla.visible=false;return}
+ build();if(inside&&M.on)stop();
+ if(!M.on){M.tesla.visible=!inside;return}
+ hero.visible=false;if(typeof van!=="undefined")van.visible=false;if(typeof bike!=="undefined")bike.visible=false;if(typeof rider!=="undefined")rider.visible=false;
+ const L=M.trail[M.trail.length-1],dd=Math.hypot(p.x-L.x,p.z-L.z);
+ if(dd>.4){M.trail.push({x:p.x,z:p.z,s:L.s+dd});M.s=L.s+dd;if(M.trail.length>900)M.trail.splice(0,300)}
+ M.tesla.position.set(p.x,0,p.z);M.tesla.rotation.y=hero.rotation.y;
+ const pl=[[M.bikes[0],5,-1.1],[M.bikes[1],7.5,1.1],[M.bikes[2],10,-1.1],...M.cars.map((c,i)=>[c,15+i*6,0])];
+ let zlo=p.z,zhi=p.z;
+ for(const [v,d,off] of pl){const q=pointAt(Math.max(0,M.s-d));v.position.set(q.x+off,0,q.z);v.rotation.y=q.r;zlo=Math.min(zlo,q.z);zhi=Math.max(zhi,q.z)}
+ M.flash+=dt;const f=Math.floor(M.flash*5)%2;for(const [a,b] of M.lights){a.material.color.setHex(f?0xff2020:0x300000);b.material.color.setHex(f?0x000030:0x2040ff)}
+ M.horn-=dt;if(M.horn<=0&&Math.hypot(move.x,move.y)>.1){M.horn=3.2;SFX&&SFX.horn&&SFX.horn()}
+ // all other traffic waits while the motorcade is near, then carries on
+ let held=0;for(const c of cars){const z=c.g.position.z;if(z>zlo-14&&z<zhi+22){if(c.pz!==undefined)c.g.position.z=c.pz;held++}else c.pz=z}
+ if(held>2&&M.frozen<=0){M.frozen=12;toast("🚦 Traffic is waiting for the President.")}M.frozen-=dt}
+const n0=extraNear;extraNear=p=>{
+ const base=n0(p);
+ if(!S.president||inside||paused||(typeof trip==="object"&&trip))return base;
+ if(M.on)return{label:"Get out of the Tesla",fn:stop};
+ if(M.ready&&Math.hypot(p.x-M.tesla.position.x,p.z-M.tesla.position.z)<5)return{label:"Get in your Tesla · motorcade",fn:start};
+ return base};
+const f0=extraFrame;extraFrame=(dt,p)=>{f0(dt,p);thiefFrame(dt,p);motorFrame(dt,p)};
+// street people and thieves use the same "near" label
+const n1=extraNear;extraNear=p=>{const base=n1(p);if(M.on||paused||inside)return base;
+ for(const t of thieves)if(t.mode==="flee"&&Math.hypot(p.x-t.g.position.x,p.z-t.g.position.z)<2.2)return{label:"Catch the thief! Get Le "+t.loot+" back",fn:()=>catchThief(t)};
+ if(base&&base.label.startsWith("Enter"))return base;
+ for(const q of poor)if(!q.gone&&Math.hypot(p.x-q.x,p.z-q.z)<2.4)return{label:q.helped?"Take "+q.name+" to the shelter · Le 50":"Give Le 10 to "+q.name+" (homeless)",fn:()=>helpPoor(q)};
+ return base};
+})();
