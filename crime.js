@@ -70,7 +70,7 @@ function pointAt(s){const T=M.trail;let i=T.length-1;while(i>0&&T[i].s>s)i--;con
 function start(){build();M.on=true;M.prevBike=S.bike;S.bike=S.day;const p=hero.position,sg=p.z>20?-1:1;
  M.trail=[];for(let j=70;j>=0;j--)M.trail.push({x:p.x,z:p.z+sg*j,s:70-j});M.s=70;
  M.tesla.visible=true;for(const v of [...M.bikes,...M.cars])v.visible=true;
- toast("🚔 Presidential motorcade! Every car will wait for you.");SFX&&SFX.horn&&SFX.horn()}
+ toast("🚔 Presidential motorcade! Police lead the way, every car waits and the toll gate is free.");SFX&&SFX.horn&&SFX.horn()}
 function stop(){M.on=false;S.bike=M.prevBike===S.day?undefined:M.prevBike;if(S.bike===S.day)S.bike=undefined;
  for(const v of [...M.bikes,...M.cars])v.visible=false;M.tesla.position.set(hero.position.x+(hero.position.x>12?-3:3),0,hero.position.z);hero.visible=true;
  toast("You got out of the Tesla. The motorcade stands by.")}
@@ -82,10 +82,13 @@ function motorFrame(dt,p){
  const L=M.trail[M.trail.length-1],dd=Math.hypot(p.x-L.x,p.z-L.z);
  if(dd>.4){M.trail.push({x:p.x,z:p.z,s:L.s+dd});M.s=L.s+dd;if(M.trail.length>900)M.trail.splice(0,300)}
  M.tesla.position.set(p.x,0,p.z);M.tesla.rotation.y=hero.rotation.y;
- const pl=[[M.bikes[0],5,-1.1],[M.bikes[1],7.5,1.1],[M.bikes[2],10,-1.1],...M.cars.map((c,i)=>[c,15+i*6,0])];
+ const h=hero.rotation.y,fx=Math.sin(h),fz=Math.cos(h),rx=fz,rz=-fx;
+ const fr=(d,off)=>({x:p.x+fx*d+rx*off,z:p.z+fz*d+rz*off,r:h});
+ const pl=[[M.bikes[0],fr(9,-1.1)],[M.bikes[1],fr(12,1.1)],[M.bikes[2],fr(15,-1.1)],[M.cars[0],fr(22,0)],[M.cars[1],fr(29,0)],
+  ...M.cars.slice(2).map((c,i)=>{const q=pointAt(Math.max(0,M.s-(7+i*6)));return[c,{x:q.x,z:q.z,r:q.r}]})];
  let zlo=p.z,zhi=p.z;
- for(const [v,d,off] of pl){const q=pointAt(Math.max(0,M.s-d));v.position.set(q.x+off,0,q.z);v.rotation.y=q.r;zlo=Math.min(zlo,q.z);zhi=Math.max(zhi,q.z)}
- M.flash+=dt;const f=Math.floor(M.flash*5)%2;for(const [a,b] of M.lights){a.material.color.setHex(f?0xff2020:0x300000);b.material.color.setHex(f?0x000030:0x2040ff)}
+ for(const [v,q] of pl){v.position.set(Math.max(-3,Math.min(24,q.x)),0,q.z);v.rotation.y=q.r;zlo=Math.min(zlo,q.z);zhi=Math.max(zhi,q.z)}
+ paidUntil=performance.now()+1500;M.flash+=dt;const f=Math.floor(M.flash*5)%2;for(const [a,b] of M.lights){a.material.color.setHex(f?0xff2020:0x300000);b.material.color.setHex(f?0x000030:0x2040ff)}
  M.horn-=dt;if(M.horn<=0&&Math.hypot(move.x,move.y)>.1){M.horn=3.2;SFX&&SFX.horn&&SFX.horn()}
  // all other traffic waits while the motorcade is near, then carries on
  let held=0;for(const c of cars){const z=c.g.position.z;if(z>zlo-14&&z<zhi+22){if(c.pz!==undefined)c.g.position.z=c.pz;held++}else c.pz=z}
