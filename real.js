@@ -23,8 +23,5 @@ extraFrame=(dt,p)=>{frame4(dt,p);for(const q of pupils)q.visible=Math.abs(q.posi
 let installer=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installer=e});
 const settings2=VIEWS.settings;
-VIEWS.settings=b=>{if(!window.SaloneAndroid){if(installer)act(b,"📲 Install this app",()=>{installer.prompt();installer=null});
-  else line(b,"To install: open your browser menu and tap “Add to Home screen” or “Install app”.");
-  const a=el("a","Download the Android app (APK)");a.href="https://github.com/baklash14-creator/mama-care-/releases/download/salone-life-android/Salone-Life.apk";b.append(a)}
- settings2(b)};
+VIEWS.settings=b=>{if(installer)act(b,"📲 Install this game",()=>{installer.prompt();installer=null});settings2(b)};
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});

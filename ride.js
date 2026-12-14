@@ -26,7 +26,6 @@ const bubble=document.createElement("div");bubble.id="say";bubble.hidden=true;do
 const skip=document.createElement("div");skip.id="tripbar";skip.hidden=true;skip.innerHTML='<button type="button">Change view</button><button type="button">Skip ride</button>';document.body.append(skip);
 let sayT=null;
 function say(who,text){bubble.textContent=who+": “"+text+"”";bubble.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>bubble.hidden=true,3200);
- if(S.sound&&window.SaloneAndroid){window.SaloneAndroid.speak(text);return}
  if(!S.sound||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=1.1;u.pitch=who==="Conductor"?1.15:.95;
  if(musicGain){musicGain.gain.value=.25;u.onend=u.onerror=()=>musicGain.gain.value=1}speechSynthesis.speak(u)}
 
