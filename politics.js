@@ -21,10 +21,10 @@ function checkAccident(dt,p){const fresh=[];
  for(const c of fresh){const ahead=(p.z-c.g.position.z)*c.dir;if(Math.abs(p.x-c.g.position.x)<1.75&&ahead>0&&ahead<2.9)return accident()}}
 
 // ---- the cemetery ----
-PLACES.push({id:"cemetery",name:"Kissy Road Cemetery",z:-254,x:-3.4});
-at(-254,()=>{box(2.6,.06,4,0xffd54a,-3.4,.13,-254);for(const o of [-6,-2.4,2.4,6])box(.5,o*o>9?1.6:3.6,o*o>9?7:.5,0xd7d2c4,-5,o*o>9?.8:1.8,-254+o+(o>0?1:-1)*(o*o>9?.8:0));
- box(.6,.7,5.4,0xd7d2c4,-5,3.6,-254);plane(5,.62,textTex(["KISSY ROAD CEMETERY"],"#37474f","#fff",768,96),-4.68,3.6,-254,Math.PI/2);
- for(let i=0;i<14;i++)box(.7,1,.18,0xbdbdbd,rnd(-13,-7),.5,-254+rnd(-7,7));for(const o of [-5,4])tree(-11,-254+o)});
+PLACES.push({id:"cemetery",name:"Kissy Road Cemetery",z:-254,x:-7.4});
+at(-254,()=>{box(2.6,.06,4,0xffd54a,-7.4,.13,-254);for(const o of [-6,-2.4,2.4,6])box(.5,o*o>9?1.6:3.6,o*o>9?7:.5,0xd7d2c4,-9,o*o>9?.8:1.8,-254+o+(o>0?1:-1)*(o*o>9?.8:0));
+ box(.6,.7,5.4,0xd7d2c4,-9,3.6,-254);plane(5,.62,textTex(["KISSY ROAD CEMETERY"],"#37474f","#fff",768,96),-8.68,3.6,-254,Math.PI/2);
+ for(let i=0;i<14;i++)box(.7,1,.18,0xbdbdbd,rnd(-17,-11),.5,-254+rnd(-7,7));for(const o of [-5,4])tree(-15,-254+o)});
 const mourners=[];
 room("cemetery",5,18,22,0x5f7f45,"REST IN PEACE",(g,w,d)=>{for(let r=0;r<5;r++)for(const x of [-6,-3,3,6]){const z=r*3.4-6;box(.9,1,.18,pick([0xbdbdbd,0xd7d2c4,0x9e9e9e]),x,.6,z,g);box(.9,.22,1.6,0x8d8275,x,.2,z-1,g);if((r+x)%2){box(.12,.6,.08,0xffffff,x,1.4,z,g);box(.4,.12,.08,0xffffff,x,1.5,z,g)}}
  for(let i=0;i<8;i++){const q=person(0xf5f5f5,pick([0x222222,0xeeeeee]),pick(skins));g.add(q);q.position.set(-2+i%4*1.3,.1,d/2-4-(i>3)*1.3);q.rotation.y=0;q.visible=false;mourners.push(q)}box(1,.6,2.2,0x5d4037,0,.5,d/2-2,g)});

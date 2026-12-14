@@ -47,7 +47,7 @@ function lamp(x,z,f){box(.14,6,.14,0x4b5056,x,3,z);box(1.3,.12,.12,0x4b5056,x+f*
 function zebra(ox,z){for(let i=0;i<9;i++)box(.7,.02,3,0xf5f1d0,ox+7.9+i*1.25,.07,z)}
 for(let z=58;z>END;z-=17)at(z,()=>{lamp(6.6,z,1);lamp(19.4,z-8.5,-1)});
 for(const q of PLACES.slice())if(q.z<62&&q.z>END&&q.x!==undefined)at(q.z,()=>zebra(0,q.z));
-for(const [z,f] of [[-30,-1],[26,1],[-122,-1],[-205,1],[-278,-1],[-372,1]])at(z,()=>billboard(f<0?23:3.2,z,f));
+for(const [z,f] of [[-30,-1],[26,1],[-122,-1],[-205,1],[-278,-1],[-372,1]])at(z,()=>billboard(f<0?23:-3.9,z,f));
 for(const [z,f] of [[-12,-1],[-80,-1],[-195,-1],[-320,-1]])at(z,()=>shelter(21.5,z,f));
 for(const [z,k,x,f] of [[-15,"super",17.9,-1],[22,"hyper",17.9,-1],[-102,"ev",17.9,-1],[-160,"suv",8,1],[-228,"super",17.9,-1]])at(z,()=>parkCar(MK[k](),x,z,f));
 

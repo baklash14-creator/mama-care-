@@ -7,7 +7,12 @@ const sign=(t,w,h,x,y,z,ry,g,bg="#fdd835",fg="#111")=>plane(w,h,textTex([t],bg,f
 const skins=[0x6b4330,0x7a4f37,0x55301f];
 function sit(q){const u=q.userData;for(const i of [0,1]){u.leg[i].rotation.x=-1.45;u.knee[i].rotation.x=1.45;u.arm[i].rotation.x=-.45;u.elbow[i].rotation.x=-.7}}
 function passenger(g,x,z,ry){const q=person(pick([0xc62828,0x6a1b9a,0x00897b,0xef6c00,0x1565c0,0xfdd835]),pick([0x24385e,0x333333,0x5d4037]),pick(skins));g.add(q);q.position.set(x,.2,z);q.rotation.y=ry||0;sit(q);return q}
-function openRide(kind){const g=new THREE.Group(),bus=kind==="poda",L=bus?5.8:4.4,l=L/2,body=paint(bus?0x1b8f4d:0x1e56c9),trim=paint(0xf5f5f5);
+function twoThree(kind){const g=new THREE.Group(),keke=kind==="keke",l=keke?1.2:.9;
+ if(keke){const c=paint(0xfdd835);box(1.5,.16,2.4,0x333333,0,.55,0,g);box(1.5,.6,.08,c,0,.9,-l,g);for(const x of [-.74,.74]){box(.06,.55,1,c,x,.9,-.7,g);box(.07,1.5,.07,0x333333,x,1.9,-l,g);box(.07,1.5,.07,0x333333,x,1.9,.6,g)}box(1.6,.12,2.2,c,0,2.66,-.25,g);box(.9,.5,.1,c,0,.95,1.2,g);box(1.2,.12,.55,0x6d4c41,0,1.02,-.65,g);
+  for(const [x,z] of [[-.75,-.8],[.75,-.8],[0,1.05]])mesh(tyre,0x141414,x,.42,z,g).rotation.z=Math.PI/2}
+ else{for(const z of [-.75,.75])mesh(new THREE.TorusGeometry(.36,.1,10,20),0x141414,0,.45,z,g).rotation.y=Math.PI/2;box(.32,.34,1.3,paint(0xc62828),0,.78,0,g);box(.34,.12,.9,0x151515,0,1.02,-.25,g);box(.8,.08,.08,0x222222,0,1.3,.6,g);box(.2,.18,.12,0xfff6c4,0,1.02,.84,g)}
+ scene.add(g);return {g,l,rows:[],bus:false}}
+function openRide(kind){if(kind==="keke"||kind==="okada")return twoThree(kind);const g=new THREE.Group(),bus=kind==="poda",L=bus?5.8:4.4,l=L/2,body=paint(bus?0x1b8f4d:0x1e56c9),trim=paint(0xf5f5f5);
  box(2.3,.18,L,0x3b3f45,0,.6,0,g);
  for(const x of [-1.14,1.14]){box(.1,.62,L,body,x,.98,0,g);box(.12,.1,L,trim,x,1.33,0,g);for(const z of [-l,-l/3,l/3,l-.05])box(.09,1.45,.09,trim,x,2,z,g)}
  box(2.3,.62,.1,body,0,.98,-l,g);box(2.3,.75,.5,body,0,1.02,l+.2,g);box(2.45,.14,L+.3,trim,0,2.77,0,g);box(2.1,.1,.08,glass,0,1.9,l+.02,g);
@@ -23,44 +28,50 @@ function dispose(v){scene.remove(v.g)}
 
 // ---- voice and speech bubble ----
 const bubble=document.createElement("div");bubble.id="say";bubble.hidden=true;document.body.append(bubble);
-const skip=document.createElement("div");skip.id="tripbar";skip.hidden=true;skip.innerHTML='<button type="button">Change view</button><button type="button">Skip ride</button>';document.body.append(skip);
+const skip=document.createElement("div");skip.id="tripbar";skip.hidden=true;skip.innerHTML='<button type="button">View</button><button type="button">Brake · get off</button><button type="button">Skip</button>';document.body.append(skip);
 let sayT=null;
-function say(who,text){bubble.textContent=who+": “"+text+"”";bubble.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>bubble.hidden=true,3200);
- if(!S.sound||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=1.1;u.pitch=who==="Conductor"?1.15:.95;
+function say(who,text,key){bubble.textContent=who+": “"+text+"”";bubble.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>bubble.hidden=true,3200);
+ if(key&&playVoice(key))return;
+ if(!S.sound||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/ɛ/g,"e").replace(/ɔ/g,"o").replace(/ŋ/g,"ng"));u.lang="en-GB";u.rate=1.1;u.pitch=who==="Conductor"?1.15:.95;
  if(musicGain){musicGain.gain.value=.25;u.onend=u.onerror=()=>musicGain.gain.value=1}speechSynthesis.speak(u)}
 
 const you=document.createElement("div");you.id="you";you.hidden=true;you.textContent="YOU ▼";document.body.append(you);
 
 // ---- taking a ride ----
 const LANDMARKS=[[68,"Lumley"],[59,"Brookfields"],[30,"Guest House"],[-10,"Big Market"],[-38,"Cotton Tree"],[-66,"Congo Cross"],[-102,"Tower Hill"],[-130,"Police Headquarters"],[-176,"Abacha Street"],[-198,"Fourah Bay College"],[-232,"Kissy"],[-300,"Jui Bridge"],[-342,"Waterloo"]];
-let trip=null,view=0;
+let trip=null,view=0;currentTrip=()=>trip;
 function startTrip(t){trip=t;view=0;skip.hidden=false;document.body.classList.add("riding");running=false;$("#run").classList.remove("on")}
-function drive(kind,x,z,name){if(trip)return;if(inside)leaveRoom();const from=hero.position.z,dir=z<from?-1:1,lane=dir<0?16:10;
+function drive(kind,x,z,name,hail){if(trip)return;if(inside)leaveRoom();const from=hero.position.z,dir=z<from?-1:1,lane=dir<0?16:10;
  if(Math.abs(z-from)<6){hero.position.set(x,.1,z);return toast("You are already there.")}
- const v=openRide(kind),who=kind==="poda"?"Conductor":"Driver",camSide=Math.sign(13-lane),lx=camSide*dir*.65;
+ const v=openRide(kind),who=kind==="poda"?"Conductor":"Driver",camSide=Math.sign(13-lane),small=kind==="keke"||kind==="okada",lx=small?0:camSide*dir*.65;
  if(kind==="poda"){boardText(v,name);const c=person(0xef6c00,0x333333,0x55301f);v.g.add(c);c.position.set(camSide*dir*1.42,.55,-v.l+.55);c.rotation.y=camSide*dir*Math.PI/2;v.conductor=c;
   passenger(v.g,-lx,-.5);passenger(v.g,-lx,.8);passenger(v.g,lx,-1.8);passenger(v.g,-lx,-1.8)}
- else passenger(v.g,-lx,-1);
- const d=passenger(v.g,.6,v.l-.75);d.userData.arm[0].rotation.x=d.userData.arm[1].rotation.x=-1.2;
- startTrip({kind,v,who,dir,lane,camSide,lx,sz:.1,pos:from,to:z,x,name,speed:0,last:from,said:0,hold:1.6,toll:false});
- say(who,kind==="poda"?name+"! "+name+"! Come in, le wi go!":"Okay boss, "+name+". Le wi go!")}
+ else if(!small)passenger(v.g,-lx,-1);
+ const d=passenger(v.g,small?0:.6,kind==="okada"?.2:kind==="keke"?.45:v.l-.75);d.userData.arm[0].rotation.x=d.userData.arm[1].rotation.x=-1.2;
+ startTrip({kind,v,who,dir,lane,camSide,lx,sz:kind==="okada"?-.4:kind==="keke"?-.65:.1,pos:hail?from-dir*26:from,from,come:!!hail,to:z,x,name,speed:0,last:from,said:0,hold:1.2,toll:false});
+ if(hail){v.g.position.set(lane,0,trip.pos);v.g.rotation.y=dir>0?0:Math.PI;horn();toast("Here comes your "+(kind==="poda"?"poda-poda":kind)+"!")}else boarding()}
+function boarding(){const t=trip;horn();playSong();say(t.who,t.kind==="poda"?t.name+"! "+t.name+"! Una kam, lɛ wi go!":"Ɔlrayt bɔs, "+t.name+". Lɛ wi go!","come")}
+function brake(){const t=trip;if(!t||t.kind==="boat"||t.braking)return;if(t.come){endTrip();return}t.braking=true;screech();say(t.who,"Ɔlrayt, a de stɔp ya.")}
 function ferry(toLungi){if(trip)return;const v={g:new THREE.Group(),l:4};const g=v.g;scene.add(g);
  box(5,.9,11,0xf5f5f5,0,.3,0,g);box(5.1,.3,11.1,0x0d3b7a,0,.15,0,g);box(4.8,.1,10.8,0x8a6a45,0,.8,0,g);for(const x of [-2.4,2.4]){box(.08,.08,10.8,0xdddddd,x,1.8,0,g);for(let z=-5.4;z<=5.4;z+=1.35)box(.08,1,.08,0xdddddd,x,1.3,z,g)}
  box(3,1.8,2.6,0xdfe6ee,0,1.75,-3.6,g);box(3.2,.2,2.8,0x0d3b7a,0,2.75,-3.6,g);box(.7,1.4,.7,0xc62828,0,3.5,-3.6,g);sign("KISSY ⇄ LUNGI",3,.4,0,2.3,-2.28,0,g);
  for(const x of [-1.6,1.6])for(const z of [-1,1.4])box(1,.3,.5,0x6d4c41,x,1,z,g);for(const [x,z] of [[-1.6,-1],[1.6,1.4],[-1.6,1.4]]){const q=passenger(g,x,z,0);q.position.y=.14}
  startTrip({kind:"boat",v,who:"Captain",dir:1,pos:-34,to:34,camSide:1,lx:.2,sz:2.4,speed:0,last:-34,said:0,hold:1,toLungi});
- say("Captain",toLungi?"Lungi! Hold di rail, wi de cross di water.":"Freetown! Wi de go back.")}
-function endTrip(){const t=trip;trip=null;you.hidden=true;skip.hidden=true;document.body.classList.remove("riding");dispose(t.v);for(const c of cars)c.g.visible=true;
+ horn();playSong();say("Captain",toLungi?"Lungi! Ol di rel, wi de krɔs di wata.":"Fritɔŋ! Wi de go bak.")}
+function endTrip(){const t=trip;trip=null;you.hidden=true;skip.hidden=true;document.body.classList.remove("riding");dispose(t.v);for(const c of cars)c.g.visible=true;stopSong();
  if(t.kind==="boat"){hero.position.set(22.4,.1,-242);if(t.toLungi){enter("lungi");toast("You reached Lungi by ferry.")}else{leaveRoom();toast("Back in Freetown.")}}
- else{hero.position.set(t.x,.1,t.to);yaw=t.dir<0?Math.PI:0;hero.rotation.y=yaw;pass(1);say(t.who,t.name+"! Wi don reach.")}
+ else{if(t.braking||t.come){if(!t.come)hero.position.set(t.lane<13?4:22,.1,t.pos);else hero.position.y=.1}else hero.position.set(t.x,.1,t.to);yaw=t.dir<0?Math.PI:0;hero.rotation.y=yaw;if(!t.come){pass(1);say(t.who,t.braking?"Na ya so.":t.name+"! Wi dɔn rich.",t.braking?null:"reach")}}
  save();hud()}
 skip.children[0].onclick=()=>view=(view+1)%3;
-skip.children[1].onclick=()=>{if(trip){if(trip.kind!=="boat"&&(trip.pos-TOLL)*(trip.to-TOLL)<0)paidUntil=performance.now()+8000;endTrip()}};
+skip.children[1].onclick=brake;
+skip.children[2].onclick=()=>{if(trip){if(trip.kind!=="boat"&&(trip.pos-TOLL)*(trip.to-TOLL)<0)paidUntil=performance.now()+8000;endTrip()}};
 function tripFrame(dt){const t=trip,now=performance.now();
+ if(t.come){t.pos+=t.dir*Math.max(3,Math.min(14,Math.abs(t.from-t.pos)*1.5))*dt;t.v.g.position.set(t.lane,0,t.pos);t.speed=8;if((t.from-t.pos)*t.dir<=.2){t.pos=t.from;t.come=false;screech();boarding()}return}
+ if(t.braking){t.speed=Math.max(0,t.speed-dt*22);t.hold=0;t.pos+=t.dir*t.speed*dt;t.v.g.position.z=t.pos;hero.position.set(t.lane+t.lx*t.dir,.2,t.pos+t.sz*t.dir);sit(hero);if(t.speed<=0)endTrip();return}
  if(t.hold>0){t.hold-=dt;t.speed=0}else t.speed=Math.min(t.kind==="boat"?7:15,t.speed+dt*9,Math.abs(t.to-t.pos)*1.6+2);
  const old=t.pos;t.pos+=t.dir*t.speed*dt;
- if(t.kind!=="boat"){if(!t.toll&&(old-(TOLL-t.dir*5))*(t.pos-(TOLL-t.dir*5))<=0){t.toll=true;t.hold=2.2;paidUntil=now+9000;say(t.who,"Toll gate! Driver don pay, open di gate.")}
-  if(now-t.said>2600)for(const [z,n] of LANDMARKS)if((old-z)*(t.pos-z)<0&&n!==t.name&&Math.abs(t.to-z)>12){t.said=now;say(t.who,n+"! Anybody de drop?");break}}
+ if(t.kind!=="boat"){if(!t.toll&&(old-(TOLL-t.dir*5))*(t.pos-(TOLL-t.dir*5))<=0){t.toll=true;t.hold=2.2;paidUntil=now+9000;say(t.who,"Tɔl gɛt! Drayva dɔn pe, opin di gɛt.","toll")}
+  if(now-t.said>2600)for(const [z,n] of LANDMARKS)if((old-z)*(t.pos-z)<0&&n!==t.name&&Math.abs(t.to-z)>12){t.said=now;say(t.who,n+"! Udat de drɔp?","drop");break}}
  if((t.to-t.pos)*t.dir<=0){t.pos=t.to;return endTrip()}
  const g=t.v.g;
  if(t.kind==="boat"){g.position.set(800,.1+Math.sin(now/600)*.08,t.pos);g.rotation.z=Math.sin(now/900)*.012;hero.position.set(800+t.lx,g.position.y+.8,t.pos+t.sz);hero.rotation.y=Math.PI/2;walk(hero,dt,0);hero.position.y=g.position.y+.8}
@@ -77,7 +88,7 @@ extraFrame=(dt,p)=>{frame1(dt,p);crossing.visible=!!trip&&trip.kind==="boat";
  if(own){van.visible=false;hero.visible=true;sit(hero);hero.position.y=.2;const h=hero.rotation.y,sx=.6,sz=mine.l-.75;mine.g.position.set(p.x-sx*Math.cos(h)-sz*Math.sin(h),0,p.z+sx*Math.sin(h)-sz*Math.cos(h));mine.g.rotation.y=h;fareRider.visible=!!(S.ride&&S.ride.on)}
  if(trip)tripFrame(dt)};
 function rideCam(){const p=hero.position;
- if(trip){const t=trip,d=t.dir;
+ if(trip&&!trip.come){const t=trip,d=t.dir;
   if(t.kind==="boat"){const a=[[9,4,5],[2,5,-12],[7,9,9]][view];cam.position.set(800+a[0],a[1],t.pos+a[2]);cam.lookAt(800,1.8,t.pos)}
   else if(view===0){cam.position.set(t.lane+t.camSide*8.2,3.1,t.pos+d*4.6);cam.lookAt(t.lane+t.lx*d*.6,1.7,t.pos-d*.1)}
   else if(view===1){cam.position.set(t.lane+t.camSide*1.5,4.6,t.pos-d*10);cam.lookAt(t.lane,1.8,t.pos+d*3)}
@@ -89,9 +100,12 @@ function rideCam(){const p=hero.position;
  return false}
 
 // ---- start rides from everywhere ----
-function taxiTo(q){const fare=20+((hero.position.z-TOLL)*(q.z-TOLL)<0?10:0);if(trip||!pay(fare))return;drive("taxi",q.x+2,q.z,q.name)}
+function taxiTo(q){const fare=20+((hero.position.z-TOLL)*(q.z-TOLL)<0?10:0);if(trip)return;if(Math.abs(q.z-hero.position.z)<6)return toast("You are already there.");if(!pay(fare))return;drive("taxi",q.x+2,q.z,q.name)}
 const taxiMenu=()=>{if(!trip)panel("Take a taxi","The fare is Le 20, plus Le 10 if you pass the toll gate.",PLACES.map(q=>[q.name,()=>taxiTo(q)]))};
-$("#ride").onclick=taxiMenu;VIEWS.ride=b=>{line(b,"Fare: Le 20 (+ Le 10 past the toll gate)");for(const q of PLACES)act(b,q.name,leave(()=>taxiTo(q)))};
+const KINDS=[["keke","Keke",10],["taxi","Taxi",20],["okada","Okada",15],["poda","Poda-poda",5]];
+function hailMenu(){if(trip)return;if(inside&&!ZONES[inside])return toast("Go outside first.");if(inside)return taxiMenu();
+ panel("Stop a ride","Wave one down on the road. Which one?",KINDS.map(([k,n,fare])=>[n+" · Le "+fare,()=>panel(n+": where to?","Fare Le "+fare+", plus Le 10 past the toll gate.",PLACES.map(q=>[q.name,()=>{const c=fare+((hero.position.z-TOLL)*(q.z-TOLL)<0?10:0);if(trip)return;if(Math.abs(q.z-hero.position.z)<6)return toast("You are already there.");if(!pay(c))return;drive(k,q.x+2,q.z,q.name,true)}]))]))}
+$("#ride").textContent="Ride";$("#ride").onclick=hailMenu;VIEWS.ride=b=>{line(b,"Fare: Le 20 (+ Le 10 past the toll gate)");for(const q of PLACES)act(b,q.name,leave(()=>taxiTo(q)))};
 
 // ---- the water crossing ----
 const crossing=new THREE.Group();crossing.position.set(800,0,0);scene.add(crossing);box(260,.2,200,water,0,-.1,0,crossing);
@@ -122,4 +136,4 @@ function merge(parent){const moving=new Set([fball,arrow,dome]),sets=new Map();
   for(const m of list){m.updateMatrix();const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrix);for(const k in parts)parts[k].push(g.attributes[k].array)}
   const out=new THREE.BufferGeometry();for(const [k,arrs] of Object.entries(parts)){const all=new Float32Array(arrs.reduce((n,a)=>n+a.length,0));let o=0;for(const a of arrs){all.set(a,o);o+=a.length}out.setAttribute(k,new THREE.BufferAttribute(all,k==="uv"?2:3))}
   const big=new THREE.Mesh(out,list[0].material);big.castShadow=list[0].castShadow;big.receiveShadow=true;parent.add(big);for(const m of list)parent.remove(m)}}
-merge(scene);for(const k in chunks)merge(chunks[k]);
+widen();merge(scene);for(const k in chunks)merge(chunks[k]);
