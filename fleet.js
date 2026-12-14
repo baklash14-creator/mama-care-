@@ -37,7 +37,7 @@ function podaBus(col,slogan){const g=new THREE.Group();
  for(const sx of [-.6,.6]){box(.35,.16,.08,0xfff6c4,sx,.8,2.62,g);box(.35,.16,.08,0xc62828,sx,.8,-2.62,g)}
  // the conductor hangs off the side door, waves and calls out the stops
  box(.3,.1,.8,0x555555,1.12,.35,-.8,g);const cd=sitter(g,1.18,.4,-.8,pick([0xc62828,0x1565c0,0x6a1b9a,0xef6c00]),Math.PI/2);cd.userData.leg[0].rotation.x=cd.userData.leg[1].rotation.x=0;cd.userData.knee[0].rotation.x=cd.userData.knee[1].rotation.x=0;
- box(.22,.1,.1,0x2e7d32,0,-.4,0,cd.userData.elbow[0]);conductors.push(cd);
+ box(.22,.1,.1,0x2e7d32,0,-.4,0,cd.userData.elbow[0]);cd.userData.arm[0].rotation.x=-2.5;conductors.push(cd);
  for(const sx of [-1,1])for(const sz of [-1.7,1.7]){mesh(wheelG(.45),0x141414,sx,.45,sz,g).rotation.z=Math.PI/2;mesh(hubG(.45),0xb8bcc2,sx,.45,sz,g).rotation.z=Math.PI/2}return g}
 const MK={
  super:()=>buildCar("super",pick([0xffd400,0xff6a00,0x7cfc00,0xd7263d,0x1e90ff])),
@@ -59,7 +59,7 @@ function lamp(x,z,f){box(.14,6,.14,0x4b5056,x,3,z);box(1.3,.12,.12,0x4b5056,x+f*
 function zebra(ox,z){for(let i=0;i<9;i++)box(.7,.02,3,0xf5f1d0,ox+7.9+i*1.25,.07,z)}
 for(let z=58;z>END;z-=17)at(z,()=>{lamp(6.6,z,1);lamp(19.4,z-8.5,-1)});
 for(const q of PLACES.slice())if(q.z<62&&q.z>END&&q.x!==undefined)at(q.z,()=>zebra(0,q.z));
-for(const [z,f] of [[-30,-1],[26,1],[-122,-1],[-205,1],[-278,-1],[-372,1]])at(z,()=>billboard(f<0?23:3.2,z,f));
+for(const [z,f] of [[-30,-1],[26,1],[-122,-1],[-205,1],[-278,-1],[-372,1]])at(z,()=>billboard(f<0?23:-3.9,z,f));
 for(const [z,f] of [[-12,-1],[-80,-1],[-195,-1],[-320,-1]])at(z,()=>shelter(21.5,z,f));
 for(const [z,k,x,f] of [[-15,"super",17.9,-1],[22,"hyper",17.9,-1],[-102,"ev",17.9,-1],[-160,"suv",8,1],[-228,"super",17.9,-1]])at(z,()=>parkCar(MK[k](),x,z,f));
 
