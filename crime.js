@@ -56,6 +56,24 @@ function thiefFrame(dt,p){
 function catchThief(t){S.money+=t.loot;S.xp+=25;S.kindness++;toast("👮 You caught the thief! Le "+t.loot+" back, and the police paid you Le 20.");S.money+=20;
  t.mode="gone";t.g.visible=false;t.t=90;SFX&&SFX.goal&&SFX.goal()}
 
+
+// Military vehicles in the traffic: jeeps, canvas trucks and armoured carriers (original designs)
+(()=>{const wheelG=new THREE.CylinderGeometry(.5,.5,.4,12),wm=new THREE.MeshLambertMaterial({color:0x1c1c1c}),olive=0x4b5320,dark=0x3a4219,tan=0x8a7f4a;
+ const wheel=(g,x,z,r=1)=>{const w=new THREE.Mesh(wheelG,wm);w.rotation.z=Math.PI/2;w.scale.setScalar(r);w.position.set(x,.5*r,z);g.add(w)};
+ const star=(g,x,y,z,ry)=>{const m=box(.5,.5,.04,0xf5f5f5,x,y,z,g);m.rotation.y=ry||0};
+ const jeep=()=>{const g=buildCar("suv",olive,dark);box(.12,1.2,.12,0x222222,.8,2.3,-1.3,g);box(1.4,.04,.6,dark,0,1.95,.5,g);return g};
+ const truck=()=>{const g=new THREE.Group();box(2.2,.35,7,dark,0,.8,0,g);box(2.1,1.4,1.8,olive,0,1.7,2.4,g);box(1.9,.55,.06,0x9fd0e0,0,2.1,3.32,g);
+  box(2.2,1.9,4.2,tan,0,2.05,-1.2,g);box(2.0,1.6,4.0,0x6b6b3a,0,2.2,-1.2,g);for(const z of [2.6,.2,-2.2,-3.0])for(const x of [-1.1,1.1])wheel(g,x,z,1.1);
+  box(1.8,.12,.5,0x222222,0,.55,3.6,g);star(g,1.12,1.6,2.4,Math.PI/2);star(g,-1.12,1.6,2.4,Math.PI/2);return g};
+ const apc=()=>{const g=new THREE.Group();box(2.5,.9,5.6,olive,0,1.0,0,g);box(2.2,.7,3.0,dark,0,1.8,-.6,g);box(1.4,.5,1.4,olive,0,2.4,-.6,g);box(.14,.14,2.0,0x222222,0,2.45,.9,g);
+  for(const z of [2,.7,-.7,-2])for(const x of [-1.3,1.3])wheel(g,x,z,.9);star(g,1.27,1.2,0,Math.PI/2);star(g,-1.27,1.2,0,Math.PI/2);return g};
+ const B={jeep,truck,apc};
+ const plan=[["jeep",11.9,1,10],["jeep",14.1,-1,10],["jeep",11.9,1,10],["jeep",14.1,-1,10],["jeep",11.9,1,10],["truck",10,1,6.5],["truck",16,-1,6.5],["truck",10,1,6.5],["truck",16,-1,6.5],["apc",14.1,-1,7],["apc",11.9,1,7],["apc",14.1,-1,7],["jeep",16,-1,9],["truck",10,1,6.5]];
+ for(const [k,x,dir,v] of plan){const g=B[k]();g.position.set(x,0,rnd(-370,50));g.rotation.y=dir>0?0:Math.PI;scene.add(g);cars.push({g,dir,v,kind:"army"})}
+ // a parked military post near the toll gate
+ at(-236,()=>{for(const [k,x,z] of [["truck",-2.6,-228],["jeep",-2.6,-236],["apc",-2.6,-243]]){const g=B[k]();g.position.set(x,0,z);g.rotation.y=Math.PI/2*0+0;scene.add(g)}
+  box(3,1.4,3,0x6b6b3a,-6,.7,-236);plane(2.6,.7,textTex(["ARMY POST","Republic of Sierra Leone"],"#4b5320","#fff",512,140),-4.45,1.4,-236,Math.PI/2*-1,scene)});
+})();
 // the President's Tesla motorcade
 const M={on:false,tesla:null,cars:[],bikes:[],trail:[],s:0,prevBike:null,horn:0,flash:0,lights:[],ready:false,frozen:0};
 function lightbar(parent,x,y,z){const a=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0xff2020})),b=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0x2040ff}));
