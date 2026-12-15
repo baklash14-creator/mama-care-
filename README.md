@@ -41,3 +41,12 @@ Uses three.js r149 (MIT), included as `three.min.js`.
 - Cabinet: as President, appoint 8 ministers at State House (pick from 3 candidates, sack them). Skilled ones bring money or approval each day; rumoured-corrupt ones may cause scandals.
 - Realism: potholes, patches, puddles after rain, litter, gutters, speed bumps, car headlights and tail lights at night or in storms, golden-hour sunlight.
 - Lifelike people: woven fabric and curly hair texture, collar, belt, watch, breathing, and heads that turn to look at you.
+
+## More Salone Life (more.js)
+
+- **Deliveries:** Phone > Deliveries. Take a free parcel, follow the green marker to the place and deliver it for cash. Be quick for a 50% bonus. Counts as a daily task.
+- **Awards:** Phone > Awards. 12 awards (levels, savings, travel, work, business, friends, president) pay cash when you win them.
+- **New places:** Makeni and Port Loko (towns), Lakka Beach and Banana Island (beaches), each with its own landmark. Find them in Phone > Travel.
+- **Living sky:** sunrise and sunset glow, stars and a moon at night, drifting clouds and birds by day.
+- **Lucky finds:** now and then you find a little cash on the road.
+- **Phone comfort:** touch the left side of the screen and the joystick appears under your thumb; the screen stays on while you play; the game saves and quiets the sound when you leave the app; vibration on rewards. Phone > Settings has a Graphics choice (Auto, Low for battery saver, High) and a Vibration switch.
