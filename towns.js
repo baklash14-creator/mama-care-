@@ -45,7 +45,17 @@ const ZDEF=[
  {id:"tokeh",kind:"beach",name:"Tokeh Beach",ox:3400,sand:["#f7f0de","#ece3cb","#ffffff","#e0d6b8"],sea:"#27c3c7",sign:"#0a7a8a",feat:"tokeh",
   shops:["Palm Bar","Beach Resort Shop","Cold Drinks"],folk:["Sheku","Daniel","Mariatu","Ansu"]},
  {id:"bureh",kind:"beach",name:"Bureh Beach",ox:3800,sand:["#d9c08a","#c8ac74","#e6d09c","#b89a64"],sea:"#17709b",sign:"#0d3b7a",feat:"bureh",
-  shops:["Surf Shack","Fresh Fish Grill","Cold Drinks"],folk:["Saidu","Memuna","Josephine","Brima"]}];
+  shops:["Surf Shack","Fresh Fish Grill","Cold Drinks"],folk:["Saidu","Memuna","Josephine","Brima"]},
+ {id:"makeni",kind:"town",name:"Makeni",ox:4200,ground:["#a0623a",["#8f4a2e","#c27a4d","#6e3a22"]],trees:"mango",land:"roundabout",
+  places:["Makeni Motor Park","Makeni Central Market","Bombali Cook Shop","Makeni Government Hospital","Northern Guest House"],
+  shops:["Phone Credit","Cold Store","Tailor","Pharmacy","Bakery","Hardware","Photo Studio"],folk:["Kadiatu","Ibrahim","Aminata","Foday","Isata","Mohamed T."]},
+ {id:"portloko",kind:"town",name:"Port Loko",ox:4600,ground:["#7a8a4a",["#5d7c3a","#88a35a","#8a7350"]],trees:"palm",land:"creek",
+  places:["Port Loko Motor Park","Port Loko Market","Creek Cook Shop","Port Loko Health Centre","Creekside Guest House"],
+  shops:["Fresh Fish","Phone Credit","Tailor","Cold Water","Provisions","Barber Shop","Bakery"],folk:["Mariama","Santigie","Fatmata","Bai","Haja K.","Umaru"]},
+ {id:"lakka",kind:"beach",name:"Lakka Beach",ox:5000,sand:["#e3cf9f","#d9bb80","#f4e0b4","#c9ab74"],sea:"#1b86b5",sign:"#b3261e",feat:"lakka",
+  shops:["Fish Grill","Beach Provisions","Cold Drinks"],folk:["Tejan","Hawa","Sorie","Mamie"]},
+ {id:"banana",kind:"beach",name:"Banana Island",ox:5400,sand:["#fbf4e1","#f0e6c8","#ffffff","#e8dcb8"],sea:"#2ad0cf",sign:"#0a7a8a",feat:"banana",
+  shops:["Island Grill","Craft Stall","Coconut Bar"],folk:["Ansu","Kadie","Yusuf","Fatu"]}];
 for(const d of ZDEF){const ox=d.ox,B=d.kind==="beach"?{x0:ox-3.9,x1:ox+24.5,z0:-40,z1:98}:{x0:ox-3.9,x1:ox+24.5,z0:-60,z1:60};
  const Z={...d,def:d,B,len:d.kind==="beach"?42:55,spawn:d.kind==="beach"?[ox+10,36]:[ox+2,-50],yaw:0,built:false,cars:[],spin:[],places:[]};
  if(d.kind==="town")d.places.forEach((n,i)=>Z.places.push({id:TOWN_PLACE_IDS[i],name:n,z:[-45,-22,0,22,44][i],x:ox-3.4,c:["#d9d2c0","#f2c46d","#e8927c","#e6f2ef","#9fc9c0"][i],sign:["#7a3b00","#b3261e","#136f3a","#0a7a5a","#5b2a86"][i]}));
@@ -112,7 +122,9 @@ const DEST=[
  {name:"Hastings",zone:"hastings",fare:60,h:1},{name:"Calaba Town",zone:"calaba",fare:50,h:1},
  {name:"Aberdeen Beach",zone:"aberdeen",fare:40,h:1},{name:"River No. 2 Beach",zone:"river2",fare:120,h:2},
  {name:"Tokeh Beach",zone:"tokeh",fare:150,h:2},{name:"Bureh Beach",zone:"bureh",fare:180,h:3},
- {name:"Bo",zone:"bo",fare:300,h:4},{name:"Kenema",zone:"kenema",fare:450,h:6}];
+ {name:"Bo",zone:"bo",fare:300,h:4},{name:"Kenema",zone:"kenema",fare:450,h:6},
+ {name:"Lakka Beach",zone:"lakka",fare:70,h:1},{name:"Banana Island",zone:"banana",fare:220,h:3},
+ {name:"Port Loko",zone:"portloko",fare:260,h:4},{name:"Makeni",zone:"makeni",fare:380,h:5}];
 const here=()=>ZONES[inside]?ZONES[inside].name:(inside?"":hero.position.z>72?"Lumley Beach":"Freetown");
 function travel(d){
  if(S.money<d.fare)return toast("You need Le "+d.fare+" for the fare.");
