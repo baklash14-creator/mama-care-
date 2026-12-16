@@ -8,6 +8,9 @@ let S={money:500,hp:100,en:80,step:0,job:false,room:false,goods:0,friends:[],tri
 try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
 if(S.name===undefined){S.name=USER.name;S.skin=USER.skin;S.made=true;if(S.shirt===undefined)S.shirt=USER.shirt}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Side streets that branch off the main road (s=1 east, s=-1 west). Used by the world, the hills and streets.js.
+const STREETS=[{n:"Pademba Road",z:-112,s:1},{n:"Rawdon Street",z:-142,s:1},{n:"Wellington Street",z:-282,s:1},{n:"Kissy Road",z:-326,s:1},{n:"Wilkinson Road",z:-130,s:-1},{n:"Bathurst Street",z:-194,s:-1},{n:"Circular Road",z:-232,s:-1},{n:"Bai Bureh Road",z:-322,s:-1}];
+const nearSt=(side,z,pad)=>STREETS.some(t=>t.s===side&&Math.abs(z-t.z)<pad);
 const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 
 const renderer=new THREE.WebGLRenderer({canvas:$("#c"),antialias:true,powerPreference:"high-performance"});
@@ -66,7 +69,7 @@ for(let z=-56;z<=60;z+=20)building(-9,z+1,7,rnd(5,9),5,pick(["#e7e1d3","#b8d4ea"
 const names=["Phone Credit","Barber Shop","Provisions","Tailor","Bakery","Pharmacy","Photo Studio"];
 for(let z=-60,i=0;z<=62;z+=13,i++){const h=rnd(5,10);building(29,z,8,h,11,pick(["#f4e3b2","#cfe3f7","#f7c9b6","#d6efc7","#eee"]));plane(8,1.5,textTex([names[i%names.length]],pick(["#0d3b7a","#b3261e","#136f3a","#111"]),"#fff"),24.9,3,z,-Math.PI/2)}
 // hills with houses and a mast
-for(const [x,z,r,h] of [[-75,-115,45,30],[85,-105,35,22],[-80,-200,40,24],[90,-300,45,26]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(0x3f7d45));m.position.set(x,h/2-2,z);scene.add(m);
+for(const [x,z,r,h] of [[-165,-115,45,30],[165,-105,35,22],[-165,-200,40,24],[170,-300,45,26]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(0x3f7d45));m.position.set(x,h/2-2,z);scene.add(m);
  for(let i=0;i<22;i++){const a=rnd(-1.4,1.4),t=rnd(.15,.7),R=r*(1-t),px=x+Math.sin(a)*R,pz=z+Math.cos(a)*R,py=h*t-1;box(2.4,1.8,2,pick([0xffffff,0xf4e3b2,0xf7c9b6]),px,py,pz);box(2.8,.5,2.4,0xb5472f,px,py+1.1,pz)}}
 box(.4,14,.4,0xd23b2f,-75,34,-115);
 const leafMat=new THREE.MeshLambertMaterial({map:canvasTex(128,256,g=>{g.strokeStyle="#2f7d34";g.lineWidth=4;for(let y=8;y<250;y+=8){const w=Math.sin(y/256*Math.PI)*60;g.strokeStyle=y%16?"#2f7d34":"#4a9a3c";g.beginPath();g.moveTo(64,y);g.lineTo(64-w,y+22);g.moveTo(64,y);g.lineTo(64+w,y+22);g.stroke()}g.fillStyle="#7a8a3a";g.fillRect(62,0,4,256)}),side:THREE.DoubleSide,alphaTest:.4});
@@ -241,7 +244,7 @@ function hud(){$("#hp").style.setProperty("--v",S.hp+"%");$("#en").style.setProp
  $("#mission").innerHTML="<b>Current mission</b>"+STEPS[S.step][0]+"<br>"+STEPS[S.step][1]}
 const map=$("#map").getContext("2d");
 function drawMap(){const k=2.6,p=hero.position,ox=typeof zoneOx==="function"?zoneOx():0,X=x=>110+(x-p.x)*k,Y=z=>110+(z-p.z)*k;
- map.fillStyle="#31463a";map.fillRect(0,0,220,220);map.fillStyle="#666b73";map.fillRect(X(ox+7),0,12*k,220);map.fillStyle="#a99c8a";map.fillRect(X(ox-4),0,11*k,220);
+ map.fillStyle="#31463a";map.fillRect(0,0,220,220);map.fillStyle="#666b73";map.fillRect(X(ox+7),0,12*k,220);map.fillStyle="#a99c8a";map.fillRect(X(ox-4),0,11*k,220);if(typeof drawStreets==="function"&&!ox)drawStreets(map,X,Y,k);
  const goal=STEPS[S.step][2];for(const q of (typeof zonePlaces==="function"?zonePlaces():PLACES)){if(q.id!==goal&&Math.abs(Y(q.z)-110)>104)continue;map.fillStyle=q.id===goal?"#ffd54a":"#fff";const x=Math.max(10,Math.min(210,X(q.x))),y=Math.max(14,Math.min(206,Y(q.z)));map.beginPath();map.arc(x,y,q.id===goal?11:7,0,7);map.fill();map.fillStyle="#111";map.font="bold 12px sans-serif";map.textAlign="center";map.fillText(q.name[0],x,y+4)}
  if(S.bike===S.day&&S.ride){const m=stopAt(S.ride.on?S.ride.to:S.ride.from);map.fillStyle="#ff5252";map.beginPath();map.arc(Math.max(10,Math.min(210,X(m.x))),Math.max(10,Math.min(210,Y(m.z))),9,0,7);map.fill()}
  map.fillStyle="#35d26a";map.beginPath();map.arc(110,110,8,0,7);map.fill();map.strokeStyle="#fff";map.lineWidth=3;map.stroke()}
