@@ -9,7 +9,7 @@ try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
 if(S.name===undefined){S.name=USER.name;S.skin=USER.skin;S.made=true;if(S.shirt===undefined)S.shirt=USER.shirt}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Side streets that branch off the main road (s=1 east, s=-1 west). Used by the world, the hills and streets.js.
-const STREETS=[{n:"Pademba Road",z:-112,s:1},{n:"Rawdon Street",z:-142,s:1},{n:"Wellington Street",z:-282,s:1},{n:"Kissy Road",z:-326,s:1},{n:"Wilkinson Road",z:-130,s:-1},{n:"Bathurst Street",z:-194,s:-1},{n:"Circular Road",z:-232,s:-1},{n:"Bai Bureh Road",z:-322,s:-1}];
+const STREETS=[{n:"Pademba Road",z:-112,s:1},{n:"Rawdon Street",z:-142,s:1},{n:"Wellington Street",z:-282,s:1},{n:"Kissy Road",z:-326,s:1},{n:"Wilkinson Road",z:-130,s:-1},{n:"Bathurst Street",z:-194,s:-1},{n:"Circular Road",z:-232,s:-1},{n:"Bai Bureh Road",z:-322,s:-1},{n:"Howe Street",z:-92,s:-1},{n:"Gloucester Street",z:-162,s:-1},{n:"Charlotte Street",z:-176,s:1},{n:"Garrison Street",z:-358,s:-1},{n:"Siaka Stevens Street",z:-368,s:1}];
 const nearSt=(side,z,pad)=>STREETS.some(t=>t.s===side&&Math.abs(z-t.z)<pad);
 const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 

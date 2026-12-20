@@ -31,7 +31,17 @@ const SPOTS=[
  ["Circular Road",1,22,"clinic","Freetown Maternity Clinic","#b3261e","#dfeef2",7],
  ["Circular Road",-1,50,"eduannex","Ministry of Education Annex","#0d3b7a","#e9e2cf",8],
  ["Bai Bureh Road",1,22,"wmarket","Waterloo Road Market","#b3261e","#f2c46d",6],
- ["Bai Bureh Road",-1,50,"wpolice","Waterloo Police Post","#0b2a5b","#9fb7d8",6]];
+ ["Bai Bureh Road",-1,50,"wpolice","Waterloo Police Post","#0b2a5b","#9fb7d8",6],
+ ["Howe Street",1,22,"n_bakery","Mama Kadi Bakery","#8d4a12","#f7e0b5",6],
+ ["Howe Street",-1,48,"n_cinema","Cotton Tree Cinema","#6a1b9a","#e6d5f0",8],
+ ["Gloucester Street",1,22,"n_mosque","Central Mosque","#14532d","#f4f1ea",9],
+ ["Gloucester Street",-1,48,"n_church","St George's Cathedral","#5b2a86","#e9e2cf",10],
+ ["Charlotte Street",1,22,"n_tailor","Adama Tailoring","#b3261e","#f1d6a8",6],
+ ["Charlotte Street",-1,50,"n_internet","NetPoint Internet Cafe","#0d3b7a","#d8dde6",7],
+ ["Garrison Street",1,22,"n_chop","Garrison Chop Bar","#e65100","#f7c9b6",6],
+ ["Garrison Street",-1,48,"n_library","Freetown Public Library","#0d3b7a","#f4e3b2",8],
+ ["Siaka Stevens Street",1,22,"n_museum","Sierra Leone National Museum","#7a1f1f","#f4e3b2",8],
+ ["Siaka Stevens Street",-1,50,"n_radio","Salone FM Radio","#c2185b","#d8dde6",7]];
 const colours2=["#e7e1d3","#b8d4ea","#f1d6a8","#f4e3b2","#f7c9b6","#d6efc7"];
 const tarM=tar,walkM=walkL;
 const mid=[];
