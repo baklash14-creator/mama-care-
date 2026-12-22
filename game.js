@@ -55,7 +55,7 @@ function facade(c){return new THREE.MeshLambertMaterial({map:canvasTex(256,256,g
 const zinc=()=>new THREE.MeshLambertMaterial({map:canvasTex(256,256,g=>{for(let x=0;x<256;x+=16){g.fillStyle=pick(["#8f4a30","#9c5636","#7d8389","#a3603c"]);g.fillRect(x,0,16,256);g.fillStyle="#0004";g.fillRect(x,0,4,256);g.fillStyle="#fff3";g.fillRect(x+7,0,3,256)}for(let i=0;i<60;i++){g.fillStyle="#5c2a1455";g.fillRect(rnd(0,256),rnd(0,256),rnd(4,18),rnd(4,30))}},2,2)});
 const roofGeo=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1,true).rotateY(Math.PI/4).toNonIndexed();roofGeo.computeVertexNormals();
 function roof(x,z,w,h,d,m){const rh=1+Math.min(w,d)*.14,r=mesh(roofGeo,m,x,h+.3+rh/2,z);r.scale.set(w+.9,rh,d+.9)}
-function building(x,z,w,h,d,color){const m=zinc();box(w,h,d,facade(color),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,m);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
+function building(x,z,w,h,d,color){const m=zinc();box(w,h,d,facade(color),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,m);NATURE.ledges(x,z,w,h,d);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
 const PLACES=[
  {id:"bank",name:"Salone Bank",z:-30,c:"#dfe6ee",sign:"#0d3b7a"},
  {id:"market",name:"Big Market",z:-10,c:"#f2c46d",sign:"#b3261e"},
@@ -69,13 +69,13 @@ for(let z=-56;z<=60;z+=20)building(-9,z+1,7,rnd(5,9),5,pick(["#e7e1d3","#b8d4ea"
 const names=["Phone Credit","Barber Shop","Provisions","Tailor","Bakery","Pharmacy","Photo Studio"];
 for(let z=-60,i=0;z<=62;z+=13,i++){const h=rnd(5,10);building(29,z,8,h,11,pick(["#f4e3b2","#cfe3f7","#f7c9b6","#d6efc7","#eee"]));plane(8,1.5,textTex([names[i%names.length]],pick(["#0d3b7a","#b3261e","#136f3a","#111"]),"#fff"),24.9,3,z,-Math.PI/2)}
 // hills with houses and a mast
-for(const [x,z,r,h] of [[-165,-115,45,30],[165,-105,35,22],[-165,-200,40,24],[170,-300,45,26]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(0x3f7d45));m.position.set(x,h/2-2,z);scene.add(m);
+for(const [x,z,r,h] of [[-165,-115,45,30],[165,-105,35,22],[-165,-200,40,24],[170,-300,45,26]]){const m=new THREE.Mesh(NATURE.hill(r,h),NATURE.hillMat);m.position.set(x,h/2-2,z);scene.add(m);
  for(let i=0;i<22;i++){const a=rnd(-1.4,1.4),t=rnd(.15,.7),R=r*(1-t),px=x+Math.sin(a)*R,pz=z+Math.cos(a)*R,py=h*t-1;box(2.4,1.8,2,pick([0xffffff,0xf4e3b2,0xf7c9b6]),px,py,pz);box(2.8,.5,2.4,0xb5472f,px,py+1.1,pz)}}
 box(.4,14,.4,0xd23b2f,-75,34,-115);
-const leafMat=new THREE.MeshLambertMaterial({map:canvasTex(128,256,g=>{g.strokeStyle="#2f7d34";g.lineWidth=4;for(let y=8;y<250;y+=8){const w=Math.sin(y/256*Math.PI)*60;g.strokeStyle=y%16?"#2f7d34":"#4a9a3c";g.beginPath();g.moveTo(64,y);g.lineTo(64-w,y+22);g.moveTo(64,y);g.lineTo(64+w,y+22);g.stroke()}g.fillStyle="#7a8a3a";g.fillRect(62,0,4,256)}),side:THREE.DoubleSide,alphaTest:.4});
-const frond=new THREE.PlaneGeometry(1.5,4,1,8);{const a=frond.attributes.position;for(let i=0;i<a.count;i++){const t=(a.getY(i)+2)/4;a.setXYZ(i,a.getX(i),.9*Math.sin(t*2.4)-t*t*1.1,t*3.8)}frond.computeVertexNormals()}
+const leafMat=NATURE.frondMat;
+const frond=new THREE.PlaneGeometry(1.9,4,1,8);{const a=frond.attributes.position;for(let i=0;i<a.count;i++){const t=(a.getY(i)+2)/4;a.setXYZ(i,a.getX(i),.9*Math.sin(t*2.4)-t*t*1.1,t*3.8)}frond.computeVertexNormals()}
 function palm(x,z){const h=rnd(5,7);mesh(new THREE.CylinderGeometry(.16,.3,h,9),0x8a6f4d,x,h/2,z);for(let i=1;i<9;i++)mesh(new THREE.TorusGeometry(.29-i*.014,.03,5,10),0x6e5538,x,h*i/9,z).rotation.x=Math.PI/2;
- for(let i=0;i<8;i++){const l=mesh(frond,leafMat,x,h,z);l.rotation.y=i*.785+rnd(-.2,.2);l.receiveShadow=false}}
+ for(let i=0;i<12;i++){const l=mesh(frond,leafMat,x,h-(i%3)*.12,z);l.rotation.y=i*.524+rnd(-.2,.2);l.rotation.x=(i%3)*.22-.18;l.receiveShadow=false}for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.17,8,6),0x6b7a2a,x+Math.cos(i*1.6)*.22,h-.28,z+Math.sin(i*1.6)*.22)}
 for(let z=-55;z<60;z+=17){palm(6,z+4);palm(24,z)}
 function umbrella(x,z){box(.1,2.2,.1,0x555555,x,1.1,z);const m=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,8),mat(pick([0xe53935,0xfdd835,0x1e88e5,0x43a047])));m.position.set(x,2.4,z);scene.add(m);box(1.8,.8,1,0x8a5a33,x,.5,z);
  for(let i=0;i<8;i++)box(.2,.2,.2,pick([0xe53935,0xfdd835,0x43a047,0xff7043]),x+rnd(-.7,.7),1,z+rnd(-.35,.35))}

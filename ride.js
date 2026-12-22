@@ -113,9 +113,9 @@ for(const [z,c] of [[-62,0x3f7d45],[62,0x6f8f48]]){box(90,1.2,18,0xe8cf9a,0,.2,z
  for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(14,24),z<0?rnd(14,22):rnd(4,8),12),mat(c));m.position.set(-44+i*22,3,z+Math.sign(z)*16);crossing.add(m)}}
 
 // ---- a fuller street: hills, trees, poles and wires, lamps, doors, balconies, kekes ----
-const leafy=new THREE.SphereGeometry(1,10,8),hill=new THREE.ConeGeometry(1,1,12);
-function tree(x,z){mesh(new THREE.CylinderGeometry(.18,.28,2.4,7),0x6e5538,x,1.2,z);for(let i=0;i<4;i++){const m=mesh(leafy,pick([0x2e7d32,0x388e3c,0x558b2f]),x+rnd(-.8,.8),rnd(2.8,3.8),z+rnd(-.8,.8));m.scale.setScalar(rnd(.9,1.4))}}
-for(let z=80;z>-400;z-=40)for(const x of [-52,70])if(!nearSt(x<0?-1:1,z,27))at(z,()=>{const h=rnd(16,30),m=new THREE.Mesh(hill,mat(pick([0x3f7d45,0x4c8a4a,0x376b3e])));m.scale.set(rnd(20,28),h,rnd(24,34));m.position.set(x+Math.sign(x)*rnd(0,14),h/2-1,z);scene.add(m);for(let i=0;i<5;i++){const tz=z+rnd(-20,20);if(!nearSt(x<0?-1:1,tz,10))tree(x-Math.sign(x)*rnd(20,26),tz)}});
+const leafy=NATURE.tree,hill=NATURE.hill(1,1);
+function tree(x,z){mesh(new THREE.CylinderGeometry(.18,.28,2.4,7),0x6e5538,x,1.2,z);for(let i=0;i<4;i++){const m=mesh(leafy,NATURE.leafMat,x+rnd(-.8,.8),rnd(2.8,3.8),z+rnd(-.8,.8));m.scale.setScalar(rnd(.9,1.4))}}
+for(let z=80;z>-400;z-=40)for(const x of [-52,70])if(!nearSt(x<0?-1:1,z,27))at(z,()=>{const h=rnd(16,30),m=new THREE.Mesh(hill,NATURE.hillMat);m.scale.set(rnd(20,28),h,rnd(24,34));m.position.set(x+Math.sign(x)*rnd(0,14),h/2-1,z);scene.add(m);for(let i=0;i<5;i++){const tz=z+rnd(-20,20);if(!nearSt(x<0?-1:1,tz,10))tree(x-Math.sign(x)*rnd(20,26),tz)}});
 for(let z=70,i=0;z>-380;z-=16,i++){if(Math.abs(z-TOLL)<8||(z<-290&&z>-312)||Math.abs(z+66)<6)continue;at(z,()=>{
  box(.18,6.2,.18,0x5d4a37,6.6,3.1,z+3);box(1.2,.1,.1,0x5d4a37,6.6,5.9,z+3);for(const x of [6.15,7.05])box(.03,.03,16,0x222222,x,5.9,z-5);
  if(i%2){box(.12,4.6,.12,0x777d85,19.4,2.3,z);box(.9,.1,.1,0x777d85,19,4.6,z);box(.35,.18,.3,0xfff1b0,18.6,4.5,z)}
@@ -123,7 +123,7 @@ for(let z=70,i=0;z>-380;z-=16,i++){if(Math.abs(z-TOLL)<8||(z<-290&&z>-312)||Math
 for(const q of PLACES){if(/Market/.test(q.name)||/beach/i.test(q.name)||q.z===-45)continue;const right=q.x>0,f=right?25.85:-4.9,s=right?-1:1;at(q.z,()=>{
  box(.16,2.3,1.3,0x4e342e,f+s*.02,1.25,q.z);for(const o of [-3.6,3.6]){box(.12,1.2,1.5,0x22384d,f+s*.02,1.7,q.z+o);box(.14,1.3,.12,0xf4f1ea,f+s*.05,1.7,q.z+o)}
  box(.9,.12,9,0xd7ccc8,f+s*.45,4.55,q.z);for(let o=-4.4;o<=4.4;o+=.8)box(.06,.7,.06,0x455a64,f+s*.85,4.95,q.z+o);box(.08,.08,9,0x455a64,f+s*.85,5.32,q.z);
- for(const o of [-5,5]){box(.6,.5,.6,0xa1543a,f+s*.8,.35,q.z+o);mesh(leafy,0x388e3c,f+s*.8,.9,q.z+o).scale.setScalar(.42)}})}
+ for(const o of [-5,5]){box(.6,.5,.6,0xa1543a,f+s*.8,.35,q.z+o);mesh(leafy,NATURE.leafMat,f+s*.8,.9,q.z+o).scale.setScalar(.42)}})}
 function keke(x,dir,z){const g=new THREE.Group(),c=paint(pick([0xfdd835,0xfdd835,0x1e88e5]));box(1.3,.5,2.2,c,0,.7,0,g);box(1.4,.12,2.1,c,0,2,-.1,g);for(const sx of [-.62,.62])for(const sz of [-1,.45])box(.07,1.2,.07,0x333333,sx,1.4,sz,g);box(1.1,.6,.1,c,0,1.2,1.05,g);box(1.2,.9,.08,0x222222,0,1.45,-1.05,g);
  for(const [wx,wz] of [[-.62,-.75],[.62,-.75],[0,.95]])mesh(tyre,0x141414,wx,.32,wz,g).scale.set(.75,.8,.75),g.children[g.children.length-1].rotation.z=Math.PI/2;
  const d=passenger(g,0,.35);d.position.y=-.1;d.scale.setScalar(.95);g.position.set(x,0,z);g.rotation.y=dir>0?0:Math.PI;scene.add(g);cars.push({g,dir,v:rnd(3.5,5)})}

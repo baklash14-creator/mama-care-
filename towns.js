@@ -8,10 +8,10 @@ function roadSet(ox,len){box(12,.1,len,roadM,ox+13,0,0);box(11,.2,len,payL,ox+1.
  for(let z=-h;z<h;z+=8)box(.25,.02,3.5,0xf5f1d0,ox+13,.07,z);
  for(let z=-h;z<h;z+=5){box(.4,.25,2.5,0xf2c230,ox+7.1,.1,z);box(.4,.25,2.5,0xf2c230,ox+18.9,.1,z)}
  for(let z=-h+8;z<h;z+=17){lamp(ox+6.6,z,1);lamp(ox+19.4,z+8.5,-1)}}
-const trunkG=new THREE.CylinderGeometry(.2,.3,3,8),canG=new THREE.SphereGeometry(2.3,10,8);
-function mango(x,z){mesh(trunkG,0x6b4a2b,x,1.5,z);const c=mesh(canG,pick([0x2f7d34,0x3a8a3a,0x2a6f30]),x,rnd(4.2,5),z);c.scale.set(1,.8,1)}
+const trunkG=new THREE.CylinderGeometry(.2,.3,3,8),canG=NATURE.tree;
+function mango(x,z){mesh(trunkG,0x6b4a2b,x,1.5,z);const c=mesh(canG,NATURE.leafMat,x,rnd(4.2,5),z);c.scale.set(2.4,1.9,2.4)}
 function hills(ox,s){for(const [x,z,r,h] of [[-10,115,45,30],[45,105,35,22],[-60,95,30,18]]){
- const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(0x3f7d45));m.position.set(ox+x,h/2-2,s*z);scene.add(m);
+ const m=new THREE.Mesh(NATURE.hill(r,h),NATURE.hillMat);m.position.set(ox+x,h/2-2,s*z);scene.add(m);
  for(let i=0;i<10;i++){const a=rnd(-1.4,1.4),t=rnd(.15,.7),R=r*(1-t);box(2.4,1.8,2,pick([0xffffff,0xf4e3b2,0xf7c9b6]),ox+x+Math.sin(a)*R,h*t-1,s*(z-Math.cos(a)*R))}}}
 function arch(ox,text){for(const x of [6,20])box(.8,7,.8,0x3a3a3a,ox+x,3.5,-58);box(15,1.6,.6,0x0d3b7a,ox+13,6.2,-58);
  const m=textTex([text],"#0d3b7a","#fff",1024,128);plane(14.4,1.4,m,ox+13,6.2,-57.68,0);plane(14.4,1.4,m,ox+13,6.2,-58.32,Math.PI)}
@@ -96,7 +96,7 @@ function buildBeach(Z){const ox=Z.ox,d=Z.def;
   box(2.4,.35,34,0x8a6a45,ox+26,.45,116);for(let z=100;z<=130;z+=6)for(const x of [24.9,27.1])box(.25,1.2,.25,0x6b4a2b,ox+x,.1,z);
   house(ox+29,22,8,6,11,"#cfe3f7");plane(8,1.5,textTex(["Aberdeen Fish Market"],"#0d6b8a","#fff"),ox+24.9,3,22,-Math.PI/2)}
  if(d.feat==="river2"){box(7,.1,64,new THREE.MeshPhongMaterial({color:new THREE.Color("#2a8fb0").convertSRGBToLinear(),shininess:100}),ox-9,.14,72);box(8,.2,2.4,0x8a6a45,ox-9,.3,70);
-  const m=new THREE.Mesh(new THREE.ConeGeometry(25,18,12),mat(0x3f7d45));m.position.set(ox+48,7,70);scene.add(m);for(const [x,z] of [[30,60],[34,76],[-14,50]])mango(ox+x,z)}
+  const m=new THREE.Mesh(NATURE.hill(25,18),NATURE.hillMat);m.position.set(ox+48,7,70);scene.add(m);for(const [x,z] of [[30,60],[34,76],[-14,50]])mango(ox+x,z)}
  if(d.feat==="tokeh"){for(const [x,z] of [[22,56],[22,66],[-1,70],[-1,80]])thatch(ox+x,z);for(const [x,z] of [[14,70],[17,74],[12,76],[6,70],[3,76]])box(.8,.25,2,0xffffff,ox+x,.35,z);for(const [x,z] of [[-8,60],[28,76],[27,96]])palm(ox+x,z)}
  if(d.feat==="bureh"){for(const [x,z,c] of [[1,78,0xe53935],[2.2,78.4,0x1e88e5],[3.4,78,0xfdd835],[4.6,78.4,0x43a047]]){const b=box(.5,3,.1,c,ox+x,1.5,z);b.rotation.z=.12}
   hut(ox+5,60,"SURF SHACK");canoe(ox+12,92,.2,0xfb8c00)}
