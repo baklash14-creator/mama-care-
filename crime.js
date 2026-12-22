@@ -125,7 +125,8 @@ function build(){if(M.ready)return;M.ready=true;
  M.tesla=buildCar("ev",0xf5f5f5,0x15181c);M.tesla.position.set(19.2,0,-98);scene.add(M.tesla);
  box(.9,.3,.05,0x12e6a0,0,1.0,-2.45,M.tesla);
  for(let i=0;i<3;i++){const b=okadaBike(0x1c3d7a);lightbar(b,0,1.25,0);b.visible=false;scene.add(b);M.bikes.push(b)}
- for(let i=0;i<10;i++){const police=i>=8,c=police?buildCar("suv",0x1c3d7a,0xf5f5f5):buildCar(i%2?"suv":"ev",0x101214);if(police)lightbar(c,0,1.95,.3);c.visible=false;scene.add(c);M.cars.push(c)}}
+ for(let i=0;i<10;i++){const police=i>=8,c=police?buildCar("suv",0x1c3d7a,0xf5f5f5):buildCar(i%2?"suv":"ev",0x101214);if(police)lightbar(c,0,1.95,.3);c.visible=false;scene.add(c);M.cars.push(c);if(window.crewCar)crewCar(c,police||i<2?"police":i%2?"army":"guard")}
+ if(window.crewCar)crewCar(M.tesla,"pres")}
 function pointAt(s){const T=M.trail;let i=T.length-1;while(i>0&&T[i].s>s)i--;const a=T[i],b=T[Math.min(i+1,T.length-1)],k=b.s>a.s?(s-a.s)/(b.s-a.s):0;
  return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,r:Math.atan2(b.x-a.x,b.z-a.z)}}
 function start(){build();M.on=true;M.prevBike=S.bike;S.bike=S.day;const p=hero.position,sg=p.z>20?-1:1;

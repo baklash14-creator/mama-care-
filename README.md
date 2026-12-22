@@ -46,3 +46,14 @@ Uses three.js r149 (MIT), included as `three.min.js`.
 - Many more people on the pavements: walkers (some with loads on their heads or a bag), groups chatting, and school children in uniform walking together.
 - Market stalls with a striped awning and a seller: fruit, fresh fish, hot bread, airtime top-up, tailor, and pepper and onion. Walk close and the seller calls out.
 - Goats, hens and dogs wander the pavements, and a few more cross the road.
+
+## Real animals and government convoys
+- **animals.js:** goats (horns, beard, patches), hens (comb, wattle, tail feathers), dogs and humped cattle replace the old box animals.
+- **convoy.js:** now and then a government convoy (police outriders, the minister's car with a flag, escort cars) drives down the main road with sirens. Every vehicle on the road stops until it has gone. If you ride or drive past it you are arrested: Le 300 fine (or all your cash), your vehicle is returned and you lose 3 hours at Police Headquarters. Stop and wait and nothing happens. The President is exempt.
+
+## Services, soldiers and fires (services.js)
+- **Military Barracks** (right side, near Lungi Road): sandbag gate with sentries, watchtower, army truck, patrolling soldiers, and army training you can join.
+- **Police:** Police Headquarters now has patrol cars and officers, and three **police checkpoints** with huts, cones and officers stand on the main road.
+- **Fire station:** a fire engine and fire fighters. **EDSA office:** linemen and a pole with cables; you can report a fault or work as a lineman.
+- **Fires:** now and then EDSA sends bad power. The lights flicker and a house catches fire. After a short wait the fire engine races out, fire fighters spray water, and you can help with buckets. Reporting a fault at EDSA stops surges for 3 days.
+- **Convoys:** the President drives only his own car. Every other vehicle in the motorcade, and in government convoys, is crewed by police, soldiers and guards.
