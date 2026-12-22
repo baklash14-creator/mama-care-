@@ -70,7 +70,7 @@ const shoe=mat(0x1c1a19);
 function sweep(){
  scene.traverse(o=>{if(o.isMesh&&o!==dome&&!Array.isArray(o.material))o.material=upgrade(o.material);
   if(o.userData&&o.userData.leg){ground(o,1,.9,.03);for(const k of o.userData.knee)for(const c of k.children)if(c.geometry===ball&&c.material===mat(0xeeeeee))c.material=shoe}});
- for(const c of cars)ground(c.g,3,c.g.children.length>20?6:5,.09);envKey="";refreshEnv()}
+ for(const c of cars)ground(c.g,c.kind==="okada"?1.2:3,c.kind==="okada"?2.4:c.kind==="poda"?6.4:5.4,.09);envKey="";refreshEnv()}
 
 // ---- light by the hour ----
 const lamp=new THREE.PointLight(0xffb866,0,16,1.6);scene.add(lamp);
@@ -103,9 +103,12 @@ function pace(){frames++;const now=performance.now();if(now-then<3000)return;con
  slow=fps<26?slow+1:0;if(slow<2||ratio<=1)return;slow=0;
  ratio=Math.max(1,ratio-.3);renderer.setPixelRatio(ratio);resize()}
 
+const rolling=new WeakMap();
+function roll(){for(const c of cars){let w=rolling.get(c);if(!w){w={z:c.g.position.z,x:c.g.position.x,rims:[]};c.g.traverse(o=>{if(o.isMesh&&o.geometry.userData.wheel)w.rims.push(o)});rolling.set(c,w)}
+ const d=Math.hypot(c.g.position.z-w.z,c.g.position.x-w.x);w.z=c.g.position.z;w.x=c.g.position.x;if(d&&d<3)for(const r of w.rims)r.rotation.x+=d/r.geometry.userData.wheel}}
 sweep();
 let next=0;const draw=renderer.render.bind(renderer);
 let busy=false;
 renderer.render=(s,c)=>{if(s!==scene||busy)return draw(s,c);busy=true;
- if((next-=1)<0){next=180;sweep()}light();busy=false;pace();draw(s,c)};
+ if((next-=1)<0){next=180;sweep()}light();roll();busy=false;pace();draw(s,c)};
 })();

@@ -118,13 +118,13 @@ const folk=NAMES.map((name,i)=>{const g=person(pick([0x222222,0xc62828,0x6a1b9a,
 // ---- traffic ----
 const paint=c=>new THREE.MeshPhongMaterial({color:new THREE.Color(c).convertSRGBToLinear(),shininess:90,specular:0x666666});
 const glass=new THREE.MeshPhongMaterial({color:0x0a1620,shininess:120,specular:0x99bbdd});
-function side(pts,width,material,parent){const sh=new THREE.Shape();pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));
- const geo=new THREE.ExtrudeGeometry(sh,{depth:width-.24,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:3});geo.translate(0,0,-(width-.24)/2);geo.rotateY(-Math.PI/2);return mesh(geo,material,0,0,0,parent)}
-const tyre=new THREE.CylinderGeometry(.42,.42,.3,20),hub=new THREE.CylinderGeometry(.22,.22,.32,12);
+function side(pts,width,material,parent,arches,soft){const sh=CARS.shape(pts,arches,soft);
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:width-.24,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:4,curveSegments:8});geo.translate(0,0,-(width-.24)/2);geo.rotateY(-Math.PI/2);return mesh(geo,material,0,0,0,parent)}
+const tyre=CARS.tyre(.42),hub=CARS.rim(.42);
 function car(body,top,x,dir,bus){const g=new THREE.Group(),L=bus?5.6:4.3,l=L/2;
  if(bus){side([[-l,.5],[l,.5],[l,1.25],[l-.5,2.3],[-l,2.3]],2.05,paint(top),g);side([[-l-.02,.48],[l+.02,.48],[l+.02,1.15],[-l-.02,1.15]],2.12,paint(body),g);for(let i=0;i<5;i++)box(2.14,.55,.8,glass,0,1.68,-l+.65+i*.98,g)}
- else{side([[-l,.45],[l,.45],[l,.95],[l-1,1.08],[-l+.7,1.12],[-l,1]],1.9,paint(body),g);side([[-1.35,1.08],[1.05,1.05],[.45,1.72],[-.85,1.74]],1.66,paint(top),g);side([[-1.18,1.16],[.82,1.13],[.4,1.6],[-.8,1.62]],1.72,glass,g);box(1.75,.5,.09,paint(top),0,1.38,-.2,g)}
- for(const sx of [-.9,.9])for(const sz of [-l+.8,l-.8]){mesh(tyre,0x141414,sx,.42,sz,g).rotation.z=Math.PI/2;mesh(hub,0xb8bcc2,sx,.42,sz,g).rotation.z=Math.PI/2}
+ else{side([[-l,.45],[l,.45],[l,.95],[l-1,1.08],[-l+.7,1.12],[-l,1]],1.9,paint(body),g,[[-l+.8,.52,.42],[l-.8,.52,.42]]);CARS.trim(g,{w:1.9,l,y:.82,m:[.95,1.12],seams:[-1.2,0,1],top:1.02});box(1.74,.56,.09,paint(top),0,1.4,-.2,g);side([[-1.35,1.08],[1.05,1.05],[.45,1.72],[-.85,1.74]],1.66,paint(top),g);side([[-1.18,1.16],[.82,1.13],[.4,1.6],[-.8,1.62]],1.72,glass,g);box(1.75,.5,.09,paint(top),0,1.38,-.2,g)}
+ for(const sx of [-.9,.9])for(const sz of [-l+.8,l-.8]){mesh(tyre,0x141414,sx,.42,sz,g).rotation.z=Math.PI/2;mesh(hub,CARS.chrome,sx,.42,sz,g).rotation.z=Math.PI/2}
  for(const sx of [-.6,.6]){box(.35,.18,.08,0xfff6c4,sx,.82,l+.1,g);box(.35,.18,.08,0xc62828,sx,.82,-l-.1,g)}
  if(!bus){box(.75,.24,.3,0xfdd835,0,1.92,-.2,g);for(const [z,r] of [[-.04,0],[-.36,Math.PI]])plane(.7,.2,textTex(["TAXI"],"#fdd835","#111",128,40),0,1.92,z,r,g)}
  g.position.set(x,0,rnd(-370,60));g.rotation.y=dir>0?0:Math.PI;scene.add(g);return {g,dir,v:rnd(5,8)}}
