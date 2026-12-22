@@ -88,37 +88,31 @@ box(.25,5.5,.25,0x888888,6.8,2.7,16);plane(3.6,2.6,textTex(["Cotton Tree ↑","L
 const capsule=(r,len)=>new THREE.CapsuleGeometry(r,len,4,10);
 const lathe=(pts,n=14,a,b)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),n,a,b);
 const limb=(top,bottom,len)=>lathe([[0,-len/2-bottom*.7],[bottom*.75,-len/2-bottom*.4],[bottom,-len/2],[(top+bottom)/2*1.04,0],[top,len/2],[top*.7,len/2+top*.55],[0,len/2+top*.75]],12);
-const thigh=limb(.125,.088,.42),shin=limb(.092,.058,.42),upper=limb(.09,.068,.3),lower=limb(.068,.046,.3);
-// an egg-shaped head with a painted face
-const HEAD=[[0,-.245],[.085,-.228],[.14,-.185],[.175,-.1],[.198,.02],[.196,.12],[.165,.195],[.09,.24],[0,.252]],headGeo=lathe(HEAD,22);
-const headR=y=>{for(let i=1;i<HEAD.length;i++)if(y<=HEAD[i][1]){const [r0,y0]=HEAD[i-1],[r1,y1]=HEAD[i];return r0+(r1-r0)*(y-y0)/(y1-y0)}return 0};
-const faceGeo=lathe(Array.from({length:14},(_,i)=>{const y=-.2+.37*i/13;return [headR(y)*1.015,y]}),18,-.95,1.9);
-const faceMat=new THREE.MeshLambertMaterial({transparent:true,depthWrite:false,map:canvasTex(256,256,g=>{g.clearRect(0,0,256,256);const oval=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()};
- for(const x of [80,176]){oval(x,106,21,15,"#2a150d55");oval(x,106,17,9.5,"#efe9e2");oval(x,106,8.5,9,"#3a2012");oval(x,106,4.2,4.5,"#0a0503");oval(x-3,103,2.2,2.2,"#ffffff");
-  g.strokeStyle="#1a0d08";g.lineWidth=4;g.beginPath();g.moveTo(x-19,104);g.quadraticCurveTo(x,90,x+19,104);g.stroke();g.lineWidth=7;g.lineCap="round";g.beginPath();g.moveTo(x-20,84);g.quadraticCurveTo(x,73,x+20,82);g.stroke()}
- g.strokeStyle="#00000030";g.lineWidth=5;g.beginPath();g.moveTo(120,108);g.lineTo(115,148);g.moveTo(136,108);g.lineTo(141,148);g.stroke();oval(117,154,7,4.5,"#1c0b0699");oval(139,154,7,4.5,"#1c0b0699");
- oval(128,187,29,7,"#5e2a24");oval(128,197,24,9,"#7d3b34");g.strokeStyle="#2b0f0c";g.lineWidth=3;g.beginPath();g.moveTo(99,190);g.quadraticCurveTo(128,197,157,190);g.stroke();oval(128,230,30,12,"#0000001c")})});
-const chest=new THREE.LatheGeometry([[0,-.42],[.19,-.39],[.185,-.2],[.21,0],[.27,.18],[.295,.3],[.22,.39],[.09,.43],[0,.44]].map(([x,y])=>new THREE.Vector2(x,y)),16),ball=new THREE.SphereGeometry(1,16,12);
+const {thigh,shin,upper,lower,chest,headGeo}=HUMAN;
+const ball=new THREE.SphereGeometry(1,16,12);
 const blob=(sx,sy,sz,c,x,y,z,g)=>{const m=mesh(ball,c,x,y,z,g);m.scale.set(sx,sy,sz);return m};
-function person(shirt,trousers,skin,number){const g=new THREE.Group(),leg=[],knee=[],arm=[],elbow=[],shoe=number?0xeeeeee:pick([0x222222,0x5d4037,0x222222,0xeeeeee]);
+function person(shirt,trousers,skin,number){const g=new THREE.Group(),leg=[],knee=[],arm=[],elbow=[],shoe=number?0x1c1a19:pick([0x222222,0x5d4037,0x222222,0xd8d4cc]);
  const joint=(x,y,parent)=>{const p=new THREE.Group();p.position.set(x,y,0);parent.add(p);return p};
- for(const x of [-.15,.15]){const hip=joint(x,.98,g);mesh(thigh,trousers,0,-.23,0,hip);const k=joint(0,-.46,hip);mesh(shin,trousers,0,-.22,0,k);blob(.095,.065,.17,shoe,0,-.46,.055,k);leg.push(hip);knee.push(k)}
- mesh(chest,shirt,0,1.34,0,g).scale.set(1.08,1,.66);blob(.27,.14,.19,trousers,0,1.02,0,g);
- for(const x of [-.315,.315]){const sh=joint(x,1.57,g);sh.rotation.z=x*.16;blob(.092,.092,.092,shirt,0,0,0,sh);mesh(upper,shirt,0,-.17,0,sh);const e=joint(0,-.34,sh);mesh(lower,skin,0,-.17,0,e);blob(.058,.085,.038,skin,0,-.385,0,e);blob(.022,.045,.022,skin,x<0?.052:-.052,-.36,.012,e);arm.push(sh);elbow.push(e)}
- mesh(new THREE.CylinderGeometry(.08,.09,.16,10),skin,0,1.74,0,g);
- mesh(headGeo,skin,0,1.98,0,g);mesh(faceGeo,faceMat,0,1.98,0,g).castShadow=false;
- blob(.038,.052,.038,skin,0,1.945,.185,g);for(const x of [-.2,.2])blob(.03,.055,.04,skin,x,1.97,0,g);
- const hair=mesh(new THREE.SphereGeometry(.232,16,10,0,Math.PI*2,0,Math.PI/2.15),0x15100d,0,2.02,-.015,g);hair.rotation.x=-.3;
- // a smaller head looks grown-up, not like a doll
- for(const c of g.children)if(c.position.y>1.8){c.position.y=1.98+(c.position.y-1.98)*.86;c.position.x*=.86;c.position.z*=.86;c.scale.multiplyScalar(.86)}
+ for(const x of [-.12,.12]){const hip=joint(x,.98,g);mesh(thigh,trousers,0,-.23,0,hip);const k=joint(0,-.46,hip);mesh(shin,trousers,0,-.22,0,k);mesh(HUMAN.shoe,shoe,0,-.455,.01,k);leg.push(hip);knee.push(k)}
+ mesh(chest,shirt,0,1.34,0,g).scale.set(1.08,1,.66);mesh(HUMAN.hips,trousers,0,1.0,0,g);
+ [-.258,.258].forEach((x,i)=>{const sh=joint(x,1.57,g);sh.rotation.z=x*.3;blob(.062,.052,.064,shirt,-x*.04,-.012,0,sh);mesh(upper,shirt,0,-.17,0,sh);const e=joint(0,-.34,sh);mesh(lower,skin,0,-.17,0,e);mesh(HUMAN.hands[i?0:1],skin,0,-.34,0,e);arm.push(sh);elbow.push(e)});
+ mesh(HUMAN.neck,skin,0,1.74,0,g);
+ mesh(headGeo,HUMAN.headMat(skin),0,1.942,.008,g);
+ mesh(HUMAN.hair[pick(["crop","low","low","crop","afro"])],HUMAN.hairMat,0,1.942,.008,g);
  if(number){const jersey=textTex([typeof number==="string"?number:"SALONE","10"],"#ffffff","#10331d",256,248);plane(.42,.42,jersey,0,1.38,-.2,Math.PI,g);blob(.222,.045,.14,0x1eb53a,0,1.1,0,g);blob(.228,.04,.145,0x0072c6,0,1.04,0,g)}
  g.userData={leg,knee,arm,elbow,t:rnd(0,9)};scene.add(g);return g}
 function walk(g,dt,speed){const u=g.userData;u.t+=dt*speed*2.4;const k=speed?Math.min(1,.45+speed/9):0,a=Math.sin(u.t)*.7*k;
  u.leg[0].rotation.x=a;u.leg[1].rotation.x=-a;u.knee[0].rotation.x=Math.max(0,Math.cos(u.t))*1.1*k;u.knee[1].rotation.x=Math.max(0,-Math.cos(u.t))*1.1*k;
  u.arm[0].rotation.x=-a*.75;u.arm[1].rotation.x=a*.75;u.elbow[0].rotation.x=u.elbow[1].rotation.x=-.12-.5*k;g.position.y=.1+Math.abs(Math.cos(u.t))*.04*k}
+// a woman: narrower shoulders, long hair and a wrapped lappa
+function womanly(g){const u=g.userData,cloth=pick(["#8e24aa","#c62828","#00695c","#1565c0","#ef6c00"]);u.noBelt=true;
+ const print=new THREE.MeshLambertMaterial({map:canvasTex(128,128,c=>{c.fillStyle=cloth;c.fillRect(0,0,128,128);for(let y=12;y<128;y+=26)for(let x=12;x<128;x+=26){c.fillStyle="#fdd835";c.beginPath();c.arc(x+(y%52?13:0),y,8,0,7);c.fill();c.fillStyle=cloth;c.beginPath();c.arc(x+(y%52?13:0),y,3.5,0,7);c.fill()}},3,2),side:THREE.DoubleSide});
+ mesh(HUMAN.lappa,print,0,1.0,0,g);u.arm[0].position.x=-.235;u.arm[1].position.x=.235;
+ const style=HUMAN.hair[pick(["bun","braids"])];for(const c of g.children)if(c.material===HUMAN.hairMat)c.geometry=style}
 const hero=person(S.shirt,0x24385e,0x6b4330,S.name.toUpperCase().slice(0,10));hero.position.set(S.x,.1,S.z);
 const NAMES=["Aminata","Mohamed","Fatmata","Ibrahim","Isata","Sorie","Mariama","Abdul","Hawa","Alusine","Kadiatu","Foday"];
 const folk=NAMES.map((name,i)=>{const g=person(pick([0x222222,0xc62828,0x6a1b9a,0x00897b,0xef6c00,0x1565c0,0xfdd835]),pick([0x24385e,0x333333,0x5d4037]),pick([0x6b4330,0x7a4f37,0x55301f]));
+ if(i%2===0)womanly(g);
  const x=i%4===3?rnd(20,24):rnd(-1,5);g.position.set(x,.1,rnd(-LEN,LEN));return {g,name,dir:Math.random()<.5?1:-1,v:rnd(.8,1.6),stop:0}});
 
 // ---- traffic ----

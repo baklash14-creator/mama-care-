@@ -5,7 +5,7 @@ const fabric=canvasTex(128,128,g=>{g.fillStyle="#ffffff";g.fillRect(0,0,128,128)
  g.lineWidth=2;for(let i=0;i<9;i++){const y=rnd(10,118),x=rnd(0,100);g.strokeStyle=i%2?"rgba(0,0,0,.10)":"rgba(255,255,255,.28)";g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+24,y+rnd(-9,9),x+rnd(40,70),y+rnd(-6,6));g.stroke()}});
 const hairTex=canvasTex(128,128,g=>{g.fillStyle="#2a211c";g.fillRect(0,0,128,128);for(let i=0;i<700;i++){const x=rnd(0,128),y=rnd(0,128),r=rnd(1.5,3.2);g.fillStyle=Math.random()<.5?"#0c0807":"#3d322b";g.beginPath();g.arc(x,y,r,0,7);g.fill()}},2,2);
 const hairMat=new THREE.MeshLambertMaterial({color:0xffffff,map:hairTex,bumpMap:hairTex,bumpScale:1.5}),cache={};
-const dressed=new WeakSet(),skinOf=g=>{let s=0x6b4330;g.traverse(m=>{if(m.geometry===headGeo&&m.material&&m.material.color)s=m.material.color.getHex()});return s};
+const dressed=new WeakSet(),skinOf=g=>{let s=0x6b4330;g.traverse(m=>{if(m.geometry===headGeo)s=m.material.userData.skin??s});return s};
 function fab(m){if(!m||!m.color)return m;const k=m.color.getHex();return cache[k]||(cache[k]=new THREE.MeshLambertMaterial({color:k,map:fabric}))}
 function dress(g){if(dressed.has(g)||!g.userData||!g.userData.leg)return;dressed.add(g);const u=g.userData;
  for(const c of g.children){const geo=c.geometry;if(!geo)continue;
@@ -16,9 +16,9 @@ function dress(g){if(dressed.has(g)||!g.userData||!g.userData.leg)return;dressed
  g.traverse(c=>{const geo=c.geometry;if(geo&&(geo===upper||geo===thigh||geo===shin))c.material=fab(c.material)});
  const shirt=u.chest?u.chest.material.color.getHex():0xffffff,skin=skinOf(g);
  // belt, buckle, collar
- if(!u.noBelt){const belt=mesh(new THREE.CylinderGeometry(.262,.262,.05,16),0x2b1a10,0,1.12,0,g);belt.scale.set(1,1,.72);belt.castShadow=false;
-  const bk=box(.07,.05,.02,0xc9a227,0,1.12,.2,g);bk.castShadow=false}
- const col=mesh(new THREE.TorusGeometry(.1,.026,6,14),shirt,0,1.69,0,g);col.rotation.x=Math.PI/2;col.material=fab(col.material);col.castShadow=false;
+ if(!u.noBelt){const belt=mesh(new THREE.CylinderGeometry(.224,.224,.045,18),0x2b1a10,0,1.12,0,g);belt.scale.set(1,1,.66);belt.castShadow=false;
+  const bk=box(.07,.05,.02,0xc9a227,0,1.12,.15,g);bk.castShadow=false}
+ const col=mesh(new THREE.TorusGeometry(.078,.018,6,14),shirt,0,1.705,0,g);col.rotation.x=Math.PI/2;col.material=fab(col.material);col.castShadow=false;
  // a watch on some people
  if(Math.random()<.45&&u.arm&&u.elbow){const w=box(.075,.03,.075,0x222222,0,-.3,0,u.elbow[0]);box(.05,.034,.05,0x9fb4c0,0,-.3,0,u.elbow[0]).castShadow=false;w.castShadow=false}
  // head pivot so the head can turn and nod
