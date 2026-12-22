@@ -41,3 +41,8 @@ Uses three.js r149 (MIT), included as `three.min.js`.
 - Cabinet: as President, appoint 8 ministers at State House (pick from 3 candidates, sack them). Skilled ones bring money or approval each day; rumoured-corrupt ones may cause scandals.
 - Realism: potholes, patches, puddles after rain, litter, gutters, speed bumps, car headlights and tail lights at night or in storms, golden-hour sunlight.
 - Lifelike people: woven fabric and curly hair texture, collar, belt, watch, breathing, and heads that turn to look at you.
+
+## More street life (crowd.js)
+- Many more people on the pavements: walkers (some with loads on their heads or a bag), groups chatting, and school children in uniform walking together.
+- Market stalls with a striped awning and a seller: fruit, fresh fish, hot bread, airtime top-up, tailor, and pepper and onion. Walk close and the seller calls out.
+- Goats, hens and dogs wander the pavements, and a few more cross the road.
