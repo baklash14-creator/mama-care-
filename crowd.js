@@ -13,7 +13,7 @@ const zs=(from,to,gap,jit)=>{const out=[];for(let z=from;z>to;z-=gap+rnd(0,jit))
 
 // ---- people on the move ----
 function walker(z){const right=Math.random()<.5,e=body(pick(SHIRT),pick(TROUSERS),sideX(right),z,{walk:rnd(8,22),dir:Math.random()<.5?1:-1});
- if(Math.random()<.45){womanly(e.g);if(Math.random()<.45){ // a load carried on the head
+ if(Math.random()<.45){womanly(e.g);if(Math.random()<.2){box(.34,.42,.2,pick([0xe53935,0x1e88e5,0xfdd835,0x43a047]),0,1.5,-.26,e.g);mesh(new THREE.SphereGeometry(.11,10,8),0x6b4330,0,1.82,-.26,e.g)}if(Math.random()<.45){ // a load carried on the head
   mesh(new THREE.CylinderGeometry(.4,.32,.14,14),pick([0xe53935,0x1e88e5,0x9aa3ad,0xfdd835]),0,2.3,0,e.g);
   for(let i=0;i<5;i++)box(.15,.15,.15,pick([0xf57c00,0xfdd835,0x43a047,0xe53935,0xffffff]),rnd(-.2,.2),2.43,rnd(-.2,.2),e.g)}}
  else if(Math.random()<.3)box(.3,.38,.12,pick([0x333333,0x5d4037,0x1565c0]),.28,.75,.05,e.g.userData.arm[1])} // a bag in the hand

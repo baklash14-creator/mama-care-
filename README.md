@@ -57,3 +57,8 @@ Uses three.js r149 (MIT), included as `three.min.js`.
 - **Fire station:** a fire engine and fire fighters. **EDSA office:** linemen and a pole with cables; you can report a fault or work as a lineman.
 - **Fires:** now and then EDSA sends bad power. The lights flicker and a house catches fire. After a short wait the fire engine races out, fire fighters spray water, and you can help with buckets. Reporting a fault at EDSA stops surges for 3 days.
 - **Convoys:** the President drives only his own car. Every other vehicle in the motorcade, and in government convoys, is crewed by police, soldiers and guards.
+
+## Partners, pregnancy and birth (family.js)
+- Greet a street person to make friends, then choose **Ask to be my partner**.
+- At your rented house choose **Spend the night with your partner**. The screen fades (nothing is shown). A pregnancy may follow: if you are a woman you are expecting, otherwise your partner is.
+- Check-ups and the birth are at the Maternity Hospital. If the due day passes the baby comes early wherever you are. Each baby gets a name and vaccine visits; earlier babies stay as your children. Some women in the crowd carry a baby on their back.
