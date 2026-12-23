@@ -131,7 +131,7 @@ function pointAt(s){const T=M.trail;let i=T.length-1;while(i>0&&T[i].s>s)i--;con
  return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,r:Math.atan2(b.x-a.x,b.z-a.z)}}
 function start(){build();M.on=true;window.CONVOY=true;M.prevBike=S.bike;S.bike=S.day;const p=hero.position,sg=p.z>20?-1:1;
  M.trail=[];for(let j=70;j>=0;j--)M.trail.push({x:p.x,z:p.z+sg*j,s:70-j});M.s=70;
- M.tesla.visible=true;for(const v of [...M.bikes,...M.cars,...M.army])v.visible=true;M.fresh=true;
+ M.tesla.visible=true;for(const v of [...M.bikes,...M.cars,...M.army])v.visible=true;M.fresh=true;M.dir=sg;
  toast("🚔 You drive your car. Police, soldiers and the convoy follow you.");SFX&&SFX.horn&&SFX.horn()}
 function stop(){M.on=false;window.CONVOY=false;sirenOff();for(const c of cars)c.g.visible=true;for(const g of window.PARKED||[])g.visible=true;S.bike=M.prevBike===S.day?undefined:M.prevBike;if(S.bike===S.day)S.bike=undefined;
  for(const v of [...M.bikes,...M.cars,...M.army])v.visible=false;M.tesla.position.set(hero.position.x+(hero.position.x>12?-3:3),0,hero.position.z);hero.visible=true;
@@ -144,8 +144,10 @@ function motorFrame(dt,p){
  const L=M.trail[M.trail.length-1],dd=Math.hypot(p.x-L.x,p.z-L.z);
  if(dd>.4){M.trail.push({x:p.x,z:p.z,s:L.s+dd});M.s=L.s+dd;if(M.trail.length>900)M.trail.splice(0,300)}
  M.tesla.position.set(p.x,0,p.z);M.tesla.rotation.y=hero.rotation.y;
- const h=hero.rotation.y,fx=Math.sin(h),fz=Math.cos(h),rx=fz,rz=-fx;
- const fr=(d,off)=>({x:p.x+fx*d+rx*off,z:p.z+fz*d+rz*off,r:h});
+ const h=hero.rotation.y,fz=Math.cos(h);
+ // the escort in front stays on the road: turning your own car does not swing them around
+ if(dd>.4&&Math.abs(fz)>.6)M.dir=Math.sign(fz);const way=M.dir||-1;
+ const fr=(d,off)=>({x:13+off,z:p.z+way*d,r:way>0?0:Math.PI});
  const pl=[[M.bikes[0],fr(9,-1.1)],[M.bikes[1],fr(12,1.1)],[M.bikes[2],fr(15,-1.1)],[M.army[0],fr(22,0)],[M.cars[0],fr(29,0)],[M.cars[1],fr(36,0)],
   ...M.cars.slice(2).map((c,i)=>{const q=pointAt(Math.max(0,M.s-(7+i*6)));return[c,{x:q.x,z:q.z,r:q.r}]})];
  [55,62].forEach((d,i)=>{const q=pointAt(Math.max(0,M.s-d));pl.push([M.army[i+1],q])});
@@ -164,6 +166,7 @@ function siren3(on){if(!ac)return;if(!wail){if(!on)return;const out=ac.createGai
   sweep.connect(depth);depth.connect(o.frequency);depth.connect(o2.frequency);o.connect(out);o2.connect(out);out.connect(master);o.start();o2.start();sweep.start();wail={out,all:[o,o2,sweep]}}
  wail.out.gain.value=on?.07:0}
 function sirenOff(){if(!wail)return;for(const o of wail.all)o.stop();wail.out.disconnect();wail=null}
+window.TESLA={on:()=>M.on,call(){build();const p=hero.position;M.placed=true;M.tesla.position.set(p.x+(p.x>12?-3.5:3.5),0,p.z);M.tesla.visible=true;toast("🚔 Your Tesla is here. Tap Get in.")}};
 const n0=extraNear;extraNear=p=>{
  const base=n0(p);
  if(!S.president||inside||paused||(typeof trip==="object"&&trip))return base;
