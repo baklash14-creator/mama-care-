@@ -1,143 +1,143 @@
-// Government and emergency services: the military barracks with soldiers, police checkpoints and a busier police station,
-// the fire station with its fire engine and fire fighters, and the EDSA office. Sometimes EDSA sends bad power, the lights
-// flicker and a house catches fire: the fire service drives out, and you can help. Also puts guards, soldiers and police
-// inside the cars of every convoy. Loads after crowd.js and before convoy.js.
+// The forces and services: soldiers and barracks, police station and checkpoint, the fire force, and EDSA light (which goes off and can start fires).
 "use strict";
+const ARMY=(()=>{
+const OLIVE=0x4b5320,DARK=0x2f3618,KHAKI=0x6b6b3a,skins3=[0x6b4330,0x7a4f37,0x55301f];
+const helmetG=new THREE.SphereGeometry(.152,14,8,0,Math.PI*2,0,Math.PI*.52);
+function soldier(parent,x,y,z,ry){const g=person(OLIVE,DARK,pick(skins3)),u=g.userData;u.noBelt=false;
+ mesh(helmetG,DARK,0,2.005,0,g);box(.07,.09,.72,0x161616,.04,1.3,.27,g).rotation.y=1.15;box(.06,.2,.1,0x161616,-.06,1.2,.27,g);
+ u.arm[0].rotation.x=u.arm[1].rotation.x=-.35;u.elbow[0].rotation.x=u.elbow[1].rotation.x=-1.3;g.position.set(x,y,z);g.rotation.y=ry||0;parent.add(g);return g}
+function officer(parent,x,y,z,ry){const g=person(0x14275a,0x0b1430,pick(skins3));mesh(new THREE.CylinderGeometry(.135,.15,.09,14),0x0b1430,0,2.12,0,g);box(.2,.02,.1,0x0b1430,0,2.085,.15,g);
+ g.position.set(x,y,z);g.rotation.y=ry||0;parent.add(g);return g}
+// open army pickup with soldiers seated in the back
+function pickup(){const g=new THREE.Group(),p=paint(OLIVE),r=.46,l=2.6;
+ side([[-l,.55],[l,.55],[l,1.15],[1.5,1.28],[-l,1.2]],2.0,p,g,[[-1.6,r*1.2,r],[1.6,r*1.2,r]]);
+ side([[0,1.24],[1.6,1.24],[1.05,2.05],[0,2.08]],1.8,p,g);side([[.18,1.38],[1.4,1.36],[1.02,1.92],[.18,1.94]],1.86,glass,g);
+ for(const x of [-.96,.96])box(.09,.42,2.3,DARK,x,1.42,-1.35,g);box(2,.42,.09,DARK,0,1.42,-2.55,g);
+ for(const x of [-1.02,1.02])for(const z of [-1.6,1.6]){mesh(CARS.tyre(r),0x141414,x,r,z,g).rotation.z=Math.PI/2;mesh(CARS.rim(r),CARS.chrome,x,r,z,g).rotation.z=Math.PI/2}
+ CARS.trim(g,{w:2,l,y:.9,m:[1.35,1.45],seams:[.15],top:1.2});
+ for(const x of [-.62,.62])for(const z of [-.75,-1.85]){const s=soldier(g,x,.55,z,x<0?-Math.PI/2:Math.PI/2);s.scale.setScalar(.8);const u=s.userData;u.leg[0].rotation.x=u.leg[1].rotation.x=-1.45;u.knee[0].rotation.x=u.knee[1].rotation.x=1.45}
+ return g}
+return {soldier,officer,pickup,OLIVE,DARK,KHAKI}})();
+
+const POWER={on:true,t:100};
 (()=>{
-const R=26.4,L=-7.4,CAMO=0x4b5320,PBLUE=0x1c3d7a,idle=[],sirens=[];
+const skins3=[0x6b4330,0x7a4f37,0x55301f],helmetG=new THREE.SphereGeometry(.152,14,8,0,Math.PI*2,0,Math.PI*.52),{soldier,officer,pickup,OLIVE,DARK,KHAKI}=ARMY,group=z=>{const g=new THREE.Group();g.position.set(0,0,0);g.userData.z=z;scene.add(g);return g},nearby=[];
+const put=(z,fn)=>{const g=group(z);fn(g);nearby.push(g);return g};
+const sign=(g,lines,bg,fg,w,h,x,y,z,ry)=>plane(w,h,textTex(lines,bg,fg,512,Math.round(512*h/w)),x,y,z,ry,g);
+const block=(g,x,z,w,h,d,c)=>{box(w,h,d,facade(c),x,h/2,z,g);box(w+.6,.25,d+.6,0x8a3b2b,x,h+.12,z,g)};
+const once=(k,fn)=>()=>{if(S[k]===S.day)return toast("You did that today. Come back tomorrow.");S[k]=S.day;fn()};
+const work=(k,energy,hours,pay_,msg)=>once(k,()=>{if(tired(energy))return;S.en-=energy;pass(hours);S.money+=pay_;S.xp+=30;toast(msg+" +Le "+pay_)});
+const PI2=Math.PI/2;
 
-// ---- helpers ----
-const helmet=(g,c=0x3b4a22)=>mesh(new THREE.SphereGeometry(.2,12,8,0,Math.PI*2,0,Math.PI/2),c,0,2.02,0,g);
-const cap=g=>{mesh(new THREE.CylinderGeometry(.2,.21,.1,12),PBLUE,0,2.14,0,g);box(.3,.03,.18,0x0b1430,0,2.1,.2,g)};
-const hat=(g,c)=>{mesh(new THREE.SphereGeometry(.21,12,8,0,Math.PI*2,0,Math.PI/2),c,0,2.02,0,g);box(.5,.03,.5,c,0,2.02,0,g)};
-const rifle=g=>box(.06,.08,.95,0x1c1c1c,.22,1.25,.3,g);
-function siren(parent,x,y,z){const a=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0xff2020})),
- b=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0x2040ff}));a.position.set(x-.17,y,z);b.position.set(x+.17,y,z);parent.add(a,b);const s={a,b,on:false};sirens.push(s);return s}
-const person1=(shirt,trou,x,z,ry,dress,opts={})=>{const e=body(shirt,trou,x,z,{ry,...opts});dress&&dress(e.g);if(!opts.walk)idle.push({g:e.g,p:rnd(0,6)});return e};
-const soldier=(x,z,ry,opts)=>person1(CAMO,0x55602a,x,z,ry,g=>{helmet(g);rifle(g)},opts);
-const cop=(x,z,ry,opts)=>person1(PBLUE,0x0b1430,x,z,ry,cap,{police:true,...opts});
-const fighter=(x,z,ry)=>person1(0xd32f2f,0x222222,x,z,ry,g=>hat(g,0xffd54a));
-const lineman=(x,z,ry)=>person1(0xff6f00,0x24385e,x,z,ry,g=>hat(g,0xfdd835));
+// ---- military barracks ----
+const march=[];
+PLACES.push({id:"barracks",name:"Military Barracks",z:-372,x:-3.4});
+put(-372,g=>{box(17,.06,26,0x8a6a45,-12.6,.06,-372,g);
+ for(const z of [-384.5,-359.5])box(16,1.5,.3,KHAKI,-12.4,.75,z,g);for(const [z,d] of [[-379.5,10],[-364.5,10]])box(.3,1.5,d,KHAKI,-4.3,.75,z,g);
+ for(const z of [-374.6,-369.4])box(.5,2.8,.5,0xf5f5f5,-4.3,1.4,z,g);box(.3,.7,5.6,DARK,-4.3,3,-372,g);sign(g,["MILITARY BARRACKS","Republic of Sierra Leone Armed Forces"],"#2f3618","#fff",5.4,.9,-4.12,3,-372,PI2);
+ block(g,-18,-378,5,3.6,10,"#d9d2c0");block(g,-18,-365,5,3.6,9,"#d9d2c0");
+ box(.1,6,.1,0xcccccc,-8,3,-372,g);[0x1eb53a,0xffffff,0x0072c6].forEach((c,i)=>box(1.4,.3,.05,c,-7.25,5.8-i*.3,-372,g));
+ for(let i=0;i<8;i++){const s=soldier(g,-13+(i%4)*1.4,.1,i<4?-379:-377.2,0);march.push({g:s,x:s.position.x,z:s.position.z})}
+ for(const z of [-374,-370])soldier(g,-3.6,.1,z,PI2);
+ const t=pickup();t.position.set(-9,0,-363);t.rotation.y=PI2;g.add(t)});
+ACTIONS.barracks=()=>panel("Military Barracks","The guard at the gate asks your business.",[
+ ["Greet the soldiers",()=>toast(S.president?"The whole parade salutes: “Your Excellency, sir!”":"The soldier nods: “Kushe. Move along, civilian.”")],
+ ["Morning drill (fitness)",once("drilled",()=>{if(tired(25))return;S.en-=25;S.hp=Math.min(100,S.hp+20);S.xp+=40;pass(2);toast("Left, right, left! Health +20")})],
+ ["Work: help in the kitchen",work("mess",20,4,220,"Food served to the soldiers.")]]);
 
-// a building you can enter (positions are after the road was widened)
-function bld(id,name,z,right,sign,colour,h,extra){const x=right?R:L,bx=right?34:-13.5,fx=right?29.9:-9.4;PLACES.push({id,name,z,x});
- at(z,()=>{box(2.6,.06,4,0xffd54a,x,.13,z);house(bx,z,8,h,11,colour);plane(10,1.7,textTex([name],sign,"#fff"),fx,3.6,z,right?-Math.PI/2:Math.PI/2);extra&&extra(right?1:-1)})}
-const wheels=(g,xs,zs,r=.42)=>{for(const x of xs)for(const z of zs)mesh(tyre,0x141414,x,r,z,g).rotation.z=Math.PI/2};
+// ---- police station (at Police Headquarters) ----
+put(-130,g=>{for(const z of [-135,-125.5]){const c=buildCar("suv",0x1c3d7a,0xf5f5f5);box(.5,.14,.3,0xd32f2f,-.3,2,.0,c);box(.5,.14,.3,0x1565c0,.3,2,0,c);c.position.set(20.1,0,z);g.add(c)}
+ officer(g,23.6,.1,-127.5,-PI2);officer(g,23.6,.1,-132.5,-PI2);sign(g,["POLICE STATION","Open 24 hours"],"#0b2a5b","#fff",4,.8,25.8,2.5,-130,-PI2)});
+ACTIONS.police=()=>panel("Police Station","“Good day. What is your matter?”",[
+ ["Report a problem",()=>toast("The officer wrote it in the station book.")],
+ ["Report a fire",()=>fire?toast("“We have called the fire force!”"):toast("“No fire reported now. Stay alert.”")],
+ ["Work a patrol shift",work("patrol",30,4,320,"Patrol done.")]]);
 
-// ---- crew inside cars: soldiers, police, guards ----
-const CREW={army:[[.5,.3,CAMO,"h"],[-.5,.3,CAMO,"h"],[-.5,-.7,CAMO,"h"]],police:[[.5,.3,PBLUE,"c"],[-.5,.3,PBLUE,"c"]],
- guard:[[.5,.3,0x111111],[-.5,-.7,0x111111]],pres:[[-.5,.3,null],[.5,-.7,0x111111]],fire:[[.5,.3,0xd32f2f,"f"],[-.5,.3,0xd32f2f,"f"]]};
-window.crewCar=(car,kind)=>{for(const [x,z,shirt,k] of CREW[kind]||[]){const s=sitter(car,x,-.1,z,shirt??S.shirt??0xffffff,0);
- if(k==="h")helmet(s);else if(k==="c")cap(s);else if(k==="f")hat(s,0xffd54a)}};
+// ---- police checkpoint on the road ----
+const CHECK=-354;let passed=0;
+put(CHECK,g=>{for(const x of [6.4,19.6]){for(let i=-2;i<=2;i++){mesh(new THREE.CylinderGeometry(.28,.32,.8,12),i%2?0xd32f2f:0xf5f5f5,x+(x<10?.9:-.9),.4,CHECK+i*1.1,g)}}
+ box(.5,.6,.5,0xd32f2f,13,.3,CHECK,g);box(.55,.12,.55,0xf5f5f5,13,.45,CHECK,g);
+ box(2,.15,2.4,0x0b2a5b,4.4,2.7,CHECK,g);for(const x of [3.5,5.3])for(const z of [-1.1,1.1])box(.1,2.6,.1,0x555555,x,1.3,CHECK+z,g);
+ sign(g,["POLICE CHECKPOINT","STOP"],"#0b2a5b","#fdd835",4,1,4.4,3.3,CHECK+1.25,0);
+ officer(g,5.6,.1,CHECK+.5,PI2);officer(g,6.2,.1,CHECK-1.8,0);officer(g,20.4,.1,CHECK,-PI2);soldier(g,20.6,.1,CHECK+2.4,-PI2)});
+function checkpoint(){panel("Police checkpoint",S.president?"The officers stand to attention.":"“Good day. Where are you going?”",S.president?[["Accept the salute",()=>toast("“All correct, Your Excellency!”")]]:[
+ ["Show your ID card",()=>{passed=S.day;S.xp+=5;toast("“Your papers are correct. Safe journey.”")}],
+ ["Greet the officers",()=>toast("“Kushe! Drive with care.”")]])}
 
-// ---- military barracks (right side) ----
-bld("barracks","Military Barracks",-280,true,"#3b4a22","#d8d2b8",6,()=>{
- for(let i=-8;i<=8;i++)if(Math.abs(i)>2)box(.9,.55,.6,0xb8a77a,28.3,.3,-280+i*.95);       // sandbag wall with a gate gap
- box(.12,.12,3.6,0xd32f2f,28.3,1.25,-280);for(const z of [-1.9,1.9])box(.18,1.5,.18,0x888888,28.3,.75,-280+z);
- flag(28.6,-272);flag(28.6,-288);
- // watchtower
- for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]])box(.15,6,.15,0x5a4a32,31+x,3,-292+z);box(3.2,2.2,3.2,0x6b5a3a,31,6.6,-292);box(3.6,.3,3.6,0x3b4a22,31,7.8,-292);
- // an olive army truck
- const t=new THREE.Group();t.position.set(30.6,0,-267);scene.add(t);box(2.4,.4,6,0x2b2f1a,0,.75,0,t);box(2.3,1.9,3.4,CAMO,0,1.95,-.9,t);box(2.3,1.7,1.7,CAMO,0,1.8,2.1,t);box(2.0,.6,.05,glass,0,2.2,2.96,t);wheels(t,[-1.2,1.2],[-2,0,2.1],.5)});
-const barr=[[-1.7,Math.PI*1.5],[1.7,Math.PI*1.5]];for(const [o,ry] of barr)soldier(28.9,-280+o,-Math.PI/2);          // gate sentries
-soldier(31,-286,0,{walk:6,dir:1});soldier(30,-274,Math.PI,{walk:7,dir:-1});soldier(32,-280,0,{walk:5,dir:1});
+// ---- fire force ----
+const STATION=-322;
+PLACES.push({id:"firehq",name:"Fire Force Station",z:STATION,x:22.4});
+function fireTruck(){const g=new THREE.Group(),p=paint(0xc62828),r=.5;
+ side([[-3.4,.6],[3.4,.6],[3.4,1.3],[-3.4,1.3]],2.2,p,g,[[-2.2,r*1.2,r],[2.3,r*1.2,r]]);side([[1.5,1.25],[3.4,1.25],[3.2,2.6],[1.5,2.65]],2.2,p,g);side([[1.75,1.7],[3.32,1.68],[3.18,2.4],[1.75,2.42]],2.24,glass,g);
+ box(2.2,1.3,4.6,p,0,1.95,-1,g);for(const x of [-1.12,1.12])for(const z of [-2.4,-1,.4])box(.03,.9,1.2,0xb8bcc2,x,1.9,z,g);
+ for(const x of [-.45,.45])box(.08,.08,4.8,0xd7dbe0,x,2.75,-.9,g);for(let z=-3.2;z<=1.4;z+=.5)box(.9,.05,.06,0xd7dbe0,0,2.75,z,g);
+ for(const x of [-1.1,1.1])for(const z of [-2.2,2.3]){mesh(CARS.tyre(r),0x141414,x,r,z,g).rotation.z=Math.PI/2;mesh(CARS.rim(r),CARS.chrome,x,r,z,g).rotation.z=Math.PI/2}
+ CARS.trim(g,{w:2.2,l:3.4,y:.95,m:[3.2,1.8],top:1.3});const red=new THREE.MeshBasicMaterial({color:0xff2020});for(const x of [-.6,.6])mesh(new THREE.BoxGeometry(.4,.16,.3),red,x,2.75,2.2,g);
+ sign(g,["FIRE FORCE · 019"],"#c62828","#fff",3.4,.5,1.15,1.2,-1,PI2);sign(g,["FIRE FORCE · 019"],"#c62828","#fff",3.4,.5,-1.15,1.2,-1,-PI2);return g}
+const truck=fireTruck(),fighters=[];
+put(STATION,g=>{box(2.6,.06,4,0xffd54a,22.4,.13,STATION,g);block(g,31,STATION,8,5.5,13,"#e8b4a0");for(const z of [-3.4,3.4])box(.1,3.4,4.4,0x7a1f1f,26.95,1.7,STATION+z,g);
+ sign(g,["FIRE FORCE STATION"],"#c62828","#fff",9,1.2,26.9,4.4,STATION,-PI2)});
+function parkTruck(){truck.position.set(21.4,0,STATION+3.4);truck.rotation.y=-PI2}
+parkTruck();scene.add(truck);
+for(let i=0;i<2;i++){const f=person(0x8a1c1c,0x2b2b2b,pick(skins3));mesh(helmetG,0xfdd835,0,2.005,0,f);box(.4,.05,.02,0xfdd835,0,1.4,.17,f);f.visible=false;scene.add(f);fighters.push(f)}
+ACTIONS.firehq=()=>panel("Fire Force Station",fire?"The alarm is ringing!":"“We are ready, day and night.”",[
+ ["Train with the fire fighters",once("fireTrain",()=>{if(tired(20))return;S.en-=20;pass(3);S.xp+=40;toast("You learned to handle the hose.")})],
+ ["Work a shift",work("fireShift",30,6,350,"Shift done.")]]);
 
-// ---- fire station (right side) ----
-function fireEngine(){const g=new THREE.Group();
- box(2.3,1.7,3.6,0xd32f2f,0,1.35,-.7,g);box(2.3,1.9,1.7,0xc62828,0,1.45,2.1,g);box(2.0,.6,.05,glass,0,2.0,2.96,g);box(2.34,.18,5.4,0xffffff,0,1.0,.2,g);box(2.34,.5,.05,0xd8d8d8,0,1.5,-2.5,g);
- for(const x of [-.35,.35])box(.07,.07,4.2,0xb0b0b0,x,2.35,-.7,g);for(let z=-2.6;z<1.4;z+=.45)box(.8,.05,.05,0xb0b0b0,0,2.37,z,g);
- wheels(g,[-1.2,1.2],[-1.7,1.9],.5);siren(g,0,2.55,2.1);crewCar(g,"fire");return g}
-const REST={x:27.9,z:-119},engine=fireEngine();engine.position.set(REST.x,0,REST.z);engine.rotation.y=Math.PI;scene.add(engine);
-const crew=[];
-bld("firestn","Fire Station",-112,true,"#b3261e","#f7f4ea",6,()=>{
- for(const z of [-3,0,3])box(.2,3.2,2.4,0xc62828,29.7,1.6,-112+z*1.3);box(.25,.4,8,0xffffff,29.7,3.5,-112);
- box(1.2,9,1.2,0xe8e0d0,36,4.5,-112);box(1.6,.5,1.6,0xc62828,36,9.2,-112)});
-for(const [z,ry] of [[-109,-Math.PI/2],[-115,-Math.PI/2]])crew.push({e:fighter(28.4,z,ry),home:{x:28.4,z,ry}});
+// ---- EDSA: light, blackouts and the office ----
+PLACES.push({id:"edsa",name:"EDSA Office",z:-322,x:-3.4});
+put(-322,g=>{box(2.6,.06,4,0xffd54a,-3.4,.13,-322,g);block(g,-10,-322,7,5,11,"#f4f1ea");box(.1,2.4,1.5,0x4e342e,-6.45,1.2,-322,g);
+ sign(g,["EDSA","Electricity Distribution and Supply Authority"],"#0d3b7a","#fdd835",9,1.5,-6.4,3.9,-322,PI2);
+ for(const z of [-328,-316]){box(.2,6.5,.2,0x5d4a37,-5.6,3.25,z,g);box(1.4,.1,.1,0x5d4a37,-5.6,6.2,z,g)}box(.6,.9,.7,0x6d7580,-5.6,4.8,-316,g);
+ const w=person(0xef6c00,0x24385e,pick(skins3));mesh(helmetG,0xffffff,0,2.005,0,w);w.position.set(-4.9,.1,-317.5);w.rotation.y=PI2;g.add(w)});
+function setPower(on,why){POWER.on=on;POWER.t=on?rnd(90,200):rnd(30,60);if(lampGlow)lampGlow.color.setHex(on?0xfff2b0:0x2a2a26);toast(why||(on?"💡 Light don come! Everybody shouts.":"🔌 EDSA light don off! Blackout."))}
+ACTIONS.edsa=()=>panel("EDSA Office",POWER.on?"The light is on in your area.":"“Sorry for the blackout. Our team is working on it.”",[
+ ["Report a fault",()=>{if(POWER.on)return toast("“No fault in your area now.”");POWER.t=Math.min(POWER.t,6);S.xp+=10;toast("“Thank you. The light will return soon.”")}],
+ ["Buy prepaid light, Le 50",()=>{if(!pay(50))return;S.units=(S.units||0)+25;S.xp+=5;toast("Token loaded. You now have "+S.units+" units.")}],
+ ["Work as a line technician",work("lineman",30,5,330,"Poles repaired.")],
+ ["Ask about fire safety",()=>toast("“Switch off appliances during blackout. A surge can burn the house!”")]]);
 
-// ---- police: the station gets cars and more officers, and checkpoints go up on the road ----
-for(const z of [-139,-121]){const c=buildCar("suv",PBLUE,0xf5f5f5);c.position.set(24.2,0,z);scene.add(c);siren(c,0,1.95,.3);crewCar(c,"police")}
-cop(27.6,-134,-Math.PI/2);cop(27.6,-126,-Math.PI/2);cop(28.6,-130,-Math.PI/2);
-const huts=[];
-function checkpoint(z,right){const x=right?27.2:-6,s=right?-1:1;
- at(z,()=>{box(2.4,2.5,2.4,0x2b4a7a,x+s*-1.4,1.25,z);box(2.8,.25,2.8,0x1c3d7a,x+s*-1.4,2.6,z);plane(1.4,.8,textTex(["POLICE"],"#1c3d7a","#fff",256,128),x+s*-.18,1.5,z,right?-Math.PI/2:Math.PI/2);
-  for(const o of [-2.6,-1.6,-.6,.4,1.4,2.4]){mesh(new THREE.ConeGeometry(.24,.7,8),0xff6a00,x+s*3.4,.35,z+o);mesh(new THREE.CylinderGeometry(.17,.19,.12,8),0xffffff,x+s*3.4,.42,z+o)}
-  for(let i=-3;i<=3;i++)box(.9,.5,.6,0xb8a77a,x+s*1.4,.3,z+i*.95+(i>1?0:0));box(.15,3,.15,0x888888,x+s*3.4,1.5,z-3.4);plane(1.8,.9,textTex(["STOP · CHECKPOINT"],"#d32f2f","#fff",512,160),x+s*3.4,3.1,z-3.4,right?-Math.PI/2:Math.PI/2)});
- const ry=right?-Math.PI/2:Math.PI/2;cop(x+s*2.2,z-1,ry);cop(x+s*2.2,z+1.4,ry);huts.push({x:x+s*2.2,z});
- const c=buildCar("suv",PBLUE,0xf5f5f5);c.position.set(x+s*5.6,0,z+5);c.rotation.y=right?0:Math.PI;scene.add(c);at(z,()=>scene.add(c));siren(c,0,1.95,.3);crewCar(c,"police")}
-for(const [z,r] of [[-70,true],[-210,false],[-332,true]])checkpoint(z,r);
-
-// ---- EDSA office (left side) ----
-bld("edsa","EDSA · Electricity Office",-170,false,"#0d3b7a","#dfe9ee",6,()=>{
- box(.3,9,.3,0x5d4037,-6.5,4.5,-176);box(2.6,.2,.2,0x5d4037,-6.5,8.4,-176);for(const o of [-1.1,0,1.1])mesh(new THREE.CylinderGeometry(.08,.1,.3,8),0xeeeeee,-6.5+o,8.65,-176);
- box(1.2,1.5,.9,0x8a8f94,-6.5,.75,-164);plane(1.6,.7,textTex(["DANGER","HIGH VOLTAGE"],"#ffd54a","#111",256,128),-6.5,2.3,-163.5,Math.PI/2)});
-lineman(-5.4,-174,Math.PI/2);lineman(-5.4,-166,Math.PI/2);
-
-// ---- what you can do in them ----
-let fire=null;
-const drill=(key,energy,hours,money,msg)=>()=>{if(tired(energy))return;S.en-=energy;pass(hours);S.xp+=60;S.money+=money;toast(msg+" +Le "+money)};
-Object.assign(ACTIONS,{
- barracks:()=>panel("Military Barracks",["“Halt! State your business, citizen.” Soldiers drill on the parade ground, and an army truck waits by the gate."],[
-  ["Join the army training, 4 hours",drill("army",30,4,150,"Training done. The sergeant nods.")],["Salute the guard",()=>toast("The sentry salutes back.")]]),
- firestn:()=>panel("Fire Station",["“Emergency number: 999.” The fire engine is washed and ready."],[
-  ["Join the fire drill, 3 hours",drill("fire",25,3,100,"Drill done. The captain is pleased.")],
-  ["Donate Le 50 to the fire service",()=>{if(pay(50)){S.xp+=20;S.kindness=(S.kindness||0)+1;toast("The captain thanks you.")}}],
-  ...(fire&&fire.phase==="burn"?[["Call 999: a house is burning!",()=>{fire.t=Math.max(fire.t,16);toast("📞 The fire service is on its way.")}]]:[])]),
- edsa:()=>panel("EDSA · Electricity Office",["“Power cuts and surges? Many cables are old. Report a fault and we will repair it.”"],[
-  ["Report a bad power line",()=>{if(S.edsaFix>=S.day)return toast("Our crew is already repairing the lines.");S.edsaFix=S.day+3;S.xp+=30;S.money+=40;toast("Thank you. The crew fixes the lines. No power surges for 3 days. +Le 40")}],
-  ["Work as a lineman, 4 hours",drill("edsa",30,4,220,"Cables checked.")],
-  ["Ask about outages",()=>toast("The clerk: “Sometimes our light dey bad. Fire can start. Please report a fault.”")]])});
-
-// ---- sparks, surge and fire ----
-const veil=document.createElement("div");veil.style.cssText="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3;transition:opacity .08s";document.body.append(veil);
-const flicker=n=>{if(n<=0){veil.style.opacity=0;return}veil.style.opacity=n%2?.75:0;if(n%2&&typeof tone==="function")tone(160+n*30,.1,"sawtooth",.12);setTimeout(()=>flicker(n-1),110)};
-const glow=new THREE.PointLight(0xff7a2a,0,26);scene.add(glow);
-const FL=[0xff4500,0xff8c00,0xffc107],cone=new THREE.ConeGeometry(.55,1.6,7),puff=new THREE.SphereGeometry(.8,8,6),drop=new THREE.SphereGeometry(.09,6,5);
-const HOUSES=[];for(let z=-60;z<=62;z+=13)HOUSES.push({z,right:true});for(let z=-56;z<=60;z+=20)HOUSES.push({z:z+1,right:false});
-const scars=[];
-function startFire(p){if(S.edsaFix>=S.day)return false;
- const pool=HOUSES.filter(h=>Math.abs(h.z-p.z)<110&&Math.abs(h.z-p.z)>18);if(!pool.length)return false;
- const h=pick(pool),fx=h.right?28.8:-9.2,g=new THREE.Group();g.position.set(fx,0,h.z);at(h.z,()=>scene.add(g));
- const flames=[];for(let i=0;i<9;i++){const m=mesh(cone,FL[i%3],0,rnd(1,4.2),rnd(-3,3),g);m.castShadow=false;m.material=new THREE.MeshBasicMaterial({color:FL[i%3]});flames.push({m,ph:rnd(0,6),y:m.position.y})}
- const smoke=[];for(let i=0;i<8;i++){const m=new THREE.Mesh(puff,new THREE.MeshBasicMaterial({color:0x2a2a2a,transparent:true,opacity:.45,depthWrite:false}));g.add(m);smoke.push({m,t:i/8})}
- const drops=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(drop,new THREE.MeshBasicMaterial({color:0xaee4ff}));m.visible=false;scene.add(m);drops.push(m)}
- fire={...h,fx,g,flames,smoke,drops,t:0,phase:"burn",spray:0,helped:0,k:1,path:null,sx:h.right?19:5};
- flicker(6);toast("⚡ EDSA power surge! Sparks fly…");setTimeout(()=>toast("🔥 A house is on fire! The wiring was bad. Call 999 or help."),1800);return true}
-const NEAR=(a,b,x,z)=>Math.hypot(a-x,b-z);
-function dispatch(){fire.phase="go";fire.path=[{x:19,z:REST.z},{x:fire.sx,z:fire.z-(fire.right?5:3)}];toast("🚒 The fire engine is racing to the fire!")}
-function drive(dt,path){let t=path[0];if(!t)return true;const dx=t.x-engine.position.x,dz=t.z-engine.position.z,d=Math.hypot(dx,dz);
- if(d<.6){path.shift();return !path.length}engine.rotation.y=Math.atan2(dx,dz);engine.position.x+=dx/d*Math.min(d,16*dt);engine.position.z+=dz/d*Math.min(d,16*dt);return false}
-function finishFire(){fire.phase="out";const s=new THREE.Mesh(new THREE.BoxGeometry(.06,3.4,6.5),new THREE.MeshBasicMaterial({color:0x14100c,transparent:true,opacity:.55}));
- s.position.set(fire.right?-.1:.1,3,0);fire.g.add(s);fire.fighters=false;fire.out=0;
- toast("🧯 The fire is out. EDSA must fix its lines.");fire.path=[{x:19,z:REST.z},{x:REST.x,z:REST.z}];fire.phase="return";fire.leave=[{x:fire.sx,z:fire.z-3}]}
-function help(){if(tired(5))return;S.en-=5;fire.helped++;fire.spray=Math.max(0,fire.spray-6);S.xp+=20;S.money+=20;S.kindness=(S.kindness||0)+1;toast("You pass buckets of water. +Le 20")}
-const cars0=()=>typeof cars==="object"?cars:[];
+// ---- house fires ----
+const flameTex=(c0,c1)=>canvasTex(64,64,g=>{g.clearRect(0,0,64,64);const p=g.createRadialGradient(32,38,2,32,34,30);p.addColorStop(0,c0);p.addColorStop(.5,c1);p.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=p;g.fillRect(0,0,64,64)});
+const sprite=(tex,add)=>new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,toneMapped:false}));
+const fx=new THREE.Group();scene.add(fx);fx.visible=false;
+const fT=flameTex("rgba(255,250,200,1)","rgba(255,110,10,.85)"),sT=flameTex("rgba(40,40,40,.8)","rgba(60,60,60,.45)"),wT=flameTex("rgba(230,245,255,.95)","rgba(120,180,255,.5)");
+const flames=Array.from({length:26},()=>{const s=sprite(fT,true);fx.add(s);return s}),smoke=Array.from({length:14},()=>{const s=sprite(sT);fx.add(s);return s}),water=Array.from({length:30},()=>{const s=sprite(wT,true);s.scale.set(.35,.35,1);fx.add(s);return s});
+const glow=new THREE.PointLight(0xff7a20,0,30,1.5);scene.add(glow);
+let fire=null,nextFire=rnd(150,280),clock=0;
+function startFire(why){if(fire)return;const hz=hero.position.z,list=(window.HOUSES||[]).filter(h=>Math.abs(h.z-hz)<70&&Math.abs(h.z-hz)>8);if(!list.length)return;
+ const h=pick(list),face=h.x<13?1:-1;fire={h,face,fx:h.x+face*h.w/2,power:1,state:"burn",wait:4,buckets:0};fx.visible=true;
+ truck.position.set(14.1,0,STATION);
+ toast("🔥 "+(why||"A house is on fire")+"! The fire force is coming.");siren()}
+function fireFrame(dt){clock+=dt;if(!fire)return;const f=fire,h=f.h;
+ flames.forEach((s,i)=>{const t=(clock*1.3+i*.37)%1,z=((i*.618)%1-.5)*h.d*.9,up=i%3===0;
+  s.position.set(up?h.x+((i*.41)%1-.5)*h.w*.7:f.fx+f.face*.25,(up?h.h:h.h*.3+(i%4)*h.h*.17)+t*1.6,h.z+z);const k=(1.9-t*1.3)*f.power;s.scale.set(k,k*1.5,1);s.material.rotation=Math.sin(clock*7+i)*.25});
+ smoke.forEach((s,i)=>{const t=(clock*.22+i/14)%1;s.position.set(h.x+f.face*t*2+Math.sin(i*5)*1.5,h.h+1+t*11,h.z+Math.cos(i*3)*2-t*3);const k=(1.5+t*5)*(.4+.6*f.power);s.scale.set(k,k,1);s.material.opacity=1-t});
+ glow.position.set(f.fx+f.face*2,h.h*.7,h.z);glow.intensity=(2.2+Math.sin(clock*17)*.6)*f.power;
+ const spraying=f.state==="spray";
+ water.forEach((s,i)=>{s.visible=spraying;if(!spraying)return;const t=(clock*1.4+i/30)%1,x0=f.face>0?10.5:16,x1=f.fx;s.position.set(x0+(x1-x0)*t,1.5+(h.h*.75-1.5)*t+Math.sin(t*Math.PI)*2.2+Math.sin(i*9)*.12,h.z+Math.sin(i*4)*.3*t)});
+ if(f.state==="burn"){f.wait-=dt;if(f.wait<=0){const d=h.z-truck.position.z,step=Math.min(Math.abs(d),22*dt)*Math.sign(d);truck.position.z+=step;truck.rotation.y=d>0?0:Math.PI;
+   if(Math.abs(d)<.5){f.state="spray";truck.rotation.y=0;fighters.forEach((q,i)=>{q.visible=true;q.position.set((f.face>0?10.6:15.9)-i*.2*f.face,.1,h.z+(i?1.6:-1.6));q.rotation.y=f.face>0?-PI2:PI2;q.userData.arm[0].rotation.x=q.userData.arm[1].rotation.x=-1.4});toast("🚒 The fire fighters are spraying water.")}}}
+ else{f.power-=dt/16;if(f.power<=.04)endFire()}}
+function endFire(){box(.06,fire.h.h*.55,fire.h.d*.5,0x1a1512,fire.fx+fire.face*.04,fire.h.h*.62,fire.h.z,fx.parent);fire=null;fx.visible=false;glow.intensity=0;for(const q of fighters)q.visible=false;parkTruck();nextFire=rnd(220,420);toast("✅ The fire is out. The family is safe. Thank you, fire force!")}
+function bucket(){if(!fire)return;if(tired(5))return;S.en-=5;fire.buckets++;fire.power-=.12;S.xp+=15;S.kindness=(S.kindness||0)+1;toast("🪣 You threw a bucket of water! +15 XP");if(fire.power<=.04)endFire()}
 
 // ---- every frame ----
-const f0=extraFrame;let clock=0,nextSurge=70;
-extraFrame=(dt,p)=>{f0(dt,p);if(paused)return;clock+=dt;
- const tm=performance.now()/200|0;for(const s of sirens){const near=Math.abs(s.a.parent&&s.a.parent.visible===false?1e9:0)<1;s.a.visible=s.b.visible=true;s.a.material.color.setHex(tm%2?0xff2020:0x300000);s.b.material.color.setHex(tm%2?0x000030:0x2040ff)}
- for(const o of idle){const g=o.g;if(!g.parent||!g.parent.visible)continue;walk(g,dt,0);const h=g.userData.head;if(h){o.p+=dt;h.rotation.y=Math.sin(o.p*.5)*.5}}
- if(!inside&&!fire&&clock>nextSurge){if(!startFire(p))nextSurge=clock+40;else nextSurge=1e9}
- if(!fire){glow.intensity=0;return}
- const F=fire,t=performance.now()/1000;
- for(const q of F.flames){q.m.scale.set(.8+Math.sin(t*9+q.ph)*.25,(.7+Math.sin(t*7+q.ph*2)*.35)*F.k,.8+Math.cos(t*8+q.ph)*.25);q.m.position.y=q.y*F.k}
- for(const s of F.smoke){s.t=(s.t+dt*.12)%1;s.m.position.set((F.right?1:-1)*s.t*2.5,4+s.t*11,Math.sin(s.t*6+s.t)*2);s.m.scale.setScalar(.8+s.t*2.4);s.m.material.opacity=(1-s.t)*.45*F.k}
- glow.position.set(F.fx+(F.right?-2:2),3,F.z);glow.intensity=F.k*(1.6+Math.sin(t*14)*.4);
- if(F.phase==="burn"){F.t+=dt;if(F.t>=16)dispatch()}
- else if(F.phase==="go"){if(drive(dt,F.path)){F.phase="spray";F.spray=22;
-   crew.forEach((c,i)=>{const side=F.right?1:-1;c.e.g.position.set(F.fx+(F.right?-2.2:2.2),.1,F.z-1.4+i*2.8);c.e.g.rotation.y=F.right?Math.PI/2:-Math.PI/2});toast("The fire fighters begin spraying water.")}}
- else if(F.phase==="spray"){F.spray-=dt;
-  F.drops.forEach((m,i)=>{const c=crew[i%2].e.g.position,u=((t*1.7+i/7)%1);m.visible=true;m.position.set(c.x+(F.fx-c.x)*u,1.5+Math.sin(u*Math.PI)*1.1+u*1.2,c.z+(F.z+(i%3-1)*1.4-c.z)*u)});
-  F.k=Math.max(.15,Math.min(1,F.spray/22+.15));if(F.spray<=0){F.drops.forEach(m=>m.visible=false);F.k=0;finishFire()}}
- else if(F.phase==="return"){crew.forEach(c=>{c.e.g.position.set(c.home.x,.1,c.home.z);c.e.g.rotation.y=c.home.ry});F.k=Math.max(0,F.k-dt);
-  if(drive(dt,F.path)){engine.rotation.y=Math.PI;F.g.parent&&F.g.parent.remove(F.g);F.drops.forEach(m=>scene.remove(m));fire=null;nextSurge=clock+rnd(160,300)}}
- // everyone waits while the engine is on the road
- if(F.phase==="go"||F.phase==="spray")for(const c of cars0()){const dz=Math.abs(c.g.position.z-engine.position.z);if(dz<14&&Math.abs(c.g.position.x-engine.position.x)<7){if(c.fz===undefined)c.fz=c.g.position.z;c.g.position.z=c.fz}else c.fz=undefined}};
-
+let shown=0;
+const f0=extraFrame;
+extraFrame=(dt,p)=>{f0(dt,p);
+ if((shown-=dt)<0){shown=.5;for(const g of nearby)g.visible=!inside&&Math.abs(g.userData.z-p.z)<130;truck.visible=!inside&&(!!fire||Math.abs(STATION-p.z)<130)}
+ if(paused)return;
+ fireFrame(dt);
+ POWER.t-=dt;if(POWER.t<=0){setPower(!POWER.on);if(POWER.on&&Math.random()<.35)startFire("Power surge! A house is burning")}
+ if(!fire&&!inside&&(nextFire-=dt)<0){nextFire=rnd(220,420);startFire()}
+ // drivers slow down for the checkpoint
+ for(const c of cars){if(c.v0===undefined)c.v0=c.v;c.v=Math.abs(c.g.position.z-CHECK)<11?Math.min(c.v0,3):c.v0}
+ march.forEach((m,i)=>{if(Math.abs(p.z+372)>70)return;const a=Math.sin(clock*.5);m.g.position.x=m.x+a*2;m.g.rotation.y=Math.cos(clock*.5)>0?PI2:-PI2;walk(m.g,dt,2.5)})};
 const n0=extraNear;
-extraNear=p=>{if(!inside){
-  if(fire&&(fire.phase==="burn"||fire.phase==="go"||fire.phase==="spray")&&NEAR(p.x,p.z,fire.fx+(fire.right?-3:3),fire.z)<8)return {label:"Help fight the fire",fn:help};
-  for(const h of huts)if(Math.hypot(p.x-h.x,p.z-h.z)<3)return {label:"Talk to the officer",fn:()=>panel("Police checkpoint",["“Good day. Just checking vehicles. Drive carefully, and stop when the government convoy passes.”"],[["Show my papers",()=>toast("“All in order. You can go.”")],["Ask the way",()=>toast("“Straight on. Freetown is behind you, Waterloo is ahead.”")]])}}
- return n0(p)};
-Object.assign(KRIO,{"Help fight the fire":"Ɛlp tɔn di faya","Talk to the officer":"Tɔk to di ɔfisa"});
+extraNear=p=>{const r=n0(p);if(inside||paused||window.CONVOY)return r;
+ if(fire&&Math.abs(p.z-fire.h.z)<6&&Math.abs(p.x-(fire.face>0?-3:24))<9)return {label:"Throw water on the fire",fn:bucket};
+ if(Math.abs(p.z-CHECK)<4.5&&p.x>2.5&&p.x<8&&passed!==S.day)return {label:"Stop at the checkpoint",fn:checkpoint};
+ return r};
+window.SERVICES={startFire,setPower,fire:()=>fire};
 })();

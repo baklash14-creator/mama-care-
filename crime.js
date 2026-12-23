@@ -13,7 +13,7 @@ at(-250,()=>{
  box(2.4,1.3,.08,0x2b2b2b,23.8,1.5,-244);const t=plane(2.2,1.1,textTex(["KUSH CORNER","Danger. Help is free."],"#2b2b2b","#ffd54f",512,256),23.8,1.5,-243.94,0,scene);
  for(const [name,x,z] of KUSH){const g=person(0x555555,0x333333,pick([0x6b4330,0x55301f]));g.position.set(x,.1,z);g.rotation.y=-Math.PI/2;sit(g);g.scale.set(.9,.85,.9);g.rotation.z=.25;scene.add(g);
   poor.push({g,name,x,z,helped:0,gone:false,kush:true})}
- const d=person(0x1c1c1c,0x1c1c1c,0x55301f);box(.36,.14,.34,0x111111,0,2.02,0,d);d.position.set(dealer.x,.1,dealer.z);d.rotation.y=Math.PI;scene.add(d);dealer.g=d});
+ const d=person(0x1c1c1c,0x1c1c1c,0x55301f);box(.27,.1,.28,0x111111,0,2.11,0,d);d.position.set(dealer.x,.1,dealer.z);d.rotation.y=Math.PI;scene.add(d);dealer.g=d});
 function reportDealer(){if(dealer.gone)return;dealer.gone=true;dealer.g.visible=false;S.money+=50;S.xp+=40;S.kindness+=2;SFX&&SFX.mission&&SFX.mission();
  toast("👮 You reported the dealer. Police took him away. Reward Le 50, +40 XP.")}
 function rehab(q){if(S.money<100){toast("Rehab costs Le 100. Kush destroys young lives, so get help early.");return}
@@ -33,7 +33,7 @@ const NT=3;
 function spawnThief(t,fresh){
  const x=pick([-2,23]),z=Math.max(-370,Math.min(80,hero.position.z+(fresh?pick([-1,1])*rnd(40,90):rnd(-300,60))));
  t.g.position.set(x,.1,z);t.g.visible=true;t.mode="patrol";t.dir=pick([-1,1]);t.loot=0;t.t=0}
-for(let i=0;i<NT;i++){const g=person(0x111111,0x1c1c1c,pick([0x6b4330,0x55301f]));box(.36,.14,.34,0x111111,0,2.02,0,g);scene.add(g);
+for(let i=0;i<NT;i++){const g=person(0x111111,0x1c1c1c,pick([0x6b4330,0x55301f]));box(.27,.1,.28,0x111111,0,2.11,0,g);scene.add(g);
  const t={g,mode:"patrol",dir:1,loot:0,t:0};thieves.push(t);spawnThief(t)}
 let cool=40,warned=0;
 function thiefFrame(dt,p){
@@ -118,7 +118,7 @@ function catchThief(t){S.money+=t.loot;S.xp+=25;S.kindness++;toast("👮 You cau
  const n2=extraNear;extraNear=p=>{if(inside==="cabinet"){const d=Math.hypot(p.x-OX,p.z-12.5);if(d<3)return{label:"Leave the cabinet room",fn:()=>{leaveRoom();hero.position.set(22.4,.1,-94)}};if(Math.hypot(p.x-OX,p.z+7)<5)return{label:"Appoint ministers",fn:()=>window.cabinetAppoint()};return null}return n2(p)};
 })();
 // the President's Tesla motorcade
-const M={on:false,tesla:null,cars:[],bikes:[],trail:[],s:0,prevBike:null,horn:0,flash:0,lights:[],ready:false,frozen:0};
+const M={on:false,tesla:null,cars:[],bikes:[],army:[],trail:[],s:0,prevBike:null,horn:0,flash:0,lights:[],ready:false,frozen:0};
 function lightbar(parent,x,y,z){const a=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0xff2020})),b=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),new THREE.MeshBasicMaterial({color:0x2040ff}));
  a.position.set(x-.17,y,z);b.position.set(x+.17,y,z);parent.add(a,b);M.lights.push([a,b])}
 function build(){if(M.ready)return;M.ready=true;
@@ -126,15 +126,16 @@ function build(){if(M.ready)return;M.ready=true;
  box(.9,.3,.05,0x12e6a0,0,1.0,-2.45,M.tesla);
  for(let i=0;i<3;i++){const b=okadaBike(0x1c3d7a);lightbar(b,0,1.25,0);b.visible=false;scene.add(b);M.bikes.push(b)}
  for(let i=0;i<10;i++){const police=i>=8,c=police?buildCar("suv",0x1c3d7a,0xf5f5f5):buildCar(i%2?"suv":"ev",0x101214);if(police)lightbar(c,0,1.95,.3);c.visible=false;scene.add(c);M.cars.push(c);if(window.crewCar)crewCar(c,police||i<2?"police":i%2?"army":"guard")}
- if(window.crewCar)crewCar(M.tesla,"pres")}
+ if(window.crewCar)crewCar(M.tesla,"pres");
+ for(let i=0;i<3;i++){const c=ARMY.pickup();c.visible=false;scene.add(c);M.army.push(c)}}
 function pointAt(s){const T=M.trail;let i=T.length-1;while(i>0&&T[i].s>s)i--;const a=T[i],b=T[Math.min(i+1,T.length-1)],k=b.s>a.s?(s-a.s)/(b.s-a.s):0;
  return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,r:Math.atan2(b.x-a.x,b.z-a.z)}}
-function start(){build();M.on=true;M.prevBike=S.bike;S.bike=S.day;const p=hero.position,sg=p.z>20?-1:1;
+function start(){build();M.on=true;window.CONVOY=true;M.prevBike=S.bike;S.bike=S.day;const p=hero.position,sg=p.z>20?-1:1;
  M.trail=[];for(let j=70;j>=0;j--)M.trail.push({x:p.x,z:p.z+sg*j,s:70-j});M.s=70;
- M.tesla.visible=true;for(const v of [...M.bikes,...M.cars])v.visible=true;
- toast("🚔 Presidential motorcade! Police lead the way, every car waits and the toll gate is free.");SFX&&SFX.horn&&SFX.horn()}
-function stop(){M.on=false;S.bike=M.prevBike===S.day?undefined:M.prevBike;if(S.bike===S.day)S.bike=undefined;
- for(const v of [...M.bikes,...M.cars])v.visible=false;M.tesla.position.set(hero.position.x+(hero.position.x>12?-3:3),0,hero.position.z);hero.visible=true;
+ M.tesla.visible=true;for(const v of [...M.bikes,...M.cars,...M.army])v.visible=true;M.fresh=true;M.dir=sg;
+ toast("🚔 You drive your car. Police, soldiers and the convoy follow you.");SFX&&SFX.horn&&SFX.horn()}
+function stop(){M.on=false;window.CONVOY=false;sirenOff();for(const c of cars)c.g.visible=true;for(const g of window.PARKED||[])g.visible=true;S.bike=M.prevBike===S.day?undefined:M.prevBike;if(S.bike===S.day)S.bike=undefined;
+ for(const v of [...M.bikes,...M.cars,...M.army])v.visible=false;M.tesla.position.set(hero.position.x+(hero.position.x>12?-3:3),0,hero.position.z);hero.visible=true;
  toast("You got out of the Tesla. The motorcade stands by.")}
 function motorFrame(dt,p){
  if(!S.president){if(M.ready&&!M.on)M.tesla.visible=false;return}
@@ -144,17 +145,29 @@ function motorFrame(dt,p){
  const L=M.trail[M.trail.length-1],dd=Math.hypot(p.x-L.x,p.z-L.z);
  if(dd>.4){M.trail.push({x:p.x,z:p.z,s:L.s+dd});M.s=L.s+dd;if(M.trail.length>900)M.trail.splice(0,300)}
  M.tesla.position.set(p.x,0,p.z);M.tesla.rotation.y=hero.rotation.y;
- const h=hero.rotation.y,fx=Math.sin(h),fz=Math.cos(h),rx=fz,rz=-fx;
- const fr=(d,off)=>({x:p.x+fx*d+rx*off,z:p.z+fz*d+rz*off,r:h});
- const pl=[[M.bikes[0],fr(9,-1.1)],[M.bikes[1],fr(12,1.1)],[M.bikes[2],fr(15,-1.1)],[M.cars[0],fr(22,0)],[M.cars[1],fr(29,0)],
+ const h=hero.rotation.y,fz=Math.cos(h);
+ // the escort in front stays on the road: turning your own car does not swing them around
+ if(dd>.4&&Math.abs(fz)>.6)M.dir=Math.sign(fz);const way=M.dir||-1;
+ const fr=(d,off)=>({x:13+off,z:p.z+way*d,r:way>0?0:Math.PI});
+ const pl=[[M.bikes[0],fr(9,-1.1)],[M.bikes[1],fr(12,1.1)],[M.bikes[2],fr(15,-1.1)],[M.army[0],fr(22,0)],[M.cars[0],fr(29,0)],[M.cars[1],fr(36,0)],
   ...M.cars.slice(2).map((c,i)=>{const q=pointAt(Math.max(0,M.s-(7+i*6)));return[c,{x:q.x,z:q.z,r:q.r}]})];
- let zlo=p.z,zhi=p.z;
- for(const [v,q] of pl){v.position.set(Math.max(-3,Math.min(24,q.x)),0,q.z);v.rotation.y=q.r;zlo=Math.min(zlo,q.z);zhi=Math.max(zhi,q.z)}
+ [55,62].forEach((d,i)=>{const q=pointAt(Math.max(0,M.s-d));pl.push([M.army[i+1],q])});
+  const ease=M.fresh?1:Math.min(1,dt*12);M.fresh=false;
+ // each driver steers itself smoothly towards its place in the convoy
+ for(const [v,q] of pl){const tx=Math.max(-3,Math.min(24,q.x));v.position.x+=(tx-v.position.x)*ease;v.position.z+=(q.z-v.position.z)*ease;v.rotation.y+=Math.atan2(Math.sin(q.r-v.rotation.y),Math.cos(q.r-v.rotation.y))*ease}
  paidUntil=performance.now()+1500;M.flash+=dt;const f=Math.floor(M.flash*5)%2;for(const [a,b] of M.lights){a.material.color.setHex(f?0xff2020:0x300000);b.material.color.setHex(f?0x000030:0x2040ff)}
  M.horn-=dt;if(M.horn<=0&&Math.hypot(move.x,move.y)>.1){M.horn=3.2;SFX&&SFX.horn&&SFX.horn()}
- // all other traffic waits while the motorcade is near, then carries on
- let held=0;for(const c of cars){const z=c.g.position.z;if(z>zlo-14&&z<zhi+22){if(c.pz!==undefined)c.g.position.z=c.pz;held++}else c.pz=z}
- if(held>2&&M.frozen<=0){M.frozen=12;toast("🚦 Traffic is waiting for the President.")}M.frozen-=dt}
+ // the road is cleared: no other vehicle in front of the convoy, beside it or behind it
+ for(const c of cars)c.g.visible=false;for(const g of window.PARKED||[])g.visible=false;
+ siren3(S.sound&&!paused&&!document.hidden)}
+// a police siren that wails up and down for as long as the convoy moves
+let wail=null;
+function siren3(on){if(!ac)return;if(!wail){if(!on)return;const out=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),sweep=ac.createOscillator(),depth=ac.createGain();
+  o.type="sawtooth";o2.type="square";o.frequency.value=850;o2.frequency.value=854;sweep.type="triangle";sweep.frequency.value=.55;depth.gain.value=330;
+  sweep.connect(depth);depth.connect(o.frequency);depth.connect(o2.frequency);o.connect(out);o2.connect(out);out.connect(master);o.start();o2.start();sweep.start();wail={out,all:[o,o2,sweep]}}
+ wail.out.gain.value=on?.07:0}
+function sirenOff(){if(!wail)return;for(const o of wail.all)o.stop();wail.out.disconnect();wail=null}
+window.TESLA={on:()=>M.on,call(){build();const p=hero.position;M.placed=true;M.tesla.position.set(p.x+(p.x>12?-3.5:3.5),0,p.z);M.tesla.visible=true;toast("🚔 Your Tesla is here. Tap Get in.")}};
 const n0=extraNear;extraNear=p=>{
  const base=n0(p);
  if(!S.president||inside||paused||(typeof trip==="object"&&trip))return base;

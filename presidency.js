@@ -48,7 +48,7 @@ VIEWS.president=b=>{
  line(b,"His/Her Excellency "+(S.name||"the President")+", President of Sierra Leone · "+S.party.name);
  bar(b,"Approval",S.approval,"#12e6a0");bar(b,"Respect",S.respect,"#ffd54a");
  line(b,"Salary: Le 1,000 a day · Treasury (your cash): Le "+S.money.toLocaleString("en-US"));
- line(b,"Security: 2 bodyguards, police outriders and a motorcade of 3 bikes and 10 cars.");
+ line(b,"Security: 2 bodyguards, police outriders and a convoy of 3 bikes, 10 cars and 3 army trucks with soldiers.");
  line(b,"Powers: sign decisions at State House, appoint ministers, free toll gate, a lodge at Hill Station.");
  line(b,"Term ends on day "+S.term+" (now day "+S.day+").");
  act(b,"Address the nation (once a day)",()=>{if(S.nationDay===S.day)return toast("You spoke today.");if(S.en<10)return toast("You are too tired.");S.nationDay=S.day;S.en-=10;S.approval=Math.min(92,S.approval+2);gain("respect",4);S.xp+=40;toast("The nation listens. Respect +4")});

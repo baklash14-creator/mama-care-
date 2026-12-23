@@ -96,7 +96,7 @@ const meet0=meet;meet=f=>{count("greet");meet0(f)};
 const toast0=toast;toast=m=>{if(/^(Sweet!|Delivered)/.test(m))count("eat");if(/^Shift done/.test(m))count("shift");if(/^Passenger dropped/.test(m)){count("trip");if(S.van){const f=+m.replace(/\D/g,"");S.money+=f;m="Passengers dropped. +Le "+f*2}}if(/^GOAL/.test(m)){count("goal");sfx.goal()}if(/^Mission done/.test(m))sfx.done();toast0(m)};
 
 // ---- poda-poda ----
-const van=car(0x1b8f4d,0xf5f5f5,0,1,true).g;cars.pop();van.visible=false;
+const van=car(0x1b8f4d,0xf5f5f5,0,1,true).g;van.visible=false;
 const bike0=rentBike;rentBike=()=>{S.van=false;bike0()};
 VIEWS.van=b=>{line(b,"Drive your own poda-poda. Passengers pay double the okada fare.");
  if(riding()&&S.van){line(b,"You are driving. Follow the arrow.");act(b,"Return the poda-poda",()=>{S.bike=0;S.ride=null;S.van=false})}

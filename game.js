@@ -9,7 +9,7 @@ try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
 if(S.name===undefined){S.name=USER.name;S.skin=USER.skin;S.made=true;if(S.shirt===undefined)S.shirt=USER.shirt}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Side streets that branch off the main road (s=1 east, s=-1 west). Used by the world, the hills and streets.js.
-const STREETS=[{n:"Pademba Road",z:-112,s:1},{n:"Rawdon Street",z:-142,s:1},{n:"Wellington Street",z:-282,s:1},{n:"Kissy Road",z:-326,s:1},{n:"Wilkinson Road",z:-130,s:-1},{n:"Bathurst Street",z:-194,s:-1},{n:"Circular Road",z:-232,s:-1},{n:"Bai Bureh Road",z:-322,s:-1},{n:"Howe Street",z:-92,s:-1},{n:"Gloucester Street",z:-162,s:-1},{n:"Charlotte Street",z:-176,s:1},{n:"Garrison Street",z:-358,s:-1},{n:"Siaka Stevens Street",z:-368,s:1}];
+const STREETS=[{n:"Pademba Road",z:-112,s:1},{n:"Rawdon Street",z:-142,s:1},{n:"Wellington Street",z:-282,s:1},{n:"Kissy Road",z:-326,s:1},{n:"Wilkinson Road",z:-130,s:-1},{n:"Bathurst Street",z:-194,s:-1},{n:"Circular Road",z:-232,s:-1},{n:"Bai Bureh Road",z:-322,s:-1},{n:"Howe Street",z:-92,s:-1},{n:"Gloucester Street",z:-162,s:-1},{n:"Charlotte Street",z:-176,s:1},{n:"Garrison Street",z:-358,s:-1},{n:"Siaka Stevens Street",z:-368,s:1},{n:"Masiaka Road",z:-420,s:-1},{n:"Bo Road",z:-448,s:1},{n:"Makeni Road",z:-500,s:-1},{n:"Kenema Road",z:-540,s:1},{n:"Koidu Road",z:-590,s:-1},{n:"Port Loko Road",z:-630,s:1},{n:"Kabala Road",z:-680,s:-1},{n:"Moyamba Road",z:-724,s:1},{n:"Bonthe Road",z:-758,s:-1}];
 const nearSt=(side,z,pad)=>STREETS.some(t=>t.s===side&&Math.abs(z-t.z)<pad);
 const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 
@@ -55,7 +55,7 @@ function facade(c){return new THREE.MeshLambertMaterial({map:canvasTex(256,256,g
 const zinc=()=>new THREE.MeshLambertMaterial({map:canvasTex(256,256,g=>{for(let x=0;x<256;x+=16){g.fillStyle=pick(["#8f4a30","#9c5636","#7d8389","#a3603c"]);g.fillRect(x,0,16,256);g.fillStyle="#0004";g.fillRect(x,0,4,256);g.fillStyle="#fff3";g.fillRect(x+7,0,3,256)}for(let i=0;i<60;i++){g.fillStyle="#5c2a1455";g.fillRect(rnd(0,256),rnd(0,256),rnd(4,18),rnd(4,30))}},2,2)});
 const roofGeo=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1,true).rotateY(Math.PI/4).toNonIndexed();roofGeo.computeVertexNormals();
 function roof(x,z,w,h,d,m){const rh=1+Math.min(w,d)*.14,r=mesh(roofGeo,m,x,h+.3+rh/2,z);r.scale.set(w+.9,rh,d+.9)}
-function building(x,z,w,h,d,color){const m=zinc();box(w,h,d,facade(color),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,m);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
+function building(x,z,w,h,d,color){const m=zinc();box(w,h,d,facade(color),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,m);NATURE.ledges(x,z,w,h,d);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
 const PLACES=[
  {id:"bank",name:"Salone Bank",z:-30,c:"#dfe6ee",sign:"#0d3b7a"},
  {id:"market",name:"Big Market",z:-10,c:"#f2c46d",sign:"#b3261e"},
@@ -69,13 +69,13 @@ for(let z=-56;z<=60;z+=20)building(-9,z+1,7,rnd(5,9),5,pick(["#e7e1d3","#b8d4ea"
 const names=["Phone Credit","Barber Shop","Provisions","Tailor","Bakery","Pharmacy","Photo Studio"];
 for(let z=-60,i=0;z<=62;z+=13,i++){const h=rnd(5,10);building(29,z,8,h,11,pick(["#f4e3b2","#cfe3f7","#f7c9b6","#d6efc7","#eee"]));plane(8,1.5,textTex([names[i%names.length]],pick(["#0d3b7a","#b3261e","#136f3a","#111"]),"#fff"),24.9,3,z,-Math.PI/2)}
 // hills with houses and a mast
-for(const [x,z,r,h] of [[-165,-115,45,30],[165,-105,35,22],[-165,-200,40,24],[170,-300,45,26]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(0x3f7d45));m.position.set(x,h/2-2,z);scene.add(m);
+for(const [x,z,r,h] of [[-165,-115,45,30],[165,-105,35,22],[-165,-200,40,24],[170,-300,45,26]]){const m=new THREE.Mesh(NATURE.hill(r,h),NATURE.hillMat);m.position.set(x,h/2-2,z);scene.add(m);
  for(let i=0;i<22;i++){const a=rnd(-1.4,1.4),t=rnd(.15,.7),R=r*(1-t),px=x+Math.sin(a)*R,pz=z+Math.cos(a)*R,py=h*t-1;box(2.4,1.8,2,pick([0xffffff,0xf4e3b2,0xf7c9b6]),px,py,pz);box(2.8,.5,2.4,0xb5472f,px,py+1.1,pz)}}
 box(.4,14,.4,0xd23b2f,-75,34,-115);
-const leafMat=new THREE.MeshLambertMaterial({map:canvasTex(128,256,g=>{g.strokeStyle="#2f7d34";g.lineWidth=4;for(let y=8;y<250;y+=8){const w=Math.sin(y/256*Math.PI)*60;g.strokeStyle=y%16?"#2f7d34":"#4a9a3c";g.beginPath();g.moveTo(64,y);g.lineTo(64-w,y+22);g.moveTo(64,y);g.lineTo(64+w,y+22);g.stroke()}g.fillStyle="#7a8a3a";g.fillRect(62,0,4,256)}),side:THREE.DoubleSide,alphaTest:.4});
-const frond=new THREE.PlaneGeometry(1.5,4,1,8);{const a=frond.attributes.position;for(let i=0;i<a.count;i++){const t=(a.getY(i)+2)/4;a.setXYZ(i,a.getX(i),.9*Math.sin(t*2.4)-t*t*1.1,t*3.8)}frond.computeVertexNormals()}
+const leafMat=NATURE.frondMat;
+const frond=new THREE.PlaneGeometry(1.9,4,1,8);{const a=frond.attributes.position;for(let i=0;i<a.count;i++){const t=(a.getY(i)+2)/4;a.setXYZ(i,a.getX(i),.9*Math.sin(t*2.4)-t*t*1.1,t*3.8)}frond.computeVertexNormals()}
 function palm(x,z){const h=rnd(5,7);mesh(new THREE.CylinderGeometry(.16,.3,h,9),0x8a6f4d,x,h/2,z);for(let i=1;i<9;i++)mesh(new THREE.TorusGeometry(.29-i*.014,.03,5,10),0x6e5538,x,h*i/9,z).rotation.x=Math.PI/2;
- for(let i=0;i<8;i++){const l=mesh(frond,leafMat,x,h,z);l.rotation.y=i*.785+rnd(-.2,.2);l.receiveShadow=false}}
+ for(let i=0;i<12;i++){const l=mesh(frond,leafMat,x,h-(i%3)*.12,z);l.rotation.y=i*.524+rnd(-.2,.2);l.rotation.x=(i%3)*.22-.18;l.receiveShadow=false}for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.17,8,6),0x6b7a2a,x+Math.cos(i*1.6)*.22,h-.28,z+Math.sin(i*1.6)*.22)}
 for(let z=-55;z<60;z+=17){palm(6,z+4);palm(24,z)}
 function umbrella(x,z){box(.1,2.2,.1,0x555555,x,1.1,z);const m=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,8),mat(pick([0xe53935,0xfdd835,0x1e88e5,0x43a047])));m.position.set(x,2.4,z);scene.add(m);box(1.8,.8,1,0x8a5a33,x,.5,z);
  for(let i=0;i<8;i++)box(.2,.2,.2,pick([0xe53935,0xfdd835,0x43a047,0xff7043]),x+rnd(-.7,.7),1,z+rnd(-.35,.35))}
@@ -136,7 +136,7 @@ const skyMat=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWri
 const dome=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),skyMat);scene.add(dome);
 
 // ---- Lumley beach, football and the okada ----
-const MAXZ=98,OUTDOORS={x0:-3.9,x1:24.5,z0:-385,z1:98},BOUNDS={...OUTDOORS};
+const MAXZ=98,OUTDOORS={x0:-3.9,x1:24.5,z0:-1585,z1:98},BOUNDS={...OUTDOORS};
 box(60,.24,30,surface("#e8cf9a",["#d9bb80","#f4e0b4","#c9ab74"],2500,10,5),8,0,87);
 const sea=box(220,.2,80,new THREE.MeshPhongMaterial({color:new THREE.Color("#1d7fb0").convertSRGBToLinear(),shininess:120,specular:0x88bbcc}),0,-.02,142);
 box(60,.26,1.2,0xf2fbff,8,0,101.6);
@@ -254,19 +254,19 @@ function sfxTick(dt,p,moving,fast){
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,4),new THREE.MeshBasicMaterial({color:0xffd54a}));arrow.rotation.x=Math.PI;scene.add(arrow);
 // slower phones: drop shadows and sharpness so the game stays smooth
 let slow=0,frames=0,light=false;
-function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
+function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  if(!light&&raw<1){slow+=raw;if(++frames===90){if(slow/frames>.04){light=true;sun.castShadow=false;renderer.setPixelRatio(1);resize()}slow=frames=0}}const p=hero.position;
  let moving=false,fastNow=false;
  if(!paused){
   let mx=move.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=move.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   const mag=typeof trip==="object"&&trip?0:Math.min(1,Math.hypot(mx,my)),fast=(running||keys.ShiftLeft)&&stamina>1&&mag>.1;
-  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag*(typeof wade==="number"?wade:1);p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8);moving=true;fastNow=fast}else walk(hero,dt,0);
+  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(window.CONVOY?(fast?32:24):riding()?(fast?15:10):(fast?8.5:4.2))*mag*(typeof wade==="number"?wade:1);p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8);moving=true;fastNow=fast}else walk(hero,dt,0);
   stamina=Math.max(0,Math.min(100,stamina+(fast?-18:12)*dt));
   S.hour+=dt/20;if(S.hour>=24){S.hour-=24;S.day++}
   S.en=Math.max(0,S.en-dt*(S.sick?.3:.12));if(S.en<=0)S.hp=Math.max(20,S.hp-dt*.5);
   for(const f of folk){if(f.stop>0){f.stop-=dt;walk(f.g,dt,0);continue}f.g.position.z+=f.dir*f.v*dt;if(Math.abs(f.g.position.z)>LEN)f.dir=-Math.sign(f.g.position.z);f.g.rotation.y=f.dir>0?0:Math.PI;walk(f.g,dt,f.v*1.6)}
   for(const c of cars){const cz=c.g.position.z,ahead=(p.z-cz)*c.dir;const blocked=[p,...(typeof animals==="object"?animals.map(a=>a.g.position):[])].some(o=>{const q=(o.z-cz)*c.dir;return Math.abs(o.x-c.g.position.x)<1.8&&q>0&&q<6})||(typeof TOLL==="number"&&!gateOpen()&&(TOLL-cz)*c.dir>2&&(TOLL-cz)*c.dir<4&&(c.wait=(c.wait||0)+dt)<2);
-   if(!blocked){c.g.position.z+=c.dir*c.v*dt}if(typeof TOLL==="number"&&Math.abs(TOLL-cz)>8)c.wait=0;if(c.g.position.z>70)c.g.position.z=-385;else if(c.g.position.z<-385)c.g.position.z=70}
+   if(!blocked){c.g.position.z+=c.dir*c.v*dt}if(typeof TOLL==="number"&&Math.abs(TOLL-cz)>8)c.wait=0;if(c.g.position.z>70)c.g.position.z=-1585;else if(c.g.position.z<-1585)c.g.position.z=70}
  }
  if(!paused)football(dt,p,running);
  sfxTick(dt,p,moving,fastNow);
@@ -275,7 +275,8 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  for(const q of PLACES){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<best){best=d;near={label:"Enter "+q.name,fn:ACTIONS[q.id]}}}
  for(const f of folk){const d=Math.hypot(p.x-f.g.position.x,p.z-f.g.position.z);if(d<Math.min(best,2)){best=d;near={label:(S.goods?"Talk or sell to ":"Greet ")+f.name,fn:()=>meet(f)}}}
  if(job&&S.ride&&!S.ride.on&&Math.hypot(p.x-job.x,p.z-job.z)<3)near={label:"Pick up passenger",fn:()=>{S.ride.on=true;toast("Take me to "+stopAt(S.ride.to).name+"!")}};
- if(typeof extraNear==="function"){near=extraNear(p)||near;extraFrame(dt,p)}
+ // a mistake in one extra must not stop the picture from being drawn
+ if(typeof extraNear==="function")try{near=extraNear(p)||near;extraFrame(dt,p)}catch(e){console.error(e)}
  if(typeof trip==="object"&&trip)near=null;
  $("#act").hidden=!near||paused;if(near&&$("#act").textContent!==near.label)$("#act").textContent=near.label;
  const goal=PLACES.find(q=>q.id===STEPS[S.step][2]);const mark=job||goal||(S.step===9?{x:8,z:92}:null);arrow.visible=!!mark;if(mark){arrow.position.set(mark.x,4+Math.sin(now/250)*.3,mark.z);arrow.rotation.y=now/500}
@@ -284,6 +285,8 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  const day=Math.max(.3,Math.min(1,Math.sin((S.hour-5)/15*Math.PI)*1.6));sun.intensity=1.15*day;sky.intensity=.22+.33*day;skyMat.color.setScalar(day);scene.fog.color.setRGB(.62*day,.76*day,.86*day+.02);dome.position.copy(p);sun.position.set(p.x+18,34,p.z+14);sun.target.position.copy(p);
  if((hudT+=dt)>.25){hudT=0;if(p.x<100){S.x=p.x;S.z=p.z}hud();drawMap();if(!S.gone)save()}
  if(typeof weatherLight==="function")weatherLight(dt);
- renderer.render(scene,cam);requestAnimationFrame(frame)}
-yaw=Math.PI;hero.rotation.y=Math.PI;hud();drawMap();requestAnimationFrame(frame);
+ renderer.render(scene,cam)}
+yaw=Math.PI;hero.rotation.y=Math.PI;hud();drawMap();
+// start only after every script has loaded: some frames use things that later files define
+addEventListener("DOMContentLoaded",()=>requestAnimationFrame(frame));
 if(!S.job&&S.step===0)panel("Welcome, "+S.name+"!",["You have just arrived in Freetown with Le 500.","Move with the round stick. Drag the screen to look around. Follow the yellow arrow."],[]);

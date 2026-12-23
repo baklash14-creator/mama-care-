@@ -4,7 +4,7 @@ const flat=(g,x,z,sx,sz,col,op,y=.03)=>{const m=new THREE.Mesh(g,new THREE.MeshL
 const disc=new THREE.CircleGeometry(1,14),puddles=[];
 // worn road: potholes, tar patches, cracks and puddles. They are seeded so every visit looks the same.
 let seed=7;const rr=(a,b)=>{seed=(seed*16807)%2147483647;return a+(seed/2147483647)*(b-a)};
-for(let z=40;z>-380;z-=rr(14,26))at(z,()=>{
+for(let z=40;z>-780;z-=rr(14,26))at(z,()=>{
  const x=rr(9.6,16.4);
  if(rr(0,1)<.55){flat(disc,x,z,rr(.35,.7),rr(.3,.55),0x1d1d1f,.9);flat(disc,x+.05,z,rr(.5,.9),rr(.45,.7),0x333336,.55,.025)}
  else flat(disc,x,z,rr(.9,1.6),rr(.5,1.2),0x2b2b2e,.75,.028);

@@ -65,7 +65,7 @@ const MK={
 // the long road gets fast cars, electric cars, SUVs, keke and poda-poda
 for(const [k,x,dir,v] of [["super",11.9,1,12.5],["super",11.9,1,12.5],["hyper",11.9,1,12.5],["ev",14.1,-1,9],["ev",14.1,-1,9],["suv",14.1,-1,9],["suv",14.1,-1,9],["keke",16,-1,5],["keke",10,1,5],["keke",16,-1,5],["poda",10,1,5.5],["poda",16,-1,5.5],["poda",10,1,5.5],["poda",16,-1,5.5],["okada",8,1,8],["okada",8,1,8],["okada",18,-1,8],["okada",18,-1,8]]){
  const g=MK[k]();g.position.set(x,0,rnd(-370,50));g.rotation.y=dir>0?0:Math.PI;scene.add(g);cars.push({g,dir,v,kind:k})}
-function parkCar(g,x,z,face){g.position.set(x,0,z);g.rotation.y=face>0?0:Math.PI;scene.add(g)}
+function parkCar(g,x,z,face){(window.PARKED||=[]).push(g);g.position.set(x,0,z);g.rotation.y=face>0?0:Math.PI;scene.add(g)}
 
 // ---- street details ----
 const lampGlow=new THREE.MeshBasicMaterial({color:0xfff2b0});

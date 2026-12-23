@@ -62,3 +62,6 @@ Uses three.js r149 (MIT), included as `three.min.js`.
 - Greet a street person to make friends, then choose **Ask to be my partner**.
 - At your rented house choose **Spend the night with your partner**. The screen fades (nothing is shown). A pregnancy may follow: if you are a woman you are expecting, otherwise your partner is.
 - Check-ups and the birth are at the Maternity Hospital. If the due day passes the baby comes early wherever you are. Each baby gets a name and vaccine visits; earlier babies stay as your children. Some women in the crowd carry a baby on their back.
+
+## Merged features
+crowd.js (people, stalls, animals), animals.js (realistic animals), convoy.js (government convoy, arrests), crew.js (soldiers/police inside convoy cars) and family.js (partner, pregnancy, birth) now sit on top of main's barracks, fire station, EDSA, village and bigger country.
