@@ -254,7 +254,7 @@ function sfxTick(dt,p,moving,fast){
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,4),new THREE.MeshBasicMaterial({color:0xffd54a}));arrow.rotation.x=Math.PI;scene.add(arrow);
 // slower phones: drop shadows and sharpness so the game stays smooth
 let slow=0,frames=0,light=false;
-function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
+function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  if(!light&&raw<1){slow+=raw;if(++frames===90){if(slow/frames>.04){light=true;sun.castShadow=false;renderer.setPixelRatio(1);resize()}slow=frames=0}}const p=hero.position;
  let moving=false,fastNow=false;
  if(!paused){
@@ -275,7 +275,8 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  for(const q of PLACES){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<best){best=d;near={label:"Enter "+q.name,fn:ACTIONS[q.id]}}}
  for(const f of folk){const d=Math.hypot(p.x-f.g.position.x,p.z-f.g.position.z);if(d<Math.min(best,2)){best=d;near={label:(S.goods?"Talk or sell to ":"Greet ")+f.name,fn:()=>meet(f)}}}
  if(job&&S.ride&&!S.ride.on&&Math.hypot(p.x-job.x,p.z-job.z)<3)near={label:"Pick up passenger",fn:()=>{S.ride.on=true;toast("Take me to "+stopAt(S.ride.to).name+"!")}};
- if(typeof extraNear==="function"){near=extraNear(p)||near;extraFrame(dt,p)}
+ // a mistake in one extra must not stop the picture from being drawn
+ if(typeof extraNear==="function")try{near=extraNear(p)||near;extraFrame(dt,p)}catch(e){console.error(e)}
  if(typeof trip==="object"&&trip)near=null;
  $("#act").hidden=!near||paused;if(near&&$("#act").textContent!==near.label)$("#act").textContent=near.label;
  const goal=PLACES.find(q=>q.id===STEPS[S.step][2]);const mark=job||goal||(S.step===9?{x:8,z:92}:null);arrow.visible=!!mark;if(mark){arrow.position.set(mark.x,4+Math.sin(now/250)*.3,mark.z);arrow.rotation.y=now/500}
@@ -284,6 +285,8 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  const day=Math.max(.3,Math.min(1,Math.sin((S.hour-5)/15*Math.PI)*1.6));sun.intensity=1.15*day;sky.intensity=.22+.33*day;skyMat.color.setScalar(day);scene.fog.color.setRGB(.62*day,.76*day,.86*day+.02);dome.position.copy(p);sun.position.set(p.x+18,34,p.z+14);sun.target.position.copy(p);
  if((hudT+=dt)>.25){hudT=0;if(p.x<100){S.x=p.x;S.z=p.z}hud();drawMap();if(!S.gone)save()}
  if(typeof weatherLight==="function")weatherLight(dt);
- renderer.render(scene,cam);requestAnimationFrame(frame)}
-yaw=Math.PI;hero.rotation.y=Math.PI;hud();drawMap();requestAnimationFrame(frame);
+ renderer.render(scene,cam)}
+yaw=Math.PI;hero.rotation.y=Math.PI;hud();drawMap();
+// start only after every script has loaded: some frames use things that later files define
+addEventListener("DOMContentLoaded",()=>requestAnimationFrame(frame));
 if(!S.job&&S.step===0)panel("Welcome, "+S.name+"!",["You have just arrived in Freetown with Le 500.","Move with the round stick. Drag the screen to look around. Follow the yellow arrow."],[]);
