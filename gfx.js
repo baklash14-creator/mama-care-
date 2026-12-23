@@ -91,7 +91,7 @@ function light(){const h=S.hour,w=typeof wet==="number"?wet:0,elev=Math.sin((h-6
  sky.color.copy(mix(mix(lin(0x55689c),lin(0xcfe2ff),dayF),lin(0xffc9a0),gold*.5));sky.groundColor.setHex(0x7a5a42);
  sky.intensity=.24+.26*dayF+(typeof flash==="number"?flash*3:0);
  renderer.toneMappingExposure=.92+.08*night;
- const dusk=smooth(.55,.05,elev);for(const m of lights)m.emissiveIntensity=dusk*1.1;
+ const dusk=smooth(.55,.05,elev);for(const m of lights)m.emissiveIntensity=dusk*1.1*(typeof POWER==="object"&&!POWER.on?0:1);
  lamp.intensity=dusk*1.1;lamp.position.set(p.x+1,3.6,p.z+1);
  waves.offset.set(performance.now()/26000%1,performance.now()/17000%1);
  refreshEnv()}

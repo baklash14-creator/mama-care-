@@ -76,7 +76,7 @@ function cabinet(){panel("President's office",["Approval: "+Math.round(S.approva
  ...LAWS.filter(([k])=>!S.laws[k]).map(([k,n])=>[n,()=>{if(S.laws.day===S.day)return toast("One decision a day, Your Excellency.");S.laws[k]=true;S.laws.day=S.day;S.approval=Math.min(92,S.approval+8);toast("It is now law. The people are happy.")}]),
  ["See the cabinet room",leave(()=>window.cabinetRoom&&cabinetRoom())],["Appoint cabinet ministers",()=>window.cabinetAppoint&&cabinetAppoint()],["Address the nation",()=>{if(doneToday("speech"))return toast("You spoke today.");S.campaign.done.speech=true;S.approval=Math.min(92,S.approval+3);say("President "+(S.name||""),"My people, we go build Salone together.")}],["Visit the State House",()=>toast("The guards salute you.")]])}
 const enterState=ACTIONS.statehouse;ACTIONS.statehouse=()=>S.president?cabinet():enterState();
-const guards=[0,1].map(()=>{const q=person(0x111111,0x111111,pick(skins));box(.3,.06,.05,0x111111,0,2,.23,q);q.visible=false;return q});
+const guards=[0,1].map(()=>{const q=person(0x111111,0x111111,pick(skins));box(.2,.045,.03,0x111111,0,1.958,.142,q);q.visible=false;return q});
 
 // ---- the Politics app ----
 APPS.push(["politics","🗳️","Politics"]);
