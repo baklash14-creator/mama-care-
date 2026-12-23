@@ -10,7 +10,7 @@ const facades={},fac=c=>facades[c]||(facades[c]=facade(c)),roofs=[zinc(),zinc(),
 function house(x,z,w,h,d,c){(window.HOUSES||=[]).push({x,z,w,h,d});box(w,h,d,fac(c),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,pick(roofs));NATURE.ledges(x,z,w,h,d);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
 
 // ---- the long road ----
-const END=-390,grass=surface("#6f8f48",["#5d7c3a","#88a35a","#8a7350"],2600,14,4,redEarth),tar=surface("#45474b",["#35373a","#5a5d62","#6b6b68"],3000,2,6),walkL=paving(3,10),walkR=paving(2,10);
+const END=-790,grass=surface("#6f8f48",["#5d7c3a","#88a35a","#8a7350"],2600,14,4,redEarth),tar=surface("#45474b",["#35373a","#5a5d62","#6b6b68"],3000,2,6),walkL=paving(3,10),walkR=paving(2,10);
 for(let z=-95;z>END-30;z-=40)at(z,()=>{box(120,1,40,grass,0,-.57,z);box(12,.1,40,tar,13,.001,z);box(11,.2,40,walkL,1.5,0,z);box(6,.2,40,walkR,22,0,z)});
 for(let z=-80;z>END;z-=8)at(z,()=>{box(.25,.02,3.5,0xf5f1d0,13,.07,z);for(const x of [7.1,18.9])box(.4,.25,4,0xf2c230,x,.1,z)});
 const colours=["#e7e1d3","#b8d4ea","#f1d6a8","#f4e3b2","#f7c9b6","#d6efc7"];

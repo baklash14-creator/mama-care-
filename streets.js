@@ -1,7 +1,7 @@
 // Side streets: cross streets with corners, shops, offices, schools, banks, markets, stops, police, hawkers, traffic and an ambulance.
 "use strict";
 (()=>{
-const WX0=-96,WX1=-4,EX0=25,EX1=106,W=9;
+const WX0=-150,WX1=-4,EX0=25,EX1=160,W=9;
 const base={x0:BOUNDS.x0,x1:BOUNDS.x1,z0:BOUNDS.z0,z1:BOUNDS.z1};
 const band=(z,pad)=>STREETS.find(t=>Math.abs(z-t.z)<=pad);
 // walk limits: the main road corridor, plus the street you are standing on
@@ -12,7 +12,7 @@ Object.defineProperty(BOUNDS,"z0",{get(){if(inside||!onSide(hero.position.x))ret
 Object.defineProperty(BOUNDS,"z1",{get(){if(inside||!onSide(hero.position.x))return base.z1;const t=band(hero.position.z,4.6);return t?t.z+4.4:base.z1},set(v){base.z1=v}});
 
 // ---- ground beyond the old edge of the world ----
-for(let z=80;z>-400;z-=40)at(z,()=>{box(110,1,40,grass,115,-.57,z);box(110,1,40,grass,-115,-.57,z)});
+for(let z=80;z>-820;z-=40)at(z,()=>{box(150,1,40,grass,132,-.57,z);box(150,1,40,grass,-132,-.57,z)});
 
 // ---- named buildings on the streets: [street name, side of street (+1 or -1), distance from the main road, id, name, sign colour, wall colour, height] ----
 const SPOTS=[
@@ -121,9 +121,9 @@ const frame1=extraFrame;
 extraFrame=(dt,p)=>{frame1(dt,p);
  const t=performance.now();lightA.visible=(t/220|0)%2===0;lightB.visible=!lightA.visible;amb.visible=!inside&&!window.CONVOY;
  if(paused)return;
- amb.position.z-=14*dt;if(amb.position.z<-385){amb.position.z=70;ambHeard=false}
+ amb.position.z-=14*dt;if(amb.position.z<-785){amb.position.z=70;ambHeard=false}
  if(!inside&&!ambHeard&&Math.abs(amb.position.z-p.z)<25&&Math.abs(p.x-amb.position.x)<30){ambHeard=true;toast("Ambulance coming! Make way.");if(typeof SFX==="object"&&SFX.horn)SFX.horn()}
- for(const c of traffic){c.g.visible=!inside;if(inside)continue;
+ for(const c of traffic){c.g.visible=!inside&&Math.abs(c.g.position.z-p.z)<130;if(inside)continue;
   const ahead=Math.abs(p.z-c.g.position.z)<2.2&&(p.x-c.g.position.x)*c.dir>0&&(p.x-c.g.position.x)*c.dir<6;
   if(!ahead)c.g.position.x+=c.dir*c.v*dt;
   if(c.g.position.x>c.x1-2)c.g.position.x=c.x0+4;else if(c.g.position.x<c.x0+2)c.g.position.x=c.x1-4}};

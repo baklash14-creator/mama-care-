@@ -115,8 +115,8 @@ for(const [z,c] of [[-62,0x3f7d45],[62,0x6f8f48]]){box(90,1.2,18,0xe8cf9a,0,.2,z
 // ---- a fuller street: hills, trees, poles and wires, lamps, doors, balconies, kekes ----
 const leafy=NATURE.tree,hill=NATURE.hill(1,1);
 function tree(x,z){mesh(new THREE.CylinderGeometry(.18,.28,2.4,7),0x6e5538,x,1.2,z);for(let i=0;i<4;i++){const m=mesh(leafy,NATURE.leafMat,x+rnd(-.8,.8),rnd(2.8,3.8),z+rnd(-.8,.8));m.scale.setScalar(rnd(.9,1.4))}}
-for(let z=80;z>-400;z-=40)for(const x of [-52,70])if(!nearSt(x<0?-1:1,z,27))at(z,()=>{const h=rnd(16,30),m=new THREE.Mesh(hill,NATURE.hillMat);m.scale.set(rnd(20,28),h,rnd(24,34));m.position.set(x+Math.sign(x)*rnd(0,14),h/2-1,z);scene.add(m);for(let i=0;i<5;i++){const tz=z+rnd(-20,20);if(!nearSt(x<0?-1:1,tz,10))tree(x-Math.sign(x)*rnd(20,26),tz)}});
-for(let z=70,i=0;z>-380;z-=16,i++){if(Math.abs(z-TOLL)<8||(z<-290&&z>-312)||Math.abs(z+66)<6)continue;at(z,()=>{
+for(let z=80;z>-820;z-=40)for(const x of [-52,70])if(!nearSt(x<0?-1:1,z,27))at(z,()=>{const h=rnd(16,30),m=new THREE.Mesh(hill,NATURE.hillMat);m.scale.set(rnd(20,28),h,rnd(24,34));m.position.set(x+Math.sign(x)*rnd(0,14),h/2-1,z);scene.add(m);for(let i=0;i<5;i++){const tz=z+rnd(-20,20);if(!nearSt(x<0?-1:1,tz,10))tree(x-Math.sign(x)*rnd(20,26),tz)}});
+for(let z=70,i=0;z>-780;z-=16,i++){if(Math.abs(z-TOLL)<8||(z<-290&&z>-312)||Math.abs(z+66)<6)continue;at(z,()=>{
  box(.18,6.2,.18,0x5d4a37,6.6,3.1,z+3);box(1.2,.1,.1,0x5d4a37,6.6,5.9,z+3);for(const x of [6.15,7.05])box(.03,.03,16,0x222222,x,5.9,z-5);
  if(i%2){box(.12,4.6,.12,0x777d85,19.4,2.3,z);box(.9,.1,.1,0x777d85,19,4.6,z);box(.35,.18,.3,0xfff1b0,18.6,4.5,z)}
  if(i%3===0){box(.6,.8,.6,0x2e7d32,19.9,.6,z+4)}else if(i%3===1){box(.5,.1,1.8,0x8a5a33,20,.65,z+5);for(const o of [-.7,.7])box(.4,.5,.1,0x555555,20,.35,z+5+o)}})}

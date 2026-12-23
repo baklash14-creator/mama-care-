@@ -14,7 +14,7 @@ const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xc
 // ---- puddles and flooded streets ----
 const muddy=new THREE.MeshPhongMaterial({color:new THREE.Color("#8a6f4d").convertSRGBToLinear(),shininess:100,specular:0x8899aa,transparent:true,opacity:0,depthWrite:false});
 const puddle=muddy.clone(),puddles=new THREE.Group();scene.add(puddles);puddle.color.setStyle("#566a78").convertSRGBToLinear();
-for(let z=90;z>-380;z-=7){const m=new THREE.Mesh(new THREE.CircleGeometry(rnd(.6,1.5),14),puddle);m.rotation.x=-Math.PI/2;m.scale.y=rnd(.4,.8);m.position.set(pick([rnd(-2,5),rnd(8,18),rnd(20,23)]),.14,z+rnd(-3,3));puddles.add(m)}
+for(let z=90;z>-780;z-=7){const m=new THREE.Mesh(new THREE.CircleGeometry(rnd(.6,1.5),14),puddle);m.rotation.x=-Math.PI/2;m.scale.y=rnd(.4,.8);m.position.set(pick([rnd(-2,5),rnd(8,18),rnd(20,23)]),.14,z+rnd(-3,3));puddles.add(m)}
 const FLOODS=[[16,8],[-60,8],[-170,9],[-232,8],[-332,10]];
 const floods=FLOODS.map(([z,len])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(29,len,20,6),muddy);m.rotation.x=-Math.PI/2;m.position.set(10.5,.05,z);m.visible=false;scene.add(m);return {m,z,len}});
 

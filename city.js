@@ -32,7 +32,7 @@ extraNear=p=>{const r=rooms[inside];if(r&&p.z>=-r.d/2+2){if(inside==="church")re
 function widen(){const shift=c=>{const x=c.position.x;if(x<-4.1&&x>-100)c.position.x-=4;else if(x>24.8&&x<100)c.position.x+=4};
  for(const g of [scene,...Object.values(chunks)])for(const c of g.children)if(c.isMesh&&c!==fball&&c!==dome)shift(c);
  for(const q of PLACES){if(q.x<0)q.x-=4;else if(q.x>20)q.x+=4}
- const slabs=[paving(1,4),paving(1,4)];for(let z=60;z>-400;z-=40)at(z,()=>{box(4,.2,40,slabs[0],-6,0,z-5);box(4,.2,40,slabs[1],27,0,z-5)});
+ const slabs=[paving(1,4),paving(1,4)];for(let z=60;z>-820;z-=40)at(z,()=>{box(4,.2,40,slabs[0],-6,0,z-5);box(4,.2,40,slabs[1],27,0,z-5)});
  OUTDOORS.x0=-7.9;OUTDOORS.x1=28.5;if(!inside)Object.assign(BOUNDS,OUTDOORS)}
 
 // ---- engines, horns and brakes ----
