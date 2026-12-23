@@ -136,7 +136,7 @@ const skyMat=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWri
 const dome=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),skyMat);scene.add(dome);
 
 // ---- Lumley beach, football and the okada ----
-const MAXZ=98,OUTDOORS={x0:-3.9,x1:24.5,z0:-785,z1:98},BOUNDS={...OUTDOORS};
+const MAXZ=98,OUTDOORS={x0:-3.9,x1:24.5,z0:-1585,z1:98},BOUNDS={...OUTDOORS};
 box(60,.24,30,surface("#e8cf9a",["#d9bb80","#f4e0b4","#c9ab74"],2500,10,5),8,0,87);
 const sea=box(220,.2,80,new THREE.MeshPhongMaterial({color:new THREE.Color("#1d7fb0").convertSRGBToLinear(),shininess:120,specular:0x88bbcc}),0,-.02,142);
 box(60,.26,1.2,0xf2fbff,8,0,101.6);
@@ -266,7 +266,7 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Ma
   S.en=Math.max(0,S.en-dt*(S.sick?.3:.12));if(S.en<=0)S.hp=Math.max(20,S.hp-dt*.5);
   for(const f of folk){if(f.stop>0){f.stop-=dt;walk(f.g,dt,0);continue}f.g.position.z+=f.dir*f.v*dt;if(Math.abs(f.g.position.z)>LEN)f.dir=-Math.sign(f.g.position.z);f.g.rotation.y=f.dir>0?0:Math.PI;walk(f.g,dt,f.v*1.6)}
   for(const c of cars){const cz=c.g.position.z,ahead=(p.z-cz)*c.dir;const blocked=[p,...(typeof animals==="object"?animals.map(a=>a.g.position):[])].some(o=>{const q=(o.z-cz)*c.dir;return Math.abs(o.x-c.g.position.x)<1.8&&q>0&&q<6})||(typeof TOLL==="number"&&!gateOpen()&&(TOLL-cz)*c.dir>2&&(TOLL-cz)*c.dir<4&&(c.wait=(c.wait||0)+dt)<2);
-   if(!blocked){c.g.position.z+=c.dir*c.v*dt}if(typeof TOLL==="number"&&Math.abs(TOLL-cz)>8)c.wait=0;if(c.g.position.z>70)c.g.position.z=-785;else if(c.g.position.z<-785)c.g.position.z=70}
+   if(!blocked){c.g.position.z+=c.dir*c.v*dt}if(typeof TOLL==="number"&&Math.abs(TOLL-cz)>8)c.wait=0;if(c.g.position.z>70)c.g.position.z=-1585;else if(c.g.position.z<-1585)c.g.position.z=70}
  }
  if(!paused)football(dt,p,running);
  sfxTick(dt,p,moving,fastNow);

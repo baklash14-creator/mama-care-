@@ -12,7 +12,7 @@ Object.defineProperty(BOUNDS,"z0",{get(){if(inside||!onSide(hero.position.x))ret
 Object.defineProperty(BOUNDS,"z1",{get(){if(inside||!onSide(hero.position.x))return base.z1;const t=band(hero.position.z,4.6);return t?t.z+4.4:base.z1},set(v){base.z1=v}});
 
 // ---- ground beyond the old edge of the world ----
-for(let z=80;z>-820;z-=40)at(z,()=>{box(150,1,40,grass,132,-.57,z);box(150,1,40,grass,-132,-.57,z)});
+for(let z=80;z>-1620;z-=40)at(z,()=>{box(150,1,40,grass,132,-.57,z);box(150,1,40,grass,-132,-.57,z)});
 
 // ---- named buildings on the streets: [street name, side of street (+1 or -1), distance from the main road, id, name, sign colour, wall colour, height] ----
 const SPOTS=[

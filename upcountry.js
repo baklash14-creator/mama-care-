@@ -4,6 +4,12 @@
 // ---- more cars for the longer road ----
 for(let i=0;i<10;i++){const dir=i%2?-1:1,x=dir>0?(i%4?10:11.9):(i%4===1?16:14.1),c=car(pick([0x1e56c9,0xc62828,0x1b8f4d,0x555a60,0xf5f5f5]),0xf5f1d0,x,dir);c.g.position.z=rnd(-770,-400);cars.push(c)}
 
+// ---- the highway out to the village ----
+for(let i=0;i<10;i++){const dir=i%2?-1:1,c=car(pick([0x1e56c9,0xc62828,0x1b8f4d,0xf5f5f5]),0xf5f1d0,dir>0?11.9:14.1,dir);c.g.position.z=rnd(-1570,-800);cars.push(c)}
+{const trunk=new THREE.CylinderGeometry(.2,.35,3.4,7),crown=new THREE.IcosahedronGeometry(1.8,1);
+ for(let z=-810;z>-1590;z-=40)at(z,()=>{for(let i=0;i<14;i++){const x=i%2?rnd(-32,-8):rnd(30,54),zz=z+rnd(-18,18),k=rnd(.7,1.4);mesh(trunk,0x5d4330,x,1.7*k,zz).scale.setScalar(k);mesh(crown,i%3?0x2e5e24:0x3f7a2c,x,4.2*k,zz).scale.set(k,k*.85,k)}});
+ for(const [z,t] of [[-800,"ROMENDE VILLAGE · 10 MILES"],[-1100,"ROMENDE VILLAGE · 6 MILES"],[-1400,"ROMENDE VILLAGE · 2 MILES"]])at(z,()=>{for(const x of [-2.6,1.6])box(.14,3,.14,0x555555,x,1.5,z-.06);plane(5,1.1,textTex([t],"#116b3a","#fff",768,170),-.5,3,z,0)})}
+
 // ---- places up-country ----
 place("mile38","Mile 38 Market",-470,true,"#b3261e","#f2c46d",6);
 place("ruralpost","Rural Health Post",-612,false,"#b3261e","#dfeef2",5);
@@ -39,7 +45,7 @@ function scatter(g,geo,color,n,z,y,min,max){const im=new THREE.InstancedMesh(geo
  for(let i=0;i<n;i++){const west=Math.random()<.5,x=west?rnd(-30,-5):rnd(26,50);let zz=z+rnd(-20,20);const t=STREETS.find(s=>(s.s<0)===west&&Math.abs(s.z-zz)<9);if(t)zz=t.z+(zz<t.z?-9.5:9.5);
   const k=rnd(min,max);q.setFromAxisAngle(up,rnd(0,6.3));m4.compose(v.set(x,y*k,zz),q,sc.set(k,k,k));im.setMatrixAt(i,m4)}
  im.frustumCulled=false;g.add(im)}
-for(let z=60;z>-800;z-=40){const g=chunk(z);scatter(g,tuft,0x5f8a34,70,z,.22,.7,1.5);scatter(g,tuft,0x86a84a,40,z,.22,.6,1.1);scatter(g,bush,0x3f6f2c,8,z,.3,.6,1.4)}
+for(let z=60;z>-1600;z-=40){const g=chunk(z);scatter(g,tuft,0x5f8a34,70,z,.22,.7,1.5);scatter(g,tuft,0x86a84a,40,z,.22,.6,1.1);scatter(g,bush,0x3f6f2c,8,z,.3,.6,1.4)}
 
 // ---- mountains far away, all round ----
 const ridge=(r,h,seed)=>{const g=new THREE.CylinderGeometry(r,r,h,96,1,true),a=g.attributes.position;for(let i=0;i<a.count;i++)if(a.getY(i)>0){const t=Math.atan2(a.getX(i),a.getZ(i));a.setY(i,h*(.1+.22*Math.sin(t*3+seed)+.14*Math.sin(t*7+seed*2)+.06*Math.sin(t*17)))}return g};
