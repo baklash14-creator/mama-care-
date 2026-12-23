@@ -135,7 +135,7 @@ extraFrame=(dt,p)=>{f0(dt,p);
  for(const c of cars){if(c.v0===undefined)c.v0=c.v;c.v=Math.abs(c.g.position.z-CHECK)<11?Math.min(c.v0,3):c.v0}
  march.forEach((m,i)=>{if(Math.abs(p.z+372)>70)return;const a=Math.sin(clock*.5);m.g.position.x=m.x+a*2;m.g.rotation.y=Math.cos(clock*.5)>0?PI2:-PI2;walk(m.g,dt,2.5)})};
 const n0=extraNear;
-extraNear=p=>{const r=n0(p);if(inside||paused)return r;
+extraNear=p=>{const r=n0(p);if(inside||paused||window.CONVOY)return r;
  if(fire&&Math.abs(p.z-fire.h.z)<6&&Math.abs(p.x-(fire.face>0?-3:24))<9)return {label:"Throw water on the fire",fn:bucket};
  if(Math.abs(p.z-CHECK)<4.5&&p.x>2.5&&p.x<8&&passed!==S.day)return {label:"Stop at the checkpoint",fn:checkpoint};
  return r};

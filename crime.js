@@ -129,11 +129,11 @@ function build(){if(M.ready)return;M.ready=true;
  for(let i=0;i<3;i++){const c=ARMY.pickup();c.visible=false;scene.add(c);M.army.push(c)}}
 function pointAt(s){const T=M.trail;let i=T.length-1;while(i>0&&T[i].s>s)i--;const a=T[i],b=T[Math.min(i+1,T.length-1)],k=b.s>a.s?(s-a.s)/(b.s-a.s):0;
  return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,r:Math.atan2(b.x-a.x,b.z-a.z)}}
-function start(){build();M.on=true;M.prevBike=S.bike;S.bike=S.day;const p=hero.position,sg=p.z>20?-1:1;
+function start(){build();M.on=true;window.CONVOY=true;M.prevBike=S.bike;S.bike=S.day;const p=hero.position,sg=p.z>20?-1:1;
  M.trail=[];for(let j=70;j>=0;j--)M.trail.push({x:p.x,z:p.z+sg*j,s:70-j});M.s=70;
  M.tesla.visible=true;for(const v of [...M.bikes,...M.cars,...M.army])v.visible=true;M.fresh=true;
  toast("🚔 You drive your car. Police, soldiers and the convoy follow you.");SFX&&SFX.horn&&SFX.horn()}
-function stop(){M.on=false;S.bike=M.prevBike===S.day?undefined:M.prevBike;if(S.bike===S.day)S.bike=undefined;
+function stop(){M.on=false;window.CONVOY=false;sirenOff();for(const c of cars)c.g.visible=true;for(const g of window.PARKED||[])g.visible=true;S.bike=M.prevBike===S.day?undefined:M.prevBike;if(S.bike===S.day)S.bike=undefined;
  for(const v of [...M.bikes,...M.cars,...M.army])v.visible=false;M.tesla.position.set(hero.position.x+(hero.position.x>12?-3:3),0,hero.position.z);hero.visible=true;
  toast("You got out of the Tesla. The motorcade stands by.")}
 function motorFrame(dt,p){
@@ -149,15 +149,21 @@ function motorFrame(dt,p){
  const pl=[[M.bikes[0],fr(9,-1.1)],[M.bikes[1],fr(12,1.1)],[M.bikes[2],fr(15,-1.1)],[M.army[0],fr(22,0)],[M.cars[0],fr(29,0)],[M.cars[1],fr(36,0)],
   ...M.cars.slice(2).map((c,i)=>{const q=pointAt(Math.max(0,M.s-(7+i*6)));return[c,{x:q.x,z:q.z,r:q.r}]})];
  [55,62].forEach((d,i)=>{const q=pointAt(Math.max(0,M.s-d));pl.push([M.army[i+1],q])});
- let zlo=p.z,zhi=p.z;
- const ease=M.fresh?1:Math.min(1,dt*5);M.fresh=false;
+  const ease=M.fresh?1:Math.min(1,dt*12);M.fresh=false;
  // each driver steers itself smoothly towards its place in the convoy
- for(const [v,q] of pl){const tx=Math.max(-3,Math.min(24,q.x));v.position.x+=(tx-v.position.x)*ease;v.position.z+=(q.z-v.position.z)*ease;v.rotation.y+=Math.atan2(Math.sin(q.r-v.rotation.y),Math.cos(q.r-v.rotation.y))*ease;zlo=Math.min(zlo,q.z);zhi=Math.max(zhi,q.z)}
+ for(const [v,q] of pl){const tx=Math.max(-3,Math.min(24,q.x));v.position.x+=(tx-v.position.x)*ease;v.position.z+=(q.z-v.position.z)*ease;v.rotation.y+=Math.atan2(Math.sin(q.r-v.rotation.y),Math.cos(q.r-v.rotation.y))*ease}
  paidUntil=performance.now()+1500;M.flash+=dt;const f=Math.floor(M.flash*5)%2;for(const [a,b] of M.lights){a.material.color.setHex(f?0xff2020:0x300000);b.material.color.setHex(f?0x000030:0x2040ff)}
  M.horn-=dt;if(M.horn<=0&&Math.hypot(move.x,move.y)>.1){M.horn=3.2;SFX&&SFX.horn&&SFX.horn()}
- // all other traffic waits while the motorcade is near, then carries on
- let held=0;for(const c of cars){const z=c.g.position.z;if(z>zlo-14&&z<zhi+22){if(c.pz!==undefined)c.g.position.z=c.pz;held++}else c.pz=z}
- if(held>2&&M.frozen<=0){M.frozen=12;toast("🚦 Traffic is waiting for the President.")}M.frozen-=dt}
+ // the road is cleared: no other vehicle in front of the convoy, beside it or behind it
+ for(const c of cars)c.g.visible=false;for(const g of window.PARKED||[])g.visible=false;
+ siren3(S.sound&&!paused&&!document.hidden)}
+// a police siren that wails up and down for as long as the convoy moves
+let wail=null;
+function siren3(on){if(!ac)return;if(!wail){if(!on)return;const out=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),sweep=ac.createOscillator(),depth=ac.createGain();
+  o.type="sawtooth";o2.type="square";o.frequency.value=850;o2.frequency.value=854;sweep.type="triangle";sweep.frequency.value=.55;depth.gain.value=330;
+  sweep.connect(depth);depth.connect(o.frequency);depth.connect(o2.frequency);o.connect(out);o2.connect(out);out.connect(master);o.start();o2.start();sweep.start();wail={out,all:[o,o2,sweep]}}
+ wail.out.gain.value=on?.07:0}
+function sirenOff(){if(!wail)return;for(const o of wail.all)o.stop();wail.out.disconnect();wail=null}
 const n0=extraNear;extraNear=p=>{
  const base=n0(p);
  if(!S.president||inside||paused||(typeof trip==="object"&&trip))return base;

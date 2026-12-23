@@ -114,12 +114,12 @@ box(2,1.5,3.2,0xffffff,0,1.35,-.4,amb);box(2,1,1.2,0xffffff,0,1.1,1.75,amb);box(
 for(const x of [-1.02,1.02]){box(.04,.22,3.2,0xd32f2f,x,1.2,-.4,amb);for(const q of [-1.4,1.6])mesh(tyre,0x141414,x,.42,q,amb).rotation.z=Math.PI/2}
 box(.1,.9,.3,0xd32f2f,1.02,1.6,-.4,amb);box(.1,.3,.9,0xd32f2f,1.02,1.6,-.4,amb);box(.1,.9,.3,0xd32f2f,-1.02,1.6,-.4,amb);box(.1,.3,.9,0xd32f2f,-1.02,1.6,-.4,amb);
 const lightA=box(.6,.22,.3,sirenR,-.4,2.22,.2,amb),lightB=box(.6,.22,.3,sirenB,.4,2.22,.2,amb);
-amb.position.set(16,0,60);amb.rotation.y=Math.PI;scene.add(amb);let ambHeard=false;
+amb.position.set(16,0,60);amb.rotation.y=Math.PI;scene.add(amb);(window.PARKED||=[]).push(amb);let ambHeard=false;
 
 // ---- every frame ----
 const frame1=extraFrame;
 extraFrame=(dt,p)=>{frame1(dt,p);
- const t=performance.now();lightA.visible=(t/220|0)%2===0;lightB.visible=!lightA.visible;amb.visible=!inside;
+ const t=performance.now();lightA.visible=(t/220|0)%2===0;lightB.visible=!lightA.visible;amb.visible=!inside&&!window.CONVOY;
  if(paused)return;
  amb.position.z-=14*dt;if(amb.position.z<-385){amb.position.z=70;ambHeard=false}
  if(!inside&&!ambHeard&&Math.abs(amb.position.z-p.z)<25&&Math.abs(p.x-amb.position.x)<30){ambHeard=true;toast("Ambulance coming! Make way.");if(typeof SFX==="object"&&SFX.horn)SFX.horn()}

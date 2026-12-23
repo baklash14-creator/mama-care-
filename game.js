@@ -260,7 +260,7 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;
  if(!paused){
   let mx=move.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=move.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   const mag=typeof trip==="object"&&trip?0:Math.min(1,Math.hypot(mx,my)),fast=(running||keys.ShiftLeft)&&stamina>1&&mag>.1;
-  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(riding()?(fast?15:10):(fast?8.5:4.2))*mag*(typeof wade==="number"?wade:1);p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8);moving=true;fastNow=fast}else walk(hero,dt,0);
+  if(mag>.1){const a=Math.atan2(-mx,-my)+yaw,v=(window.CONVOY?(fast?32:24):riding()?(fast?15:10):(fast?8.5:4.2))*mag*(typeof wade==="number"?wade:1);p.x=Math.max(BOUNDS.x0,Math.min(BOUNDS.x1,p.x+Math.sin(a)*v*dt));p.z=Math.max(BOUNDS.z0,Math.min(BOUNDS.z1,p.z+Math.cos(a)*v*dt));hero.rotation.y=a;walk(hero,dt,v*.8);moving=true;fastNow=fast}else walk(hero,dt,0);
   stamina=Math.max(0,Math.min(100,stamina+(fast?-18:12)*dt));
   S.hour+=dt/20;if(S.hour>=24){S.hour-=24;S.day++}
   S.en=Math.max(0,S.en-dt*(S.sick?.3:.12));if(S.en<=0)S.hp=Math.max(20,S.hp-dt*.5);
