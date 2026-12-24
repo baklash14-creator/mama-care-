@@ -38,6 +38,15 @@ const ZDEF=[
  {id:"kenema",kind:"town",name:"Kenema",ox:2200,ground:["#7a8a4a",["#8f4a2e","#6a7a3a","#a07a4a"]],trees:"mango",land:"diamond",
   places:["Kenema Motor Park","Kenema Market","Eastern Cook Shop","Kenema Government Hospital","Hangha Road Guest House"],
   shops:["Diamond Dealers","Gold Buyers","Provisions","Phone Credit","Tailor","Pharmacy","Bakery"],folk:["Alie","Bockarie","Sia","Lahai","Fanta","Kondowa"]},
+ {id:"makeni",kind:"town",name:"Makeni",ox:4200,ground:["#9a6a3a",["#8f5a2e","#b9824d","#6e3a22"]],trees:"mango",land:"tower",
+  places:["Makeni Motor Park","Makeni Central Market","Temne Cook Shop","Makeni Government Hospital","Rogbaneh Road Guest House"],
+  shops:["Phone Credit","Provisions","Tailor","Pharmacy","Bakery","Hardware","Photo Studio"],folk:["Alimamy","Kadiatu","Santigie","Mariama","Abu Bakarr","Fatmata"]},
+ {id:"koidu",kind:"town",name:"Koidu",ox:4600,ground:["#8a7a4a",["#8f4a2e","#6a7a3a","#a07a4a"]],trees:"mango",land:"diamond",
+  places:["Koidu Motor Park","Koidu Market","Kono Cook Shop","Koidu Government Hospital","Kono Guest House"],
+  shops:["Diamond Dealers","Gold Buyers","Provisions","Phone Credit","Tailor","Pharmacy","Bakery"],folk:["Foday","Sia","Kai","Mamie","Sahr","Fatu"]},
+ {id:"portloko",kind:"town",name:"Port Loko",ox:5000,ground:["#6f8f48",["#5d7c3a","#88a35a","#8a7350"]],trees:"palm",land:"junction",
+  places:["Port Loko Motor Park","Port Loko Market","Creek Cook Shop","Port Loko Hospital","Creek Guest House"],
+  shops:["FRESH FISH","Phone Credit","Tailor","Provisions","Bakery","Hardware","Barber"],folk:["Alusine","Isatu","Bai Bureh K.","Hawa","Sheku","Aminata"]},
  {id:"aberdeen",kind:"beach",name:"Aberdeen Beach",ox:2600,sand:["#e3cf9f","#d9bb80","#f4e0b4","#c9ab74"],sea:"#1d7fb0",sign:"#0d6b8a",feat:"aberdeen",
   shops:["Fresh Fish Grill","Beach Provisions","Cold Drinks"],folk:["Peter","Kelfala","Haja","Alimamy"]},
  {id:"river2",kind:"beach",name:"River No. 2 Beach",ox:3000,sand:["#e8d6a8","#d9c590","#f4e6bd","#c9b27c"],sea:"#1f8aa8",sign:"#116b3a",feat:"river2",
@@ -112,7 +121,8 @@ const DEST=[
  {name:"Hastings",zone:"hastings",fare:60,h:1},{name:"Calaba Town",zone:"calaba",fare:50,h:1},
  {name:"Aberdeen Beach",zone:"aberdeen",fare:40,h:1},{name:"River No. 2 Beach",zone:"river2",fare:120,h:2},
  {name:"Tokeh Beach",zone:"tokeh",fare:150,h:2},{name:"Bureh Beach",zone:"bureh",fare:180,h:3},
- {name:"Bo",zone:"bo",fare:300,h:4},{name:"Kenema",zone:"kenema",fare:450,h:6}];
+ {name:"Bo",zone:"bo",fare:300,h:4},{name:"Kenema",zone:"kenema",fare:450,h:6},
+ {name:"Makeni",zone:"makeni",fare:380,h:5},{name:"Koidu",zone:"koidu",fare:550,h:7},{name:"Port Loko",zone:"portloko",fare:200,h:3}];
 const here=()=>ZONES[inside]?ZONES[inside].name:(inside?"":hero.position.z>72?"Lumley Beach":"Freetown");
 function travel(d){
  if(S.money<d.fare)return toast("You need Le "+d.fare+" for the fare.");
