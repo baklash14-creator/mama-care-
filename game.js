@@ -47,15 +47,47 @@ for(let z=-72;z<72;z+=8)box(.25,.02,3.5,0xf5f1d0,13,.07,z);
 for(let z=-70;z<70;z+=5){box(.4,.25,2.5,0xf2c230,7.1,.1,z);box(.4,.25,2.5,0xf2c230,18.9,.1,z)}
 
 // windows texture
-function facade(c){return new THREE.MeshLambertMaterial({map:canvasTex(256,256,g=>{g.fillStyle=c;g.fillRect(0,0,256,256);
- for(let i=0;i<1500;i++){g.fillStyle=i%2?"#0000000d":"#ffffff12";g.fillRect(rnd(0,256),rnd(0,256),3,3)}
- const st=g.createLinearGradient(0,0,0,256);st.addColorStop(.65,"#0000");st.addColorStop(1,"#5a3a2255");g.fillStyle=st;g.fillRect(0,0,256,256);
- for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=18+i*82,y=20+j*80;g.fillStyle="#f4f1ea";g.fillRect(x,y,56,52);const gl=g.createLinearGradient(x,y,x+50,y+46);gl.addColorStop(0,"#9fc4dc");gl.addColorStop(.5,"#2d4a63");gl.addColorStop(1,"#18293a");g.fillStyle=gl;g.fillRect(x+5,y+5,46,42);
-  g.fillStyle="#f4f1ea";g.fillRect(x+27,y+5,3,42);g.fillStyle="#00000040";g.fillRect(x-3,y+52,62,6)}})})}
+// One storey of a real Freetown building: weathered painted concrete, a window with iron burglar bars, a sill, drip stains and mildew.
+// The tile repeats once per floor and per bay, so tall buildings get more floors instead of stretched windows.
+const _tiles={};
+function facadeTile(c,v){const key=c+v;return _tiles[key]||(_tiles[key]=canvasTex(256,256,g=>{
+ g.fillStyle=c;g.fillRect(0,0,256,256);
+ for(let i=0;i<2600;i++){g.fillStyle=i%2?"#0000000e":"#ffffff14";g.fillRect(rnd(0,256),rnd(0,256),rnd(1,4),rnd(1,4))}
+ // peeling paint and damp patches
+ for(let i=0;i<7;i++){g.fillStyle="#6b5a4a"+pick(["18","22","2c"]);g.beginPath();g.ellipse(rnd(0,256),rnd(0,256),rnd(8,30),rnd(6,20),rnd(0,3),0,7);g.fill()}
+ // floor slab at the bottom of the tile
+ g.fillStyle="#cfc7b6";g.fillRect(0,236,256,20);g.fillStyle="#00000038";g.fillRect(0,252,256,4);
+ const wx=v===2?40:62,ww=v===2?176:132,wy=44,wh=118;
+ if(v===0||v===2){ // window, one or two panes
+  g.fillStyle="#d8d0bf";g.fillRect(wx-8,wy-8,ww+16,wh+16);
+  const gl=g.createLinearGradient(wx,wy,wx+ww,wy+wh);gl.addColorStop(0,"#8fb3c9");gl.addColorStop(.5,"#34495c");gl.addColorStop(1,"#17232f");g.fillStyle=gl;g.fillRect(wx,wy,ww,wh);
+  g.fillStyle="#e9e4d6";g.fillRect(wx+ww/2-2,wy,4,wh);g.fillRect(wx,wy+wh*.5,ww,3);
+  g.strokeStyle="#2a2a2a";g.lineWidth=3; // iron burglar bars
+  for(let x=wx+10;x<wx+ww;x+=20){g.beginPath();g.moveTo(x,wy);g.lineTo(x,wy+wh);g.stroke()}
+  g.beginPath();g.moveTo(wx,wy+wh*.33);g.lineTo(wx+ww,wy+wh*.33);g.moveTo(wx,wy+wh*.66);g.lineTo(wx+ww,wy+wh*.66);g.stroke();
+  g.fillStyle="#bfb7a5";g.fillRect(wx-14,wy+wh+8,ww+28,10); // concrete sill
+  g.fillStyle="#3a2a1c40";g.fillRect(wx-6,wy+wh+18,ww+12,34); // rain stain below the sill
+ }else if(v===1){ // balcony with railing and a louvred door
+  g.fillStyle="#4a3a2c";g.fillRect(84,40,88,150);
+  for(let y=48;y<186;y+=9){g.fillStyle="#5a4936";g.fillRect(88,y,80,5)}
+  g.fillStyle="#d8d0bf";g.fillRect(8,186,240,16);
+  g.strokeStyle="#222";g.lineWidth=3;g.beginPath();g.moveTo(8,150);g.lineTo(248,150);g.stroke();
+  for(let x=14;x<248;x+=14){g.beginPath();g.moveTo(x,150);g.lineTo(x,186);g.stroke()}
+  g.fillStyle="#5d9b47";g.fillRect(30,128,34,24); // pot plant
+  g.fillStyle="#eee";g.fillRect(196,120,22,30); // washing on the line
+ }
+ // rust streaks running down from the slab above
+ for(let i=0;i<5;i++){const x=rnd(0,256),gr=g.createLinearGradient(0,0,0,120);gr.addColorStop(0,"#7a3d1e66");gr.addColorStop(1,"#7a3d1e00");g.fillStyle=gr;g.fillRect(x,0,rnd(3,9),120)}
+ // grime at the bottom
+ const st=g.createLinearGradient(0,150,0,256);st.addColorStop(0,"#0000");st.addColorStop(1,"#3a2a1c40");g.fillStyle=st;g.fillRect(0,150,256,106);
+ },1,1))}
+const _fm={};
+function facade(c,w=8,h=8,d=8){const v=[0,0,0,1,2][(w*7+h*13+d*3|0)%5],rx=Math.max(1,Math.round(Math.max(w,d)/4.4)),ry=Math.max(1,Math.round(h/3.4)),key=c+v+rx+"_"+ry;
+ if(_fm[key])return _fm[key];const t=facadeTile(c,v).clone();t.needsUpdate=true;t.repeat.set(rx,ry);return _fm[key]=new THREE.MeshLambertMaterial({map:t})}
 const zinc=()=>new THREE.MeshLambertMaterial({map:canvasTex(256,256,g=>{for(let x=0;x<256;x+=16){g.fillStyle=pick(["#8f4a30","#9c5636","#7d8389","#a3603c"]);g.fillRect(x,0,16,256);g.fillStyle="#0004";g.fillRect(x,0,4,256);g.fillStyle="#fff3";g.fillRect(x+7,0,3,256)}for(let i=0;i<60;i++){g.fillStyle="#5c2a1455";g.fillRect(rnd(0,256),rnd(0,256),rnd(4,18),rnd(4,30))}},2,2)});
 const roofGeo=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1,true).rotateY(Math.PI/4).toNonIndexed();roofGeo.computeVertexNormals();
 function roof(x,z,w,h,d,m){const rh=1+Math.min(w,d)*.14,r=mesh(roofGeo,m,x,h+.3+rh/2,z);r.scale.set(w+.9,rh,d+.9)}
-function building(x,z,w,h,d,color){const m=zinc();box(w,h,d,facade(color),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,m);NATURE.ledges(x,z,w,h,d);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
+function building(x,z,w,h,d,color){const m=zinc();box(w,h,d,facade(color,w,h,d),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,m);NATURE.ledges(x,z,w,h,d);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
 const PLACES=[
  {id:"bank",name:"Salone Bank",z:-30,c:"#dfe6ee",sign:"#0d3b7a"},
  {id:"market",name:"Big Market",z:-10,c:"#f2c46d",sign:"#b3261e"},

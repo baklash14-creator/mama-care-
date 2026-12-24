@@ -7,7 +7,7 @@ const chunks={};
 function chunk(z){const k=Math.round(z/40);if(!chunks[k]){chunks[k]=new THREE.Group();chunks[k].userData.z=k*40;scene.add(chunks[k])}return chunks[k]}
 function at(z,fn){const g=chunk(z),n=scene.children.length;fn();for(const c of scene.children.slice(n))g.add(c)}
 const facades={},fac=c=>facades[c]||(facades[c]=facade(c)),roofs=[zinc(),zinc(),zinc()];
-function house(x,z,w,h,d,c){(window.HOUSES||=[]).push({x,z,w,h,d});box(w,h,d,fac(c),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,pick(roofs));NATURE.ledges(x,z,w,h,d);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
+function house(x,z,w,h,d,c){(window.HOUSES||=[]).push({x,z,w,h,d});box(w,h,d,facade(c,w,h,d),x,h/2,z);box(w+.8,.3,d+.8,0x5d4a37,x,h+.15,z);roof(x,z,w,h,d,pick(roofs));NATURE.ledges(x,z,w,h,d);box(w+.1,.6,d+.1,0x6e6258,x,.3,z)}
 
 // ---- the long road ----
 const END=-1590,grass=surface("#6f8f48",["#5d7c3a","#88a35a","#8a7350"],2600,14,4,redEarth),tar=surface("#45474b",["#35373a","#5a5d62","#6b6b68"],3000,2,6),walkL=paving(3,10),walkR=paving(2,10);
