@@ -34,4 +34,19 @@ walk=function(g,dt,speed){walk0(g,dt,speed);const u=g.userData;if(!u||!u.leg)ret
  const br=Math.sin(T*1.7+ph)*.007;h.chest.scale.y=1+br*(1-k*.6);
  for(const c of h.head){c.rotation.y=k?-sw*.05:Math.sin(T*.35+ph)*.28*Math.max(0,Math.sin(T*.11+ph*2));c.rotation.x=k?.03:Math.sin(T*.5+ph)*.02}
  if(!k){u.arm[0].rotation.z=Math.sin(T*1.7+ph)*.01;u.arm[1].rotation.z=-Math.sin(T*1.7+ph)*.01}};
+
+// ---- real Freetown skyline: black water tanks and dishes on roofs, tin-roof homes up the hillsides, old Krio board houses ----
+const TIN=[0x8f4a30,0x7d8389,0xa3603c,0x4a6a8a,0x9c3b2e,0x5f7a4d];
+function tank(x,y,z){for(const [a,b] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]])box(.08,.8,.08,0x555555,x+a,y+.4,z+b);mesh(new THREE.CylinderGeometry(.75,.75,1.3,14),0x15191c,x,y+1.45,z);mesh(new THREE.CylinderGeometry(.6,.7,.15,14),0x15191c,x,y+2.15,z)}
+function dish(x,y,z){box(.06,.8,.06,0x888888,x,y+.4,z);const d=mesh(new THREE.SphereGeometry(.45,10,6,0,Math.PI*2,0,Math.PI/2.6),0xe8e8e8,x,y+.95,z);d.rotation.x=-1.9}
+for(const h of window.HOUSES||[])if(h.h>5.5&&Math.random()<.6)at(h.z,()=>{const y=h.h+.35,x=h.x+rnd(-h.w/4,h.w/4),z=h.z+rnd(-h.d/4,h.d/4);Math.random()<.65?tank(x,y,z):dish(x,y,z)});
+function shack(x,y,z,ry,c){const g=new THREE.Group(),w=rnd(1.8,2.8),d=rnd(1.6,2.4),col=pick(["#e7e1d3","#b8d4ea","#f1d6a8","#d6c6a8","#c9d8c0"]);
+ box(w,1.5,d,facade(col,w,2.6,d),0,.75,0,g);const r=box(w+.5,.12,d+.5,TIN[Math.random()*TIN.length|0],0,1.6,0,g);r.rotation.z=rnd(-.12,.12);box(.5,.9,.06,0x4a3a2c,0,.45,d/2+.02,g);
+ g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);return g}
+for(const [hx,hz,r,hh] of [[-165,-115,45,30],[165,-105,35,22],[-165,-200,40,24],[170,-300,45,26]])at(hz,()=>{for(let i=0;i<46;i++){const a=rnd(0,6.283),f=rnd(.08,.62),rad=r*(1-f)*.9;shack(hx+Math.cos(a)*rad,-2+f*hh,hz+Math.sin(a)*rad,-a+Math.PI/2)}});
+// old Krio board houses: painted wood, a veranda with posts, a tin roof
+function boardHouse(x,z,c){box(6,.5,5.5,0x6e6258,x,.25,z);box(5.4,3.6,4.6,facade(c,5.4,3.6,4.6),x,2.3,z);
+ box(5.6,.15,1.8,0x8a6a45,x,.7,z-3.1);for(const px of [-2.6,0,2.6])box(.14,2.8,.14,0xf1ece0,x+px,2.1,z-3.8);box(5.9,.12,.12,0xf1ece0,x,1.2,z-3.8);
+ const r=box(6.2,.18,7,0x8f4a30,x,4.6,z-.6);r.rotation.x=.09;box(1,1.8,.06,0x3d2a1c,x,1.6,z-2.35)}
+for(const z of [-55,-25,15,40])at(z,()=>boardHouse(-27,z,pick(["#e7e1d3","#d9c8a0","#c7d9e0"])));
 })();
