@@ -19,4 +19,19 @@ for(let z=-40;z<=60;z+=40)at(z,()=>{flagPole(7.2,z)});
 const SAY=["Kushe!","Aw di bodi?","Aw yu de?","Tenki, ma!","Wetin dae happen?","Wi go si bak.","Na so!","Yu dɔn kam!","Gɔd bles yu!","Aw di kos?","Yu fayn tide!"];
 let t=60;const f0=extraFrame;extraFrame=(dt,p)=>{f0(dt,p);t-=dt;if(t<0){t=rnd(50,90);if(!inside&&!paused)toast("💬 “"+pick(SAY)+"”")}};
 Object.assign(KRIO,{"Kushe!":"Kushe!","Big Market":"Big Mak\u025Bt","Talk to trader":"T\u0254k to di tr\u025Bda","Salone Bank":"Salone Bank"});
+
+// ---- more human movement: the body twists as people walk, breathes when still, and heads look around ----
+const walk0=walk;let clk=0;
+function parts(g){const u=g.userData;if(u.hp)return u.hp;const h={chest:null,hips:null,head:[],lean:[]};
+ for(const c of g.children){const m=c.geometry;if(!m)continue;if(m===chest)h.chest=c;else if(m===HUMAN.hips)h.hips=c;else if(m===HUMAN.neck||m===headGeo||c.material===HUMAN.hairMat||(m.parent&&0))h.head.push(c)}
+ for(const c of h.head)c.userData.by=c.position.y;
+ return u.hp=h}
+walk=function(g,dt,speed){walk0(g,dt,speed);const u=g.userData;if(!u||!u.leg)return;let h;try{h=parts(g)}catch(e){return}
+ if(!h.chest)return;clk+=0;const T=performance.now()/1000,k=speed?Math.min(1,.45+speed/9):0,ph=u.t*0+(u.ph??=Math.random()*6.28);
+ const sw=Math.sin(u.t);
+ h.chest.rotation.y=-sw*.14*k;if(h.hips)h.hips.rotation.y=sw*.1*k;
+ h.chest.rotation.z=sw*.025*k;h.chest.rotation.x=k*.05;
+ const br=Math.sin(T*1.7+ph)*.007;h.chest.scale.y=1+br*(1-k*.6);
+ for(const c of h.head){c.rotation.y=k?-sw*.05:Math.sin(T*.35+ph)*.28*Math.max(0,Math.sin(T*.11+ph*2));c.rotation.x=k?.03:Math.sin(T*.5+ph)*.02}
+ if(!k){u.arm[0].rotation.z=Math.sin(T*1.7+ph)*.01;u.arm[1].rotation.z=-Math.sin(T*1.7+ph)*.01}};
 })();
