@@ -49,4 +49,22 @@ function boardHouse(x,z,c){box(6,.5,5.5,0x6e6258,x,.25,z);box(5.4,3.6,4.6,facade
  box(5.6,.15,1.8,0x8a6a45,x,.7,z-3.1);for(const px of [-2.6,0,2.6])box(.14,2.8,.14,0xf1ece0,x+px,2.1,z-3.8);box(5.9,.12,.12,0xf1ece0,x,1.2,z-3.8);
  const r=box(6.2,.18,7,0x8f4a30,x,4.6,z-.6);r.rotation.x=.09;box(1,1.8,.06,0x3d2a1c,x,1.6,z-2.35)}
 for(const z of [-55,-25,15,40])at(z,()=>boardHouse(-27,z,pick(["#e7e1d3","#d9c8a0","#c7d9e0"])));
+
+// ---- street cooking: charcoal grills with roasting corn and fish, rising smoke, and lantern light after dark ----
+const glowTex=canvasTex(64,64,g=>{const p=g.createRadialGradient(32,32,0,32,32,32);p.addColorStop(0,"#ffffffff");p.addColorStop(1,"#ffffff00");g.fillStyle=p;g.fillRect(0,0,64,64)});
+const GR=[];
+function grill(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ mesh(new THREE.CylinderGeometry(.42,.34,.55,12),0x2a2a2a,0,.3,0,g);
+ const ember=mesh(new THREE.CylinderGeometry(.36,.36,.05,12),0xff5a1a,0,.58,0,g);
+ box(.75,.03,.55,0x444444,0,.64,0,g);
+ for(let i=0;i<4;i++)mesh(new THREE.CylinderGeometry(.045,.04,.28,6),pick([0xe6c84a,0xe6c84a,0x8a5a2e]),-.25+i*.17,.7,0,g).rotation.z=Math.PI/2;
+ box(1.3,.05,.6,0x6b4a2e,.9,.8,0,g);box(.06,.8,.06,0x6b4a2e,.35,.4,.25,g);box(.06,.8,.06,0x6b4a2e,1.45,.4,.25,g); // little table
+ const seller=person(pick([0xc62828,0x6a1b9a,0x1565c0,0xef6c00]),0x333333,pick([0x6b4330,0x7a4f37]));womanly(seller);seller.position.set(x+.2,.1,z+1.1);seller.rotation.y=Math.PI*(x>10?.5:-.5);
+ const lamp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb347,transparent:true,depthWrite:false,opacity:0}));lamp.scale.set(3.4,3.4,1);lamp.position.set(x,1.6,z);scene.add(lamp);
+ const sm=[];for(let i=0;i<6;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xbfbfbf,transparent:true,depthWrite:false,opacity:0}));sp.scale.set(.5,.5,1);scene.add(sp);sm.push(sp)}
+ GR.push({x,z,ember,lamp,sm,seller})}
+for(const [x,z] of [[22.4,-38],[-2.4,-86],[22.4,-146],[-2.4,22],[22.4,40]])at(z,()=>grill(x,z));
+const fa=extraFrame;extraFrame=(dt,p)=>{fa(dt,p);const T=performance.now()/1000,h=S.hour,night=h>=18.3||h<5.8;
+ for(const q of GR){q.ember.material.color.setHSL(.04+.02*Math.sin(T*3+q.x),1,.38+.1*Math.sin(T*7+q.z));q.lamp.material.opacity=night?.5+.1*Math.sin(T*9+q.z):0;
+  q.sm.forEach((sp,i)=>{const t=(T*.25+i/6)%1;sp.position.set(q.x+Math.sin(i*5+T)*.15+t*.6,.9+t*2.6,q.z);sp.scale.setScalar(.4+t*1.4);sp.material.opacity=(1-t)*.28;walk(q.seller,0,0)})}};
 })();
