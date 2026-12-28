@@ -85,4 +85,13 @@ let VC;at(84,()=>{VC=videoClub(4,84)});
 const fv=extraFrame;extraFrame=(dt,p)=>{fv(dt,p);if(!VC)return;VC.glow.material.opacity=.3+.12*Math.sin(performance.now()/90);VC.t-=dt;
  if(VC.t<0){VC.t=rnd(25,50);VC.sit.forEach(q=>q.userData.cheer=1.2);if(Math.hypot(hero.position.x-VC.x,hero.position.z-VC.z)<30)toast("📺 “GOAL!!! Wetin dat!”")}
  VC.sit.forEach(q=>{const c=q.userData.cheer||0;if(c>0){q.userData.cheer=c-dt;q.userData.arm[0].rotation.x=q.userData.arm[1].rotation.x=-2.6;q.position.y=-.32+Math.abs(Math.sin(performance.now()/90))*.08}else{q.userData.arm[0].rotation.x=q.userData.arm[1].rotation.x=-.3}})};
+
+// ---- controls feel: the stick glows while held, the camera widens when you run, buttons buzz, money pulses, toasts slide in ----
+const stk=document.getElementById("stick");
+if(stk){stk.addEventListener("pointerdown",()=>stk.classList.add("drag"));for(const n of ["pointerup","pointercancel"])stk.addEventListener(n,()=>stk.classList.remove("drag"))}
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("button")&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},true);
+const toast1=toast;toast=m=>{toast1(m);const e=document.getElementById("toast");if(e){e.style.animation="none";void e.offsetWidth;e.style.animation=""}};
+let lastMoney=S.money;const hud1=hud;hud=function(){hud1.apply(this,arguments);if(S.money!==lastMoney){lastMoney=S.money;const m=document.getElementById("money");if(m){m.classList.remove("pulse");void m.offsetWidth;m.classList.add("pulse")}}};
+const fc=extraFrame;extraFrame=(dt,p)=>{fc(dt,p);const moving=Math.hypot(move.x,move.y)>.2||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight,tf=running&&moving?70:60;
+ if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}};
 })();
