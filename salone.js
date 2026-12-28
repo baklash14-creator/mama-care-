@@ -67,4 +67,22 @@ for(const [x,z] of [[22.4,-38],[-2.4,-86],[22.4,-146],[-2.4,22],[22.4,40]])at(z,
 const fa=extraFrame;extraFrame=(dt,p)=>{fa(dt,p);const T=performance.now()/1000,h=S.hour,night=h>=18.3||h<5.8;
  for(const q of GR){q.ember.material.color.setHSL(.04+.02*Math.sin(T*3+q.x),1,.38+.1*Math.sin(T*7+q.z));q.lamp.material.opacity=night?.5+.1*Math.sin(T*9+q.z):0;
   q.sm.forEach((sp,i)=>{const t=(T*.25+i/6)%1;sp.position.set(q.x+Math.sin(i*5+T)*.15+t*.6,.9+t*2.6,q.z);sp.scale.setScalar(.4+t*1.4);sp.material.opacity=(1-t)*.28;walk(q.seller,0,0)})}};
+
+// ---- harmattan: December to February the air turns dusty and the horizon goes hazy ----
+const mo=new Date().getMonth(),HARM=mo===11||mo<=1,haze=new THREE.Color(.78,.68,.52);
+const fh=extraFrame;extraFrame=(dt,p)=>{fh(dt,p);if(HARM){const d=Math.max(0,Math.min(1,Math.sin((S.hour-5)/15*Math.PI)*1.6));scene.fog.far*=.7;scene.fog.near*=.55;scene.fog.color.lerp(haze,.45*d)}};
+// ---- the video club: a tin shack where the neighbourhood watches the football on one TV, cheering at goals ----
+function videoClub(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(5,3,.2,0x7d8389,-1.5,1.5,-2,g);box(.2,3,4.2,0x7d8389,-4,1.5,0,g);const rf=box(5.6,.15,5,0x8f4a30,-1.5,3.1,0,g);rf.rotation.z=.08;
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.4),textTex(["LIVE · PREMIER LEAGUE","ARSENAL 1 - 0 CHELSEA"],"#1b6d34","#fff",512,300));scr.position.set(-3.85,1.9,0);scr.rotation.y=Math.PI/2;g.add(scr);
+ plane(3,.8,textTex(["VIDEO CLUB · Le 2,000"],"#b3261e","#fff",512,140),.95,3.2,0,Math.PI/2,g);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x8fd8ff,transparent:true,depthWrite:false,opacity:.35}));glow.scale.set(6,5,1);glow.position.set(-2.5,1.9,0);g.add(glow);
+ for(const bz of [-1.2,1.2])box(.4,.4,2.2,0x6b4a2e,-1.2+bz*0,.3,bz*1.0,g);
+ const sit=[];for(let i=0;i<5;i++){const p=person(pick([0xc62828,0x1565c0,0xfdd835,0x1b8f4d,0xffffff]),pick([0x24385e,0x333333]),pick([0x6b4330,0x7a4f37,0x55301f]));
+  p.position.set(x-.6-(i%2)*.8+ -0,.0,z+(i-2)*.9);p.rotation.y=-Math.PI/2;const u=p.userData;u.leg.forEach(l=>l.rotation.x=-1.45);u.knee.forEach(k=>k.rotation.x=1.45);p.position.y=-.32;scene.add(p);sit.push(p)}
+ return {x,z,glow,sit,t:rnd(10,25)}}
+let VC;at(84,()=>{VC=videoClub(4,84)});
+const fv=extraFrame;extraFrame=(dt,p)=>{fv(dt,p);if(!VC)return;VC.glow.material.opacity=.3+.12*Math.sin(performance.now()/90);VC.t-=dt;
+ if(VC.t<0){VC.t=rnd(25,50);VC.sit.forEach(q=>q.userData.cheer=1.2);if(Math.hypot(hero.position.x-VC.x,hero.position.z-VC.z)<30)toast("📺 “GOAL!!! Wetin dat!”")}
+ VC.sit.forEach(q=>{const c=q.userData.cheer||0;if(c>0){q.userData.cheer=c-dt;q.userData.arm[0].rotation.x=q.userData.arm[1].rotation.x=-2.6;q.position.y=-.32+Math.abs(Math.sin(performance.now()/90))*.08}else{q.userData.arm[0].rotation.x=q.userData.arm[1].rotation.x=-.3}})};
 })();
