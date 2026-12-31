@@ -94,4 +94,8 @@ const toast1=toast;toast=m=>{toast1(m);const e=document.getElementById("toast");
 let lastMoney=S.money;const hud1=hud;hud=function(){hud1.apply(this,arguments);if(S.money!==lastMoney){lastMoney=S.money;const m=document.getElementById("money");if(m){m.classList.remove("pulse");void m.offsetWidth;m.classList.add("pulse")}}};
 const fc=extraFrame;extraFrame=(dt,p)=>{fc(dt,p);const moving=Math.hypot(move.x,move.y)>.2||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight,tf=running&&moving?70:60;
  if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix()}};
+
+// ---- loading: hide the boot screen once the first frame is ready; phones start in light mode (no shadows, sharper-per-pixel off) ----
+let booted=false;const fb=extraFrame;extraFrame=(dt,p)=>{fb(dt,p);if(!booted){booted=true;const b=document.getElementById("boot");if(b){b.classList.add("out");setTimeout(()=>b.remove(),700)}}};
+if(matchMedia("(pointer:coarse)").matches||(navigator.hardwareConcurrency||8)<=4||screen.width<700){light=true;sun.castShadow=false;renderer.setPixelRatio(1);resize()}
 })();

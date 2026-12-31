@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="boot"><div class="bt">SALONE <em>LIFE</em></div><div class="flag"><i></i><i></i><i></i></div><div class="bm" id="bm">Loading Freetown…</div><div class="bb"><b></b></div><button id="bre" type="button" hidden>Taking long? Tap to reload</button></div>
+<style>#boot{position:fixed;inset:0;z-index:99;background:#0b1622;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:system-ui,sans-serif;transition:opacity .6s}#boot.out{opacity:0;pointer-events:none}.bt{font-size:34px;font-weight:900;letter-spacing:1px}.bt em{color:#1eb53a;font-style:normal}.flag{display:flex;flex-direction:column;width:96px;height:60px;border-radius:8px;overflow:hidden;animation:bf 1.6s ease-in-out infinite}.flag i{flex:1}.flag i:nth-child(1){background:#1eb53a}.flag i:nth-child(2){background:#fff}.flag i:nth-child(3){background:#0072c6}@keyframes bf{50%{transform:scale(1.08) rotate(-2deg)}}.bm{opacity:.8;font-size:14px}.bb{width:180px;height:6px;border-radius:4px;background:#ffffff22;overflow:hidden}.bb b{display:block;height:100%;width:40%;background:#1eb53a;border-radius:4px;animation:bs 1.2s ease-in-out infinite}@keyframes bs{0%{margin-left:-40%}100%{margin-left:100%}}#bre{border:0;border-radius:12px;background:#1eb53a;color:#fff;font:inherit;font-weight:700;padding:12px 18px}#bre[hidden]{display:none}</style>
+<script>(function(){var bm=document.getElementById("bm"),bre=document.getElementById("bre"),m=["Loading Freetown…","Opening Big Market…","Starting the poda-poda…","Almost there…"],i=0;var t=setInterval(function(){bm.textContent=m[Math.min(++i,m.length-1)]},2500);window.__bootErr=null;addEventListener("error",function(e){window.__bootErr=e.message});setTimeout(function(){if(document.getElementById("boot")){bre.hidden=false;if(window.__bootErr)bm.textContent="Something went wrong: "+window.__bootErr}},18000);bre.onclick=function(){var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()})}})()</script>
 <canvas id="c"></canvas>
 <div id="hud">
  <div id="me"><div id="title">SALONE <em>LIFE</em><i></i></div><div class="bar"><span>Health</span><b id="hp"></b></div><div class="bar"><span>Energy</span><b id="en"></b></div><div class="bar"><span>Stamina</span><b id="st"></b></div><small id="lv"></small></div>
@@ -22,34 +25,34 @@
  <div id="toast" role="status"></div>
 </div>
 <div id="sheet" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
-<script src="three.min.js"></script>
-<script src="sound.js"></script>
-<script src="humans.js"></script>
-<script src="cars.js"></script>
-<script src="nature.js"></script>
-<script src="game.js"></script>
-<script src="phone.js"></script>
-<script src="extra.js"></script>
-<script src="world.js"></script>
-<script src="slpay.js"></script>
-<script src="fleet.js"></script>
-<script src="towns.js"></script>
-<script src="life.js"></script>
-<script src="city.js"></script>
-<script src="ride.js"></script>
-<script src="weather.js"></script>
-<script src="politics.js"></script>
-<script src="real.js"></script>
-<script src="crime.js"></script>
-<script src="realism.js"></script>
-<script src="people.js"></script>
-<script src="streets.js"></script>
-<script src="ads.js"></script>
-<script src="presidency.js"></script>
-<script src="events.js"></script>
-<script src="neighbours.js"></script>
-<script src="services.js"></script>
-<script src="animals.js"></script><script src="crowd.js"></script><script src="family.js"></script><script src="crew.js"></script><script src="convoy.js"></script>
-<script src="firstlady.js"></script><script src="upcountry.js"></script><script src="village.js"></script><script src="salone.js"></script><script src="gfx.js"></script>
+<script defer src="three.min.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="humans.js"></script>
+<script defer src="cars.js"></script>
+<script defer src="nature.js"></script>
+<script defer src="game.js"></script>
+<script defer src="phone.js"></script>
+<script defer src="extra.js"></script>
+<script defer src="world.js"></script>
+<script defer src="slpay.js"></script>
+<script defer src="fleet.js"></script>
+<script defer src="towns.js"></script>
+<script defer src="life.js"></script>
+<script defer src="city.js"></script>
+<script defer src="ride.js"></script>
+<script defer src="weather.js"></script>
+<script defer src="politics.js"></script>
+<script defer src="real.js"></script>
+<script defer src="crime.js"></script>
+<script defer src="realism.js"></script>
+<script defer src="people.js"></script>
+<script defer src="streets.js"></script>
+<script defer src="ads.js"></script>
+<script defer src="presidency.js"></script>
+<script defer src="events.js"></script>
+<script defer src="neighbours.js"></script>
+<script defer src="services.js"></script>
+<script defer src="animals.js"></script><script defer src="crowd.js"></script><script defer src="family.js"></script><script defer src="crew.js"></script><script defer src="convoy.js"></script>
+<script defer src="firstlady.js"></script><script defer src="upcountry.js"></script><script defer src="village.js"></script><script defer src="salone.js"></script><script defer src="gfx.js"></script>
 </body>
 </html>

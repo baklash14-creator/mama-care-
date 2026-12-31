@@ -143,7 +143,7 @@ extraFrame=(dt,p)=>{frame0(dt,p);
  const open=gateOpen();if(!inside&&!open&&Math.abs(p.z-lastZ)<6&&(lastZ-(TOLL))*(p.z-(TOLL))<=0&&lastZ!==TOLL)p.z=TOLL+(lastZ>TOLL?.8:-.8);lastZ=p.z;
  const carNear=cars.some(c=>Math.abs(c.g.position.z-TOLL)<7);arms.forEach((a,i)=>a.position.y=open||(i===1&&carNear)?4.2:1.1);
  if(inside&&p.x<100){inside=null;Object.assign(BOUNDS,OUTDOORS)} // left a room by taxi
- for(const k in chunks)chunks[k].visible=!inside&&Math.abs(chunks[k].userData.z-p.z)<110;
+ for(const k in chunks)chunks[k].visible=!inside&&Math.abs(chunks[k].userData.z-p.z)<(light?80:110);
  const age=S.baby?S.day-S.baby.born:0;bundle.visible=!!S.baby&&age<5;child.visible=!!S.baby&&age>=5&&!riding();
  if(child.visible){const tx=p.x-1.1,tz=p.z+.4,d=Math.hypot(tx-child.position.x,tz-child.position.z);if(d>12)child.position.set(tx,.05,tz);else if(d>.3){child.position.x+=(tx-child.position.x)*Math.min(1,dt*3);child.position.z+=(tz-child.position.z)*Math.min(1,dt*3);child.rotation.y=Math.atan2(tx-child.position.x,tz-child.position.z)}const x=child.position.x,z=child.position.z;walk(child,dt,d>.3?3:0);child.position.set(x,child.position.y*.5,z)}
  boat.position.y=.2+Math.sin(performance.now()/700)*.08;
